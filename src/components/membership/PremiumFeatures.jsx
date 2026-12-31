@@ -12,8 +12,8 @@ export default function PremiumFeatures() {
   const features = [
     {
       icon: <Brain size={34} />,
-      title: "AI Buy / Sell Signals",
-      desc: "Get accurate AI-powered trading signals with smart entry & exit recommendations.",
+      title: "AI Market Scanners",
+      desc: "Spot structured price action setups, volume breakouts, and trend momentum faster with automated screening.",
     },
     {
       icon: <LineChart size={34} />,
@@ -23,12 +23,12 @@ export default function PremiumFeatures() {
     {
       icon: <Bell size={34} />,
       title: "Smart Alerts",
-      desc: "Receive instant stock alerts and never miss profitable trading opportunities.",
+      desc: "Receive instant alerts on key technical levels, watchlists, and market movements.",
     },
     {
       icon: <Shield size={34} />,
       title: "Portfolio Tracking",
-      desc: "Track all your investments and monitor profits with a beautiful dashboard.",
+      desc: "Track your virtual portfolio, risk exposure, and trading journal in one clean dashboard.",
     },
   ];
 
@@ -38,8 +38,8 @@ export default function PremiumFeatures() {
       label: "Premium Members",
     },
     {
-      value: "98%",
-      label: "Accuracy",
+      value: "12+",
+      label: "Free Risk Tools",
     },
     {
       value: "24/7",

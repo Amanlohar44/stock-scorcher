@@ -10,13 +10,19 @@ export default function DesktopMenu() {
   const [showDashboardChoice, setShowDashboardChoice] = useState(false);
 
   useEffect(() => {
-    const isLogged = localStorage.getItem("stock_scorcher_logged_in") === "true";
-    setIsLoggedIn(isLogged);
+    const checkAuth = () => {
+      const isLogged = localStorage.getItem("stock_scorcher_logged_in") === "true";
+      setIsLoggedIn(isLogged);
+    };
+    checkAuth();
+    window.addEventListener("authChange", checkAuth);
+    return () => window.removeEventListener("authChange", checkAuth);
   }, [location]);
 
   const handleLogout = () => {
     localStorage.removeItem("stock_scorcher_logged_in");
     localStorage.removeItem("stock_scorcher_user_email");
+    window.dispatchEvent(new Event("authChange"));
     setIsLoggedIn(false);
     navigate("/login");
   };
@@ -33,9 +39,10 @@ export default function DesktopMenu() {
       <nav className="hidden lg:flex items-center gap-5 xl:gap-7 text-xs font-bold uppercase tracking-wider">
         <Link to="/" className={`transition-colors hover:text-yellow-400 ${isActive("/") ? "text-yellow-400 font-black" : "text-zinc-300"}`}>Home</Link>
         <Link to="/courses" className={`transition-colors hover:text-yellow-400 ${isActive("/courses") ? "text-yellow-400 font-black" : "text-zinc-300"}`}>Courses</Link>
+        <Link to="/free-tools" className={`inline-flex items-center gap-1.5 transition-colors hover:text-yellow-400 ${isActive("/free-tools") ? "text-yellow-400 font-black" : "text-zinc-300"}`}>Free Tools <span className="rounded-full bg-yellow-400 px-1.5 py-0.5 text-[9px] font-black text-black leading-none">FREE</span></Link>
         <Link to="/reviews" className={`transition-colors hover:text-yellow-400 ${isActive("/reviews") ? "text-yellow-400 font-black" : "text-zinc-300"}`}>Reviews ⭐</Link>
         <Link to="/blog" className={`transition-colors hover:text-yellow-400 ${isActive("/blog") ? "text-yellow-400 font-black" : "text-zinc-300"}`}>Blog</Link>
-        <Link to="/membership" className={`transition-colors hover:text-yellow-400 ${isActive("/membership") ? "text-yellow-400 font-black" : "text-zinc-300"}`}>VIP Membership</Link>
+        <Link to="/membership" className={`transition-colors hover:text-yellow-400 ${isActive("/membership") ? "text-yellow-400 font-black" : "text-zinc-300"}`}>Pro Membership</Link>
         <Link to="/verify-certificate" className={`transition-colors hover:text-yellow-400 ${isActive("/verify-certificate") ? "text-yellow-400 font-black" : "text-zinc-300"}`}>Verify Certificate</Link>
         <Link to="/faq" className={`transition-colors hover:text-yellow-400 ${isActive("/faq") ? "text-yellow-400 font-black" : "text-zinc-300"}`}>FAQ</Link>
         <Link to="/about" className={`transition-colors hover:text-yellow-400 ${isActive("/about") ? "text-yellow-400 font-black" : "text-zinc-300"}`}>About Us</Link>
@@ -63,7 +70,7 @@ export default function DesktopMenu() {
             to="/login"
             className="ml-2 rounded-xl bg-gradient-to-r from-yellow-400 to-amber-500 px-5 py-2.5 text-xs font-black text-black transition-all hover:scale-105 hover:shadow-[0_0_20px_rgba(250,204,21,0.4)] uppercase tracking-wider"
           >
-            Student Login / VIP
+            Student Login
           </Link>
         )}
       </nav>
@@ -141,7 +148,7 @@ export default function DesktopMenu() {
                     </div>
                     <h3 className="text-xl font-black text-white tracking-tight">Member Dashboard</h3>
                     <p className="mt-2 text-xs leading-relaxed text-zinc-400 font-medium">
-                      Access AI stock signals and VIP intelligence tools.
+                      Access AI market scanners, paper trading terminal, and Pro analytics.
                     </p>
                   </div>
                   <div className="mt-6 inline-flex items-center gap-2 text-xs font-bold text-green-400 uppercase tracking-wider">

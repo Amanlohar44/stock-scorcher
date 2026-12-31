@@ -61,7 +61,7 @@ export default function MemberSidebar({ open, setOpen }) {
       path: "/watchlist",
     },
     {
-      name: "VIP Masterclass",
+      name: "Pro Masterclass",
       icon: <FaGraduationCap />,
       path: "/courses",
     },
@@ -187,7 +187,7 @@ export default function MemberSidebar({ open, setOpen }) {
             Elite Terminal 👑
           </p>
           <p className="mt-1 text-xs leading-5 text-gray-400">
-            Full access to institutional trading tools and signals.
+            Full access to structured trading scanners and study tools.
           </p>
         </div>
 

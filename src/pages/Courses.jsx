@@ -76,7 +76,7 @@ const plansList = [
       "Everything Included in Premium",
       "Live Mentorship & Q&A Calls",
       "Personalized Portfolio Review",
-      "Priority VIP Support Channel"
+      "Priority Pro Support Channel"
     ],
     isAvailable: true
   }
@@ -289,6 +289,7 @@ handler: async function (response) {
       <Helmet>
         <title>Institutional Masterclasses & PDFs | Stock Scorcher</title>
         <meta name="description" content="Unlock elite trading PDFs, masterclasses, and pro mentorship curated by Aman Lohar." />
+              <link rel="canonical" href="https://stockscorcher.com/courses" />
       </Helmet>
 
       <div className="min-h-screen bg-black text-[#ededed] font-sans selection:bg-[#EAB308] selection:text-black flex flex-col antialiased">
@@ -479,6 +480,14 @@ handler: async function (response) {
             </motion.div>
           </section>
 
+          <section className="mt-16 max-w-5xl mx-auto">
+            <div className="rounded-2xl border border-white/10 bg-zinc-950/90 p-5 text-xs text-zinc-400 leading-relaxed text-left">
+              <strong className="text-zinc-200">Educational Disclaimer:</strong>{" "}
+              All Stock Scorcher courses, PDF notes, and mentorship sessions are strictly for educational and technical skill-building purposes. We are{" "}
+              <strong className="text-zinc-200">not SEBI-registered investment advisors</strong>{" "}
+              and do not provide buy/sell calls or assured profits.
+            </div>
+          </section>
         </main>
 
         

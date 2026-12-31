@@ -9,6 +9,7 @@ export default function TermsAndConditions() {
       <Helmet>
         <title>Terms & Conditions | Stock Scorcher</title>
         <meta name="description" content="Read the Terms and Conditions of Stock Scorcher. Review our educational disclaimers, membership rules, and usage policies." />
+              <link rel="canonical" href="https://stockscorcher.com/terms-conditions" />
       </Helmet>
 
       <div className="relative min-h-screen bg-black text-white pt-28 pb-20 px-6 selection:bg-yellow-400 selection:text-black">
@@ -66,7 +67,7 @@ export default function TermsAndConditions() {
                 <AlertTriangle size={20} /> 2. Important Financial & Educational Disclaimer
               </h2>
               <p className="text-sm text-zinc-300">
-                Stock Scorcher is an educational platform designed to provide learning materials, chart pattern analysis tools, and paper trading simulations. <strong className="text-white">We are not SEBI-registered financial advisors.</strong> All content, courses, AI signals, and resources provided are strictly for educational and informational purposes only and should not be construed as professional financial advice. Stock and crypto trading involve substantial risk of loss.
+                Stock Scorcher is an educational platform designed to provide learning materials, chart pattern analysis tools, and paper trading simulations. <strong className="text-white">We are not SEBI-registered financial advisors.</strong> All content, courses, AI market scanners, and resources provided are strictly for educational and informational purposes only and should not be construed as professional financial advice. Stock and crypto trading involve substantial risk of loss.
               </p>
             </section>
 
@@ -75,7 +76,7 @@ export default function TermsAndConditions() {
                 <CheckCircle className="text-yellow-400" size={20} /> 3. Purchases & Access
               </h2>
               <p>
-                When you purchase a course or VIP membership on Stock Scorcher, you receive lifetime access (or as specified by the membership tier) for personal use only. Sharing your account credentials or distributing course PDF notes publicly will result in immediate termination of your account without refund.
+                When you purchase a course or Pro membership on Stock Scorcher, you receive lifetime access (or as specified by the membership tier) for personal use only. Sharing your account credentials or distributing course PDF notes publicly will result in immediate termination of your account without refund.
               </p>
             </section>
 
@@ -84,7 +85,7 @@ export default function TermsAndConditions() {
                 <ShieldAlert className="text-yellow-400" size={20} /> 4. Limitation of Liability
               </h2>
               <p>
-                Stock Scorcher and its mentors shall not be held liable for any financial losses, trading losses, or damages arising directly or indirectly from the use of our educational content, software tools, or signal insights.
+                Stock Scorcher and its mentors shall not be held liable for any financial losses, trading losses, or damages arising directly or indirectly from the use of our educational content, software tools, or scanner insights.
               </p>
             </section>
 

@@ -86,7 +86,7 @@ export default function DashboardCards({ userTier, setActive, setSelectedDay }) 
         </p>
       </div>
 
-      {/* VIP Membership Card */}
+      {/* Pro Membership Card */}
       <div
         onClick={() => window.location.href = "/member-dashboard"}
         className="group bg-[#060606] p-6 rounded-3xl border border-purple-500/30 cursor-pointer hover:border-purple-400 hover:scale-[1.02] transition-all duration-300 shadow-xl"
@@ -94,9 +94,9 @@ export default function DashboardCards({ userTier, setActive, setSelectedDay }) 
         <div className="h-12 w-12 rounded-2xl bg-purple-500/10 border border-purple-500/30 flex items-center justify-center text-purple-400 text-xl mb-4">
           <FaCrown />
         </div>
-        <h3 className="text-xl font-extrabold text-purple-400">VIP Membership</h3>
+        <h3 className="text-xl font-extrabold text-purple-400">Pro Membership</h3>
         <p className="text-zinc-400 text-xs sm:text-sm mt-2 font-light leading-relaxed">
-          Click here to open your exclusive 1-Year VIP Member Dashboard in one click.
+          Click here to open your exclusive 1-Year Pro Member Dashboard in one click.
         </p>
       </div>
 

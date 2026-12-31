@@ -134,7 +134,7 @@ export default function EliteDashboard() {
             </div>
 
             <div className="rounded-3xl border border-yellow-500/20 bg-zinc-950 p-6 shadow-xl space-y-2">
-              <p className="text-zinc-400 text-xs font-semibold uppercase tracking-wider">AI Signal Engine</p>
+              <p className="text-zinc-400 text-xs font-semibold uppercase tracking-wider">AI Scanner Engine</p>
               <h2 className="text-2xl md:text-3xl font-black text-green-400 flex items-center gap-2">
                 <span className="h-3 w-3 rounded-full bg-green-400 animate-pulse" /> ONLINE
               </h2>
@@ -152,7 +152,7 @@ export default function EliteDashboard() {
             <div className="rounded-3xl border border-yellow-500/20 bg-zinc-950 p-6 shadow-xl space-y-2">
               <p className="text-zinc-400 text-xs font-semibold uppercase tracking-wider">Membership Status</p>
               <h2 className="text-2xl md:text-3xl font-black text-green-400">
-                VIP Elite
+                Pro Elite
               </h2>
               <p className="text-[10px] text-zinc-500">Full institutional access</p>
             </div>
@@ -217,7 +217,7 @@ export default function EliteDashboard() {
               </div>
               <h3 className="text-xl font-black text-white">AI Deep Analysis Engine</h3>
               <p className="text-xs sm:text-sm text-zinc-400">
-                Automated buy/sell triggers and risk parameters powered by neural network prediction.
+                Rule-based technical scanner alerts and risk parameters powered by neural network prediction.
               </p>
             </div>
           </div>

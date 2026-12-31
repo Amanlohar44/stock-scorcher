@@ -330,7 +330,7 @@ export default function Auth() {
                 </div>
                 <h2 className="text-2xl md:text-3xl font-black text-white tracking-tight">Select Workspace 🚀</h2>
                 <p className="mt-2 text-zinc-400 text-sm font-medium">
-                  You have active access to both <span className="text-yellow-400 font-bold">Course Modules</span> & <span className="text-green-400 font-bold">VIP Membership</span>.
+                  You have active access to both <span className="text-yellow-400 font-bold">Course Modules</span> & <span className="text-green-400 font-bold">Pro Membership</span>.
                 </p>
               </div>
 
@@ -379,7 +379,7 @@ export default function Auth() {
                     </div>
                     <h3 className="text-xl font-black text-white tracking-tight">Member Dashboard</h3>
                     <p className="mt-2 text-xs leading-relaxed text-zinc-400 font-medium">
-                      Access AI stock signals, paper trading terminal, and VIP intelligence tools.
+                      Access AI market scanners, paper trading terminal, and VIP intelligence tools.
                     </p>
                   </div>
                   <div className="mt-6 inline-flex items-center gap-2 text-xs font-bold text-green-400 uppercase tracking-wider">

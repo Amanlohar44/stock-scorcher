@@ -9,15 +9,15 @@ export default function Testimonials() {
       name: "Manish Patel",
       role: "Professional Trader",
       image: "MP",
-      profit: "+189%",
+      profit: "Price Action",
       rating: 5,
-      text: "Stock Scorcher completely changed my trading mindset. The AI signals and premium strategies helped me become a confident trader.",
+      text: "Stock Scorcher completely changed my trading mindset. The AI scanners and structured strategies helped me become a confident trader.",
     },
     {
       name: "Priya Verma",
       role: "Beginner Trader",
       image: "P",
-      profit: "+92%",
+      profit: "Swing Track",
       rating: 5,
       text: "Started from zero knowledge. The recorded classes and mentorship made everything simple and practical.",
     },
@@ -25,7 +25,7 @@ export default function Testimonials() {
       name: "Amit Patel",
       role: "Investor",
       image: "A",
-      profit: "+176%",
+      profit: "Risk Mastery",
       rating: 5,
       text: "Portfolio tracking and premium community are amazing. Worth every rupee for serious traders.",
     },
@@ -85,7 +85,7 @@ export default function Testimonials() {
             transition={{ delay: 0.2 }}
             className="mt-4 max-w-2xl mx-auto text-base sm:text-lg text-zinc-400 font-light"
           >
-            Thousands of traders trust Stock Scorcher to improve their trading journey and achieve consistent profitability.
+            Thousands of traders trust Stock Scorcher to improve their trading journey and build structured trading discipline.
           </motion.p>
         </div>
 
@@ -118,7 +118,7 @@ export default function Testimonials() {
                   </div>
 
                   <div className="rounded-full bg-green-500/10 border border-green-500/30 px-3 py-1 text-xs font-extrabold text-green-400">
-                    {review.profit || "+100%"}
+                    {review.profit || "Verified Learner"}
                   </div>
                 </div>
 

@@ -84,7 +84,7 @@ export default function ProfileDropdown({ user, photoURL, displayName, setActive
               }}
               className="w-full text-left px-3 py-2.5 rounded-xl text-purple-400 hover:text-white hover:bg-purple-500/10 flex items-center gap-2.5 transition-all cursor-pointer"
             >
-              <FaCrown /> VIP Member Dashboard
+              <FaCrown /> Pro Member Dashboard
             </button>
 
             <div className="my-1 h-px bg-white/10"></div>

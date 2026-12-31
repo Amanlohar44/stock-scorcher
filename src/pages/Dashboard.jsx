@@ -76,7 +76,7 @@ export default function Dashboard() {
           setUserTier(0);
         }
 
-        // 2. Check VIP Membership Status
+        // 2. Check Pro Membership Status
         const membershipRef = doc(db, "memberships", currentUser.uid);
         const membershipSnap = await getDoc(membershipRef);
         if (membershipSnap.exists() && membershipSnap.data().status === "active") {

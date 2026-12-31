@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Crown, Check, ArrowRight, Tag, ShieldCheck, Zap } from "lucide-react";
 import axios from "axios";
 import { auth, db } from "../../firebase";
-import { doc, collection, query, where, getDocs, setDoc } from "firebase/firestore";
+import { getDoc, doc, collection, query, where, getDocs, setDoc } from "firebase/firestore";
 import { useNavigate } from "react-router-dom";
 
 const plans = [
@@ -27,11 +27,11 @@ const plans = [
 ];
 
 const features = [
-  "AI Buy / Sell Signals",
+  "AI Market Scanners & Technical Alerts",
   "Real-time Paper Trading Terminal",
   "Advanced Portfolio Tracker",
   "Unlimited Custom Watchlists",
-  "Private VIP Discord Community",
+  "Private Pro Learner Community",
   "Priority 24/7 Technical Support",
   "Free Automated Platform Updates",
   "Instant Market Alert Notifications",

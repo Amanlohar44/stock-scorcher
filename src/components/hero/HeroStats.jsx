@@ -14,8 +14,8 @@ const stats = [
   },
   {
     icon: <FaRobot className="text-3xl text-cyan-400" />,
-    number: "94%",
-    title: "AI Accuracy",
+    number: "12+",
+    title: "Free Risk Tools",
   },
   {
     icon: <FaChartLine className="text-3xl text-green-400" />,

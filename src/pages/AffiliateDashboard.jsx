@@ -75,7 +75,7 @@ export default function AffiliateDashboard() {
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path></svg>
               </div>
               <h2 className="text-lg font-bold mb-2">Your Referral Link</h2>
-              <p className="text-sm text-gray-400 mb-6">Share this link with your audience. You earn a 20% commission on every course purchased through it.</p>
+              <p className="text-sm text-gray-400 mb-6">Share this link with your audience. Join free and earn transparent tier commissions on verified enrollments — Gold (10%), Silver (20%), and Platinum (30%).</p>
               
               <div className="bg-black border border-gray-700 rounded-xl p-1 mb-4 flex items-center focus-within:border-[#FBBF24] transition-colors">
                 <input

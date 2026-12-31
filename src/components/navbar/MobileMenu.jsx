@@ -108,6 +108,10 @@ export default function MobileMenu({ open, setOpen }) {
                   <Link to="/courses" onClick={closeMenu} className="flex items-center gap-3 rounded-xl p-3 text-zinc-300 hover:bg-yellow-400/10 hover:text-yellow-400 transition-all">
                     <BookOpen size={18} className="text-yellow-400" /> Courses & Modules
                   </Link>
+                  <Link to="/free-tools" onClick={closeMenu} className="flex items-center justify-between rounded-xl p-3 text-zinc-300 hover:bg-yellow-400/10 hover:text-yellow-400 transition-all">
+                    <span className="flex items-center gap-3"><Calculator size={18} className="text-yellow-400" /> Free Trading Tools</span>
+                    <span className="rounded-full bg-yellow-400 px-2 py-0.5 text-[9px] font-black text-black">FREE</span>
+                  </Link>
                   <Link to="/reviews" onClick={closeMenu} className="flex items-center gap-3 rounded-xl p-3 text-zinc-300 hover:bg-yellow-400/10 hover:text-yellow-400 transition-all">
                     <MessageSquareQuote size={18} className="text-yellow-400" /> Student Reviews ⭐
                   </Link>
@@ -115,7 +119,7 @@ export default function MobileMenu({ open, setOpen }) {
                     <FileText size={18} className="text-yellow-400" /> Trading Blog
                   </Link>
                   <Link to="/membership" onClick={closeMenu} className="flex items-center gap-3 rounded-xl p-3 text-zinc-300 hover:bg-yellow-400/10 hover:text-yellow-400 transition-all">
-                    <Award size={18} className="text-yellow-400" /> VIP Membership
+                    <Award size={18} className="text-yellow-400" /> Pro Membership
                   </Link>
                   <Link to="/verify-certificate" onClick={closeMenu} className="flex items-center gap-3 rounded-xl p-3 text-zinc-300 hover:bg-yellow-400/10 hover:text-yellow-400 transition-all">
                     <Award size={18} className="text-yellow-400" /> Verify Certificate
@@ -155,7 +159,7 @@ export default function MobileMenu({ open, setOpen }) {
                     onClick={closeMenu}
                     className="flex items-center justify-center gap-2 w-full rounded-xl bg-yellow-400 py-4 text-black font-black text-xs uppercase tracking-wider shadow-[0_0_20px_rgba(250,204,21,0.25)] hover:bg-yellow-300 transition-all"
                   >
-                    <LogIn size={16} /> Student Login / VIP
+                    <LogIn size={16} /> Student Login
                   </Link>
                 )}
               </div>
@@ -237,7 +241,7 @@ export default function MobileMenu({ open, setOpen }) {
                     </div>
                     <h3 className="text-xl font-black text-white tracking-tight">Member Dashboard</h3>
                     <p className="mt-2 text-xs leading-relaxed text-zinc-400 font-medium">
-                      Access AI stock signals and VIP intelligence tools.
+                      Access AI market scanners, paper trading terminal, and Pro analytics.
                     </p>
                   </div>
                   <div className="mt-6 inline-flex items-center gap-2 text-xs font-bold text-green-400 uppercase tracking-wider">

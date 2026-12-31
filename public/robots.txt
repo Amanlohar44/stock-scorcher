@@ -1,4 +1,27 @@
+# Stock Scorcher Robots Policy
 User-agent: *
 Allow: /
+
+# Block private dashboards, admin & auth pages from search index
+Disallow: /admin
+Disallow: /admin/
+Disallow: /dashboard
+Disallow: /member-dashboard
+Disallow: /member-profile
+Disallow: /partner/dashboard
+Disallow: /paper-trading
+Disallow: /portfolio
+Disallow: /watchlist
+Disallow: /stock-analysis
+Disallow: /stock-scanner
+Disallow: /market-news
+Disallow: /community
+Disallow: /research-vault
+Disallow: /ai-assistant
+Disallow: /login
+Disallow: /signup
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /payment-success
 
 Sitemap: https://stockscorcher.com/sitemap.xml

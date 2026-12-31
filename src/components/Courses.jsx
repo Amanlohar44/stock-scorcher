@@ -138,7 +138,7 @@ export default function Courses() {
                   <span className="text-yellow-400">✔</span> Personal Portfolio Review
                 </li>
                 <li className="flex items-center gap-2.5">
-                  <span className="text-yellow-400">✔</span> Priority VIP Support
+                  <span className="text-yellow-400">✔</span> Priority Pro Support
                 </li>
               </ul>
             </div>

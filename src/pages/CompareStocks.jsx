@@ -26,7 +26,7 @@ const COMPARE_DATA = [
     profitMargin: 8.4,
     promoterHolding: 50.3,
     aiScore: 88,
-    verdict: "Strong Buy",
+    verdict: "Strong Bullish",
     color: "bg-blue-500"
   },
   {
@@ -46,7 +46,7 @@ const COMPARE_DATA = [
     profitMargin: 20.1,
     promoterHolding: 72.3,
     aiScore: 65,
-    verdict: "Hold",
+    verdict: "Neutral",
     color: "bg-purple-500"
   },
   {
@@ -66,7 +66,7 @@ const COMPARE_DATA = [
     profitMargin: 15.6,
     promoterHolding: 0.0, // FII/DII mostly
     aiScore: 42,
-    verdict: "Sell",
+    verdict: "Bearish",
     color: "bg-emerald-500"
   }
 ];
@@ -233,10 +233,10 @@ export default function CompareStocks() {
                 </div>
 
                 <div className="mt-auto pt-4 border-t border-white/10 flex justify-between items-center">
-                  <span className="text-xs font-bold text-zinc-400 uppercase">AI Signal</span>
+                  <span className="text-xs font-bold text-zinc-400 uppercase">AI Technical View</span>
                   <span className={`px-3 py-1 rounded-lg text-xs font-bold border ${
-                    stock.verdict.includes('Buy') ? 'bg-green-500/20 text-green-400 border-green-500/30' :
-                    stock.verdict.includes('Sell') ? 'bg-red-500/20 text-red-400 border-red-500/30' :
+                    (stock.verdict.includes('Buy') || stock.verdict.includes('Bullish')) ? 'bg-green-500/20 text-green-400 border-green-500/30' :
+                    (stock.verdict.includes('Sell') || stock.verdict.includes('Bearish')) ? 'bg-red-500/20 text-red-400 border-red-500/30' :
                     'bg-yellow-500/20 text-yellow-400 border-yellow-500/30'
                   }`}>
                     {stock.verdict}

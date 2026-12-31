@@ -29,9 +29,11 @@ import StockScanner from "./pages/StockScanner";
 import Community from "./pages/Community";
 import ResearchVault from "./pages/ResearchVault";
 import Blog from "./pages/Blog";
+import FreeTools from "./pages/FreeTools";
 import Contact from "./components/Contact";
 import Layout from "./components/Layout";
 import ScrollToHash from "./components/ScrollToHash";
+import RouteSEO from "./components/RouteSEO";
 import ProtectedRoute from "./components/ProtectedRoute";
 import PremiumRoute from "./components/Protected/PremiumRoute";
 import AiAssistant from "./pages/AiAssistant";
@@ -125,8 +127,10 @@ function WebsiteRoutes() {
         <Route path="/courses" element={<Courses />} />
         <Route path="/about" element={<About />} />
         <Route path="/blog" element={<Blog />} />
+        <Route path="/free-tools" element={<FreeTools />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/membership" element={<Membership />} />
+        
 
         <Route
           path="/payment-success"
@@ -312,6 +316,7 @@ function AppContent() {
 
   return (
     <>
+      <RouteSEO />
       <ScrollToHash />
       <ReferralTracker />
 

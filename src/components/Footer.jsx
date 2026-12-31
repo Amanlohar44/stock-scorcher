@@ -50,10 +50,10 @@ export default function Footer() {
               </span>
             </h2>
             <span className="inline-block px-3 py-1 rounded-full bg-yellow-400/10 border border-yellow-400/20 text-[10px] font-extrabold uppercase tracking-widest text-yellow-400">
-              AI Trading Platform
+              Trading Education & AI
             </span>
             <p className="text-sm leading-relaxed text-zinc-400 font-light">
-              Empowering traders with advanced AI signals, practical chart patterns, price action strategies, and disciplined risk management.
+              Empowering traders with AI-assisted market scanners, practical chart patterns, price action strategies, and disciplined risk management.
             </p>
           </div>
 
@@ -73,6 +73,11 @@ export default function Footer() {
                   Courses & Modules
                 </Link>
               </li>
+              <li>
+                <Link to="/free-tools" onClick={scrollToTop} className="inline-flex items-center gap-2 text-yellow-400 font-semibold hover:text-yellow-300 transition-colors">
+                  Free Trading Tools <span className="rounded-full bg-yellow-400 px-1.5 py-0.5 text-[9px] font-black text-black leading-none">FREE</span>
+                </Link>
+              </li>
               
               <li>
                 <Link to="/reviews" onClick={scrollToTop} className="text-zinc-400 hover:text-yellow-400 transition-colors">
@@ -86,7 +91,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link to="/membership" onClick={scrollToTop} className="text-zinc-400 hover:text-yellow-400 transition-colors">
-                  VIP Membership
+                  Pro Membership
                 </Link>
               </li>
             </ul>
@@ -106,6 +111,11 @@ export default function Footer() {
               <li>
                 <Link to="/about" onClick={scrollToTop} className="text-zinc-400 hover:text-yellow-400 transition-colors">
                   About Us
+                </Link>
+              </li>
+              <li>
+                <Link to="/partner/apply" onClick={scrollToTop} className="text-zinc-400 hover:text-yellow-400 transition-colors">
+                  Partner Program
                 </Link>
               </li>
               <li>

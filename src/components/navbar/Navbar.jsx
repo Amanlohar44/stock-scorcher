@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from "react";
 import { Menu, Crown, GraduationCap, ArrowRight, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import Logo from "./Logo";
 import DesktopMenu from "./DesktopMenu";
 import MobileMenu from "./MobileMenu";
 
 export default function Navbar() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -20,12 +21,19 @@ export default function Navbar() {
 
     window.addEventListener("scroll", handleScroll, { passive: true });
     
-    // Check login state from localStorage
-    const loggedIn = localStorage.getItem("stock_scorcher_logged_in") === "true";
-    setIsLoggedIn(loggedIn);
+    const checkAuth = () => {
+      const loggedIn = localStorage.getItem("stock_scorcher_logged_in") === "true";
+      setIsLoggedIn(loggedIn);
+    };
 
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+    checkAuth();
+    window.addEventListener("authChange", checkAuth);
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("authChange", checkAuth);
+    };
+  }, [location]);
 
   const handleDashboardClick = () => {
     setShowDashboardChoice(true);
@@ -152,7 +160,7 @@ export default function Navbar() {
                     </div>
                     <h3 className="text-xl font-black text-white tracking-tight">Member Dashboard</h3>
                     <p className="mt-2 text-xs leading-relaxed text-zinc-400 font-medium">
-                      Access AI stock signals and VIP intelligence tools.
+                      Access AI market scanners, paper trading terminal, and Pro analytics.
                     </p>
                   </div>
                   <div className="mt-6 inline-flex items-center gap-2 text-xs font-bold text-green-400 uppercase tracking-wider">

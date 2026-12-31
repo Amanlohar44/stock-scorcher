@@ -6,7 +6,7 @@ export default function FloatingCards() {
       {/* 1. BUY CARD (Desktop) */}
       <div className="absolute left-0 top-16 hidden w-56 rounded-3xl border border-green-500/20 bg-[#060606]/90 p-5 shadow-2xl backdrop-blur-xl lg:block">
         <p className="text-xs uppercase tracking-widest text-zinc-400 font-semibold">
-          AI Signal
+          AI Scanner
         </p>
 
         <h3 className="mt-2 text-4xl font-black text-green-400">
@@ -22,14 +22,14 @@ export default function FloatingCards() {
         </div>
 
         <p className="mt-2 font-extrabold text-green-400 text-sm">
-          94% Accuracy
+          Rule-Based Score
         </p>
       </div>
 
       {/* 2. PROFIT CARD (Desktop) */}
       <div className="absolute bottom-16 right-0 hidden w-60 rounded-3xl border border-yellow-500/20 bg-[#060606]/90 p-5 shadow-2xl backdrop-blur-xl lg:block">
         <p className="text-xs uppercase tracking-widest text-zinc-400 font-semibold">
-          Today's Profit
+          Sample Return
         </p>
 
         <h3 className="mt-2 text-3xl font-black text-yellow-400">
@@ -69,19 +69,19 @@ export default function FloatingCards() {
       <div className="absolute -bottom-24 left-0 right-0 grid grid-cols-2 gap-4 px-3 lg:hidden z-20">
         <div className="rounded-2xl border border-green-500/20 bg-[#060606]/95 p-4 backdrop-blur-xl shadow-lg">
           <p className="text-[10px] uppercase tracking-wider text-zinc-400">
-            AI Signal
+            AI Scanner
           </p>
           <h3 className="mt-1 text-2xl font-black text-green-400">
             BUY
           </h3>
           <p className="text-[11px] text-zinc-500 font-light">
-            Confidence 94%
+            Trend Score
           </p>
         </div>
 
         <div className="rounded-2xl border border-yellow-500/20 bg-[#060606]/95 p-4 backdrop-blur-xl shadow-lg">
           <p className="text-[10px] uppercase tracking-wider text-zinc-400">
-            Today Profit
+            Sample Return
           </p>
           <h3 className="mt-1 text-xl font-black text-yellow-400">
             +18.42%

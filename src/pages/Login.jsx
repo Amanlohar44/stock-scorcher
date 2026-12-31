@@ -156,7 +156,7 @@ export default function Login() {
     <>
       <Helmet>
         <title>Secure Terminal Login | Stock Scorcher</title>
-        <meta name="description" content="Access your Stock Scorcher trading dashboard, AI signals, and premium course modules securely." />
+        <meta name="description" content="Access your Stock Scorcher trading dashboard, AI market scanners, and premium course modules securely." />
       </Helmet>
 
       {/* Cinematic Dark Terminal Background with Animated Glowing Orbs */}
@@ -340,7 +340,7 @@ export default function Login() {
                 </h2>
 
                 <p className="mt-2 text-zinc-400 text-sm font-medium">
-                  You have active access to both <span className="text-yellow-400 font-bold">Course Modules</span> & <span className="text-green-400 font-bold">VIP Membership</span>.
+                  You have active access to both <span className="text-yellow-400 font-bold">Course Modules</span> & <span className="text-green-400 font-bold">Pro Membership</span>.
                 </p>
               </div>
 
@@ -402,7 +402,7 @@ export default function Login() {
                     </h3>
 
                     <p className="mt-2 text-xs leading-relaxed text-zinc-400 font-medium">
-                      Access AI stock signals, paper trading terminal, and VIP intelligence tools.
+                      Access AI market scanners, paper trading terminal, and VIP intelligence tools.
                     </p>
                   </div>
 

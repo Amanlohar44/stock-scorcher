@@ -27,7 +27,7 @@ export default function Logo() {
           STOCK SCORCHER
         </span>
         <span className="block text-[10px] sm:text-xs font-semibold text-zinc-400 tracking-widest uppercase">
-          AI Trading Platform
+          Trading Education & AI
         </span>
       </div>
     </Link>

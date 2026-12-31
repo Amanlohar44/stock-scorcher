@@ -35,6 +35,7 @@ export default function Faq() {
       <Helmet>
         <title>FAQ | Stock Scorcher — Frequently Asked Questions</title>
         <meta name="description" content="Find answers to common questions about Stock Scorcher trading courses, memberships, live mentorship, and lifetime access." />
+              <link rel="canonical" href="https://stockscorcher.com/faq" />
       </Helmet>
 
       <section className="relative overflow-hidden bg-black text-white py-28 selection:bg-yellow-400 selection:text-black">
@@ -69,7 +70,7 @@ export default function Faq() {
             </motion.h2>
 
             <p className="mt-4 max-w-2xl mx-auto text-base sm:text-lg text-zinc-400 font-light">
-              Everything you need to know before joining Stock Scorcher courses and VIP community.
+              Everything you need to know before joining Stock Scorcher courses and Pro community.
             </p>
           </div>
 

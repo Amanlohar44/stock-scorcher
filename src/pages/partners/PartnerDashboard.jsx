@@ -412,7 +412,7 @@ export default function StockScorcherPartnerOS({
               <div className="px-6 py-3.5 rounded-xl bg-gradient-to-r from-[#0A0A0A] to-[#050505] border border-white/10 flex items-center gap-4 shadow-inner">
                 <div className="flex flex-col">
                   <span className="text-[9px] font-bold text-neutral-500 uppercase tracking-widest">Treasury</span>
-                  <span className="text-sm font-semibold text-white font-mono">${metrics.withdrawableBalance.toLocaleString()}</span>
+                  <span className="text-sm font-semibold text-white font-mono">₹{metrics.withdrawableBalance.toLocaleString()}</span>
                 </div>
                 <Wallet className="w-5 h-5 text-amber-500" />
               </div>
@@ -450,7 +450,7 @@ export default function StockScorcherPartnerOS({
                     <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest">Gross Revenue</span>
                     <DollarSign className="w-5 h-5 text-amber-500 opacity-90" />
                   </div>
-                  <div className="text-4xl font-medium text-white font-mono mb-3 tracking-tight">${metrics.revenueGenerated.toLocaleString()}</div>
+                  <div className="text-4xl font-medium text-white font-mono mb-3 tracking-tight">₹{metrics.revenueGenerated.toLocaleString()}</div>
                   <div className="text-xs text-neutral-500">Processed fiat volume</div>
                 </Card>
 
@@ -583,7 +583,7 @@ export default function StockScorcherPartnerOS({
                     </div>
                     <div>
                       <span className="text-[10px] text-neutral-500 uppercase tracking-widest block mb-1">Lifetime Yield</span>
-                      <span className="text-sm text-white font-mono">${(metrics.commissionEarned + metrics.withdrawableBalance).toLocaleString()}</span>
+                      <span className="text-sm text-white font-mono">₹{(metrics.commissionEarned + metrics.withdrawableBalance).toLocaleString()}</span>
                     </div>
                   </div>
                 </Card>
@@ -684,7 +684,7 @@ export default function StockScorcherPartnerOS({
                       </span>
                     )},
                     { key: 'status', label: 'Lifecycle Stage', render: (r) => <Badge variant="neutral">{r.status}</Badge> },
-                    { key: 'value', label: 'Attributed LTV', render: (r) => <span className="text-amber-400 font-mono">${r.value.toLocaleString()}</span> },
+                    { key: 'value', label: 'Attributed LTV', render: (r) => <span className="text-amber-400 font-mono">₹{r.value.toLocaleString()}</span> },
                     { key: 'date', label: 'Acquisition Date', align: 'right' }
                   ]}
                   data={crmLeads}
@@ -748,12 +748,12 @@ export default function StockScorcherPartnerOS({
                    <div className="space-y-4 mb-8">
                      <div className="bg-[#050505] border border-white/5 p-5 rounded-xl">
                        <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest block mb-2">Total Yield</span>
-                       <span className="text-xl font-medium text-white font-mono">${metrics.commissionEarned.toLocaleString()}</span>
+                       <span className="text-xl font-medium text-white font-mono">₹{metrics.commissionEarned.toLocaleString()}</span>
                      </div>
                      <div className="bg-amber-500/10 border border-amber-500/20 p-6 rounded-xl relative overflow-hidden">
                        <div className="absolute top-0 right-0 w-24 h-24 bg-amber-500/20 blur-2xl rounded-full" />
                        <span className="text-[10px] font-bold text-amber-500 uppercase tracking-widest block mb-2 relative z-10">Available Treasury</span>
-                       <span className="text-4xl font-semibold text-amber-500 font-mono tracking-tight relative z-10">${metrics.withdrawableBalance.toLocaleString()}</span>
+                       <span className="text-4xl font-semibold text-amber-500 font-mono tracking-tight relative z-10">₹{metrics.withdrawableBalance.toLocaleString()}</span>
                      </div>
                    </div>
 
@@ -770,7 +770,7 @@ export default function StockScorcherPartnerOS({
                        value={withdrawalDetails} onChange={(e) => setWithdrawalDetails(e.target.value)} 
                      />
                      <div className="relative">
-                       <span className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-500 font-mono">$</span>
+                       <span className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-500 font-mono">₹</span>
                        <input 
                          type="number" step="0.01" min="0" max={metrics.withdrawableBalance}
                          placeholder="0.00" value={withdrawalAmount} onChange={(e) => setWithdrawalAmount(e.target.value)}
@@ -790,7 +790,7 @@ export default function StockScorcherPartnerOS({
                    <DataTable 
                      columns={[
                        { key: 'id', label: 'TX Hash', render: (r) => <span className="text-neutral-400 font-mono text-xs">#{r.id}</span> },
-                       { key: 'amount', label: 'Volume', render: (r) => <span className="text-white font-medium">${r.amount.toLocaleString()}</span> },
+                       { key: 'amount', label: 'Volume', render: (r) => <span className="text-white font-medium">₹{r.amount.toLocaleString()}</span> },
                        { key: 'method', label: 'Method', render: (r) => <span className="text-neutral-500 uppercase">{r.method}</span> },
                        { key: 'status', label: 'Status', render: (r) => <Badge variant={r.status === 'COMPLETED' ? 'emerald' : r.status === 'PENDING' ? 'amber' : 'neutral'}>{r.status}</Badge> },
                        { key: 'date', label: 'Timestamp', align: 'right' }

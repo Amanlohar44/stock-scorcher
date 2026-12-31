@@ -336,7 +336,7 @@ export default function ProfileSection({ user, progress = 0, completedLessons = 
 
               <div className="bg-[#060606] border border-purple-500/30 rounded-2xl p-6 text-center shadow-md">
                 <span className="text-3xl sm:text-4xl font-black text-purple-400 block">👑</span>
-                <span className="text-purple-300 text-xs font-bold mt-2 block uppercase tracking-wider">VIP Access</span>
+                <span className="text-purple-300 text-xs font-bold mt-2 block uppercase tracking-wider">Pro Access</span>
               </div>
 
             </div>

@@ -10,6 +10,7 @@ export default function MembershipHero() {
         <title>Premium Trading Membership & AI Tools | Stock Scorcher</title>
         <meta name="description" content="Unlock advanced AI stock analysis, real-time paper trading, smart alerts, and institutional-grade tools with Stock Scorcher Membership." />
         <meta name="keywords" content="Stock Scorcher membership, AI stock analysis, paper trading platform, stock market AI tools" />
+        <link rel="canonical" href="https://stockscorcher.com/membership" />
       </Helmet>
 
       <section className="relative overflow-hidden bg-black text-[#ededed] pt-28 pb-16 selection:bg-yellow-400 selection:text-black">
@@ -38,7 +39,7 @@ export default function MembershipHero() {
             </h1>
 
             <p className="text-base sm:text-xl text-zinc-400 max-w-2xl mx-auto font-light leading-relaxed mb-12">
-              Get professional AI buy/sell signals, zero-risk paper trading, deep portfolio insights, and automated smart market alerts in one unified platform.
+              Get AI-assisted chart scanners, zero-risk paper trading, deep portfolio analytics, and smart technical alerts in one unified learning platform.
             </p>
 
             <div className="flex flex-col sm:flex-row justify-center items-center gap-4 sm:gap-5">
@@ -50,9 +51,9 @@ export default function MembershipHero() {
                 </button>
               </a>
 
-              <Link to="/stock-analysis" className="w-full sm:w-auto">
+              <Link to="/free-tools" className="w-full sm:w-auto">
                 <button className="w-full sm:w-auto border border-yellow-500/50 text-yellow-400 hover:bg-yellow-500 hover:text-black px-8.5 py-4 rounded-2xl font-bold transition-all duration-300 backdrop-blur-md cursor-pointer">
-                  Try Free Analysis
+                  Try 12 Free Tools
                 </button>
               </Link>
             </div>
@@ -67,10 +68,10 @@ export default function MembershipHero() {
                 <Sparkles size={26} />
               </div>
               <h3 className="text-2xl font-extrabold text-white tracking-tight mb-3">
-                AI Recommendations
+                AI Chart Scanners
               </h3>
               <p className="text-zinc-400 text-sm font-light leading-relaxed">
-                Receive precise BUY, SELL, or HOLD suggestions backed by institutional confidence scoring algorithms.
+                Explore structured trend momentum, volume breakouts, and chart pattern breakdowns powered by automated technical scanners.
               </p>
             </div>
 
@@ -91,7 +92,7 @@ export default function MembershipHero() {
                 <Users size={26} />
               </div>
               <h3 className="text-2xl font-extrabold text-white tracking-tight mb-3">
-                VIP Community
+                Pro Learner Community
               </h3>
               <p className="text-zinc-400 text-sm font-light leading-relaxed">
                 Connect with professional traders, get early feature access, and unlock exclusive market insights.

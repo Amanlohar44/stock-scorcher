@@ -100,7 +100,7 @@ export default function About() {
                   <FaArrowRight className="text-xs group-hover:translate-x-1 transition-transform" />
                 </Link>
                 <Link
-                  to="/#courses"
+                  to="/courses"
                   className="w-full sm:w-auto px-10 py-4 rounded-xl border border-white/10 bg-transparent hover:bg-white/5 text-white font-semibold text-sm sm:text-base transition-colors duration-500 flex items-center justify-center"
                 >
                   Explore Courses
@@ -120,8 +120,8 @@ export default function About() {
                 className="grid grid-cols-2 md:grid-cols-4 divide-x divide-white/10"
               >
                 {[
-                  { val: "10,000+", label: "Active Network" },
-                  { val: "94.2%", label: "System Accuracy" },
+                  { val: "100+", label: "Active Students" },
+                  { val: "12+", label: "Free Trading Tools" },
                   { val: "24/7", label: "Market Support" },
                   { val: "100+", label: "Masterclass Modules" }
                 ].map((stat, idx) => (
@@ -293,7 +293,7 @@ export default function About() {
                     Unlock Premium
                   </Link>
                   <Link
-                    to="/#contact"
+                    to="/contact"
                     className="px-10 py-4 rounded-xl border border-white/20 text-white font-semibold text-base hover:bg-white/5 transition-colors duration-300 w-full sm:w-auto"
                   >
                     Contact Team

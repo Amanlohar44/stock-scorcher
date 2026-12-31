@@ -207,7 +207,7 @@ export default function MemberProfile() {
             <div>
               <h1 className="text-2xl md:text-4xl font-black">My Profile & Settings</h1>
               <p className="text-gray-400 text-xs sm:text-sm mt-1">
-                Manage your VIP member credentials, billing status, and security preferences.
+                Manage your Pro member credentials, billing status, and security preferences.
               </p>
             </div>
             <button
@@ -215,7 +215,7 @@ export default function MemberProfile() {
               className="flex items-center justify-center gap-2 rounded-2xl border border-yellow-400/30 bg-yellow-400/10 px-5 py-3 font-bold text-yellow-400 text-xs transition hover:bg-yellow-400 hover:text-black cursor-pointer shadow-lg"
             >
               <FaGlobe />
-              Back to VIP Dashboard
+              Back to Pro Dashboard
             </button>
           </div>
 
@@ -264,7 +264,7 @@ export default function MemberProfile() {
 
                     <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 pt-2">
                       <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-yellow-400/10 border border-yellow-400/20 text-yellow-400 text-xs font-bold uppercase tracking-wider">
-                        <FaCrown /> VIP Elite Member
+                        <FaCrown /> Pro Elite Member
                       </span>
                       <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-green-500/10 border border-green-500/20 text-green-400 text-xs font-bold uppercase tracking-wider">
                         <FaShieldAlt /> Verified Account

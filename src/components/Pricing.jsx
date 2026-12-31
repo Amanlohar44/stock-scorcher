@@ -356,7 +356,7 @@ export default function Pricing() {
               <div className="flex items-center gap-3">
                 <Check size={18} className="text-green-400" />
                 <span className="text-zinc-300 font-semibold text-yellow-300">
-                  Free 1 Year VIP Membership
+                  Free 1 Year Pro Membership
                 </span>
               </div>
 

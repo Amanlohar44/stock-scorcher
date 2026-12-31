@@ -4,10 +4,10 @@ import { ChevronDown, HelpCircle } from "lucide-react";
 const faqs = [
   {
     question: "Do I need prior trading experience to use the membership tools?",
-    answer: "No. Our platform provides clear algorithmic buy/sell signals and intuitive paper trading terminals suitable for both beginners and seasoned professionals."
+    answer: "No. Our platform provides clear AI-assisted chart scanners and intuitive paper trading terminals suitable for both beginners and seasoned professionals."
   },
   {
-    question: "How do I access the AI signals and watchlists after payment?",
+    question: "How do I access the AI scanners and watchlists after payment?",
     answer: "Once your secure Razorpay transaction is verified, your account is instantly upgraded, granting immediate access to your Member Dashboard and all live tools."
   },
   {

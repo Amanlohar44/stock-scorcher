@@ -222,7 +222,7 @@ export default function DashboardSidebar({
               <span className="text-base">
                 <FaCrown />
               </span>
-              VIP Member Dashboard
+              Pro Member Dashboard
             </button>
           </nav>
         </div>

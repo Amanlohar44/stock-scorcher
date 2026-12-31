@@ -25,7 +25,7 @@ export default function HeroRight() {
           ease: "easeInOut",
         }}
         src={hero}
-        alt="Stock Scorcher AI Trading Platform Dashboard"
+        alt="Stock Scorcher Trading Education & AI Dashboard"
         className="relative z-10 -mt-12 h-auto w-[340px] sm:w-[470px] lg:w-[650px] object-contain drop-shadow-[0_25px_50px_rgba(250,204,21,0.15)]"
       />
 

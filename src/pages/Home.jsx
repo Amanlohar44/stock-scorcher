@@ -15,6 +15,9 @@ import {
   CheckCircle2,
   FileText,
   User,
+  Calculator,
+  BookOpen,
+  Info,
 } from "lucide-react";
 
 import Hero from "../components/hero/Hero";
@@ -34,7 +37,7 @@ const fadeUp = {
     opacity: 1,
     y: 0,
     transition: {
-      duration: 0.8,
+      duration: 0.7,
       ease: [0.16, 1, 0.3, 1],
     },
   },
@@ -45,7 +48,7 @@ const staggerContainer = {
   visible: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.15,
+      staggerChildren: 0.12,
     },
   },
 };
@@ -74,11 +77,7 @@ export default function Home() {
           }
         );
 
-        if (res.data?.exists) {
-          setIsPartner(true);
-        } else {
-          setIsPartner(false);
-        }
+        setIsPartner(Boolean(res.data?.exists));
       } catch (err) {
         console.error("Partner status check failed:", err);
         setIsPartner(false);
@@ -102,35 +101,63 @@ export default function Home() {
     }
   };
 
+  const featuredGuides = [
+    {
+      tag: "Risk Management",
+      readTime: "4 min read",
+      title: "The 1% Position Sizing Rule Every Indian Trader Needs",
+      desc: "Learn how to calculate exact share quantity before entering a trade so one bad setup never wipes out your account.",
+    },
+    {
+      tag: "Price Action",
+      readTime: "5 min read",
+      title: "Support, Resistance & False Breakouts Explained Simply",
+      desc: "Stop getting trapped in retail fakeouts by reading volume confirmation and key higher-timeframe zones.",
+    },
+    {
+      tag: "Swing Trading",
+      readTime: "6 min read",
+      title: "Step-by-Step Swing Trading Checklist for Working Traders",
+      desc: "A clean daily routine to filter strong stocks, set stop-losses, and manage trades without watching charts all day.",
+    },
+  ];
+
   return (
     <>
       <Helmet>
         <title>
-          Stock Scorcher | AI Trading Platform & Masterclass by Aman Lohar
+          Stock Scorcher | Practical Trading Education, AI Scanners &amp; Free Risk Tools
         </title>
 
         <meta
           name="description"
-          content="Master the stock market and crypto with advanced AI signals, technical analysis, price action, and professional trading courses by Aman Lohar."
+          content="Learn Stock Market, Swing Trading, Price Action, and Risk Management with Stock Scorcher by Aman Lohar. Use our free trading calculators, AI market scanners, and structured courses."
         />
 
         <meta
           name="keywords"
-          content="Stock Scorcher, Aman Lohar, Stock Market Course, Swing Trading, AI Trading, Technical Analysis, Trading Mentorship"
+          content="Stock Scorcher, Aman Lohar, Stock Market Course India, Position Size Calculator, Swing Trading Course, Price Action Trading, Risk Management, AI Stock Scanner"
         />
 
-        <link
-          rel="canonical"
-          href="https://stockscorcher.com/"
+        <meta
+          property="og:title"
+          content="Stock Scorcher | Practical Trading Education & AI Tools"
         />
+        <meta
+          property="og:description"
+          content="Learn Price Action, Risk Management, and AI-assisted market analysis with practical courses and free trading tools."
+        />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://stockscorcher.com/" />
+
+        <link rel="canonical" href="https://stockscorcher.com/" />
       </Helmet>
 
       {/* Main Page */}
       <div className="min-h-screen bg-[#000000] text-white overflow-x-hidden selection:bg-yellow-500/30 selection:text-yellow-200 antialiased">
         <main>
-
           {/* ==========================================
-              1. CINEMATIC HERO SECTION
+              1. HERO SECTION
           ========================================== */}
           <section id="home">
             <Hero />
@@ -141,12 +168,53 @@ export default function Home() {
           <div className="h-px w-full bg-gradient-to-r from-transparent via-white/10 to-transparent" />
 
           {/* ==========================================
-              2. ABOUT FOUNDER
+              2. FREE TOOLS HUB BANNER (LINKS TO /free-tools)
           ========================================== */}
-          <section
-            id="about"
-            className="py-20 sm:py-28 relative"
-          >
+          <section className="py-14 sm:py-16 px-4 sm:px-6 max-w-6xl mx-auto">
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true }}
+              variants={fadeUp}
+              className="rounded-[2rem] border border-yellow-500/20 bg-gradient-to-r from-[#121005] via-[#0a0a0a] to-[#050505] p-6 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-[0_0_50px_rgba(250,204,21,0.05)]"
+            >
+              <div className="space-y-3 max-w-2xl">
+                <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-yellow-500/10 border border-yellow-500/20 text-yellow-400 text-[11px] font-black uppercase tracking-widest">
+                  <Calculator size={14} />
+                  100% Free • No Login Required
+                </span>
+
+                <h2 className="text-2xl sm:text-3xl font-black tracking-tight">
+                  Free Trading Calculators &amp;{" "}
+                  <span className="bg-gradient-to-b from-yellow-300 to-yellow-600 bg-clip-text text-transparent">
+                    Risk Tools
+                  </span>
+                </h2>
+
+                <p className="text-zinc-400 text-sm sm:text-base font-medium leading-relaxed">
+                  Access 12 free pro tools — Position Size, NSE &amp; F&amp;O Brokerage Calculator, Stock Average, Pivot &amp; Fibonacci Finder, Auto-Saved Trade Journal, Live Market Sessions &amp; Candlestick Cheat Sheets.
+                </p>
+              </div>
+
+              <Link
+                to="/free-tools"
+                className="group inline-flex items-center justify-center gap-2.5 rounded-2xl bg-yellow-400 hover:bg-yellow-300 px-7 py-4 text-xs sm:text-sm font-black text-black uppercase tracking-widest transition-all shadow-[0_0_25px_rgba(250,204,21,0.2)] active:scale-95 shrink-0"
+              >
+                Explore Free Tools
+                <ArrowRight
+                  size={16}
+                  className="group-hover:translate-x-1 transition-transform"
+                />
+              </Link>
+            </motion.div>
+          </section>
+
+          <div className="h-px w-full bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+
+          {/* ==========================================
+              3. ABOUT FOUNDER
+          ========================================== */}
+          <section id="about" className="py-20 sm:py-28 relative">
             <div className="absolute top-1/2 left-0 w-[600px] h-[600px] bg-yellow-500/5 rounded-full blur-[150px] pointer-events-none -translate-y-1/2" />
 
             <motion.div
@@ -171,7 +239,7 @@ export default function Home() {
                     className="text-yellow-500 group-hover:scale-110 transition-transform"
                   />
 
-                  <span>Explore Full Bio & Story</span>
+                  <span>Explore Full Bio &amp; Story</span>
 
                   <ArrowRight
                     size={16}
@@ -185,7 +253,7 @@ export default function Home() {
           <div className="h-px w-full bg-gradient-to-r from-transparent via-white/10 to-transparent" />
 
           {/* ==========================================
-              3. CORE PLATFORM FEATURES
+              4. CORE PLATFORM FEATURES
           ========================================== */}
           <section className="py-24 sm:py-32 px-4 sm:px-6 max-w-7xl mx-auto relative">
             <motion.div
@@ -201,16 +269,17 @@ export default function Home() {
               </span>
 
               <h2 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-tight">
-                Built for Traders Who Want
+                Practical Trading Education,
                 <br />
                 <span className="bg-gradient-to-b from-yellow-300 to-yellow-600 bg-clip-text text-transparent">
-                  Real Results
+                  Zero Hype
                 </span>
               </h2>
 
               <p className="text-zinc-400 text-sm sm:text-lg font-medium max-w-2xl mx-auto leading-relaxed">
-                Combine human price action mastery with cutting-edge AI
-                algorithmic intelligence to dominate the markets.
+                Combine structured price action learning with AI-assisted
+                scanners and strict risk management to build a repeatable
+                trading process.
               </p>
             </motion.div>
 
@@ -224,19 +293,19 @@ export default function Home() {
               {[
                 {
                   icon: TrendingUp,
-                  title: "Price Action & Patterns",
-                  desc: "Master institutional candlestick formations, support-resistance zones, and high-probability breakout strategies.",
+                  title: "Price Action & Chart Patterns",
+                  desc: "Understand candlestick structure, support-resistance zones, volume behavior, and clean breakout rules step by step.",
                 },
                 {
                   icon: Zap,
-                  title: "AI Real-Time Signals",
-                  desc: "Leverage our automated algorithmic scanning tools to spot potential momentum shifts in stocks and crypto instantly.",
+                  title: "AI Market Scanners",
+                  desc: "Save hours of manual chart screening with AI-assisted technical scanners built to highlight key momentum setups for study.",
                   pulse: true,
                 },
                 {
                   icon: ShieldCheck,
                   title: "Risk & Psychology",
-                  desc: "Learn strict capital protection formulas and emotional discipline to stay profitable through every market cycle.",
+                  desc: "Build strict position sizing habits, stop-loss discipline, and emotional control to protect your capital in every market phase.",
                 },
               ].map((feature, idx) => (
                 <motion.div
@@ -268,7 +337,7 @@ export default function Home() {
           <div className="h-px w-full bg-gradient-to-r from-transparent via-white/10 to-transparent" />
 
           {/* ==========================================
-              4. FEATURED COURSES
+              5. FEATURED COURSES
           ========================================== */}
           <section className="py-24 sm:py-32 px-4 sm:px-6 max-w-7xl mx-auto">
             <motion.div
@@ -281,7 +350,7 @@ export default function Home() {
               <div className="space-y-6">
                 <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-yellow-500/10 border border-yellow-500/20 text-yellow-500 text-[11px] font-black uppercase tracking-widest">
                   <Crown size={14} />
-                  Masterclass Modules
+                  Structured Learning Modules
                 </span>
 
                 <h2 className="text-4xl sm:text-5xl font-black tracking-tight">
@@ -292,8 +361,8 @@ export default function Home() {
                 </h2>
 
                 <p className="text-zinc-400 text-sm sm:text-lg max-w-xl font-medium leading-relaxed">
-                  Step-by-step video courses designed to take you from a
-                  beginner to an independent professional trader.
+                  Step-by-step video courses designed to help beginners and
+                  active traders analyze charts independently.
                 </p>
               </div>
 
@@ -301,7 +370,7 @@ export default function Home() {
                 to="/courses"
                 className="group inline-flex items-center justify-center gap-2 rounded-2xl bg-yellow-400 px-8 py-4 text-xs sm:text-sm font-black text-black uppercase tracking-widest hover:bg-yellow-300 transition-all shadow-[0_0_20px_rgba(250,204,21,0.2)] active:scale-95 shrink-0"
               >
-                View All Courses
+                View Pricing &amp; Syllabus
                 <ArrowRight
                   size={16}
                   className="group-hover:translate-x-1 transition-transform"
@@ -325,16 +394,17 @@ export default function Home() {
 
                 <div>
                   <span className="px-3.5 py-1.5 rounded-full bg-yellow-500/10 border border-yellow-500/20 text-yellow-500 text-[10px] font-black uppercase tracking-widest">
-                    Bestseller
+                    Most Popular
                   </span>
 
                   <h3 className="text-2xl font-black text-white group-hover:text-yellow-400 transition-colors mt-6 tracking-tight leading-snug">
-                    Price Action & Chart Pattern Mastery
+                    Price Action &amp; Chart Pattern Mastery
                   </h3>
 
                   <p className="text-sm text-zinc-400 mt-4 font-medium leading-relaxed">
-                    Learn to read institutional candles and high-probability
-                    chart setups with complete accuracy.
+                    Learn to read candlestick structure, trend shifts, and
+                    high-probability chart setups with clear entry &amp; exit
+                    rules.
                   </p>
 
                   <ul className="mt-8 space-y-4 text-sm text-zinc-300 font-semibold">
@@ -343,7 +413,7 @@ export default function Home() {
                         size={18}
                         className="text-yellow-500 shrink-0"
                       />
-                      Candlestick Psychology
+                      Candlestick Psychology &amp; Volume
                     </li>
 
                     <li className="flex items-center gap-3">
@@ -351,21 +421,21 @@ export default function Home() {
                         size={18}
                         className="text-yellow-500 shrink-0"
                       />
-                      Support & Resistance Setup
+                      Support &amp; Resistance Frameworks
                     </li>
                   </ul>
                 </div>
 
                 <div className="mt-10 pt-6 border-t border-white/10 flex items-center justify-between">
                   <span className="text-[11px] font-bold text-zinc-500 uppercase tracking-widest">
-                    Comprehensive
+                    Beginner to Pro
                   </span>
 
                   <Link
                     to="/courses"
                     className="inline-flex items-center gap-1.5 text-xs font-black text-yellow-500 hover:text-yellow-400 uppercase tracking-widest"
                   >
-                    Explore
+                    See Syllabus
                     <ArrowRight size={14} />
                   </Link>
                 </div>
@@ -380,16 +450,16 @@ export default function Home() {
 
                 <div>
                   <span className="px-3.5 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-[10px] font-black uppercase tracking-widest">
-                    AI Integrated
+                    AI Assisted
                   </span>
 
                   <h3 className="text-2xl font-black text-white group-hover:text-blue-400 transition-colors mt-6 tracking-tight leading-snug">
-                    AI Algorithmic Trading Blueprint
+                    AI Analysis &amp; Scanner Blueprint
                   </h3>
 
                   <p className="text-sm text-zinc-400 mt-4 font-medium leading-relaxed">
-                    Harness automated AI signals and quantitative tools for
-                    stocks & crypto markets.
+                    Learn how to combine automated AI screeners with rule-based
+                    technical filters for stocks &amp; crypto analysis.
                   </p>
 
                   <ul className="mt-8 space-y-4 text-sm text-zinc-300 font-semibold">
@@ -398,7 +468,7 @@ export default function Home() {
                         size={18}
                         className="text-blue-500 shrink-0"
                       />
-                      Live AI Signal Scanners
+                      AI-Assisted Stock Scanners
                     </li>
 
                     <li className="flex items-center gap-3">
@@ -406,21 +476,21 @@ export default function Home() {
                         size={18}
                         className="text-blue-500 shrink-0"
                       />
-                      Quantitative Setup Rules
+                      Rule-Based Trade Checklists
                     </li>
                   </ul>
                 </div>
 
                 <div className="mt-10 pt-6 border-t border-white/10 flex items-center justify-between">
                   <span className="text-[11px] font-bold text-zinc-500 uppercase tracking-widest">
-                    Advanced
+                    Intermediate
                   </span>
 
                   <Link
                     to="/courses"
                     className="inline-flex items-center gap-1.5 text-xs font-black text-blue-500 hover:text-blue-400 uppercase tracking-widest"
                   >
-                    Explore
+                    See Syllabus
                     <ArrowRight size={14} />
                   </Link>
                 </div>
@@ -439,12 +509,12 @@ export default function Home() {
                   </span>
 
                   <h3 className="text-2xl font-black text-white group-hover:text-green-400 transition-colors mt-6 tracking-tight leading-snug">
-                    Swing & Intraday Masterclass
+                    Swing &amp; Intraday Masterclass
                   </h3>
 
                   <p className="text-sm text-zinc-400 mt-4 font-medium leading-relaxed">
-                    Comprehensive swing trading setups backed by weekly live
-                    mentor sessions.
+                    Practical multi-timeframe swing and intraday case studies
+                    backed by weekly live Q&amp;A sessions.
                   </p>
 
                   <ul className="mt-8 space-y-4 text-sm text-zinc-300 font-semibold">
@@ -453,7 +523,7 @@ export default function Home() {
                         size={18}
                         className="text-green-500 shrink-0"
                       />
-                      Multi-Timeframe Analysis
+                      Multi-Timeframe Chart Analysis
                     </li>
 
                     <li className="flex items-center gap-3">
@@ -461,21 +531,21 @@ export default function Home() {
                         size={18}
                         className="text-green-500 shrink-0"
                       />
-                      Weekly Live Q&A
+                      Weekly Live Doubt Sessions
                     </li>
                   </ul>
                 </div>
 
                 <div className="mt-10 pt-6 border-t border-white/10 flex items-center justify-between">
                   <span className="text-[11px] font-bold text-zinc-500 uppercase tracking-widest">
-                    Pro Level
+                    Complete Track
                   </span>
 
                   <Link
                     to="/courses"
                     className="inline-flex items-center gap-1.5 text-xs font-black text-green-500 hover:text-green-400 uppercase tracking-widest"
                   >
-                    Explore
+                    See Syllabus
                     <ArrowRight size={14} />
                   </Link>
                 </div>
@@ -486,7 +556,7 @@ export default function Home() {
           <div className="h-px w-full bg-gradient-to-r from-transparent via-white/10 to-transparent" />
 
           {/* ==========================================
-              5. VIP MEMBERSHIP
+              6. MEMBERSHIP & COMMUNITY
           ========================================== */}
           <section className="py-24 px-4 sm:px-6 max-w-7xl mx-auto">
             <motion.div
@@ -501,19 +571,20 @@ export default function Home() {
               <div className="relative z-10 max-w-3xl space-y-8">
                 <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-yellow-500/10 border border-yellow-500/20 text-yellow-500 text-xs font-black uppercase tracking-widest shadow-inner">
                   <Crown size={14} />
-                  VIP Membership
+                  Pro Membership
                 </span>
 
                 <h2 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-tight">
-                  Unlock Live AI Signals &{" "}
+                  Access AI Market Scanners &amp;{" "}
                   <span className="bg-gradient-to-b from-yellow-300 to-yellow-600 bg-clip-text text-transparent">
-                    Private Community
+                    Learner Community
                   </span>
                 </h2>
 
                 <p className="text-zinc-300 text-sm sm:text-lg font-medium leading-relaxed max-w-2xl">
-                  Join our exclusive club for real-time market scanners,
-                  portfolio tracking, and direct interaction with Aman Lohar.
+                  Get full access to AI chart scanners, trade journaling tools,
+                  weekly market breakdown sessions, and direct Q&amp;A with Aman
+                  Lohar.
                 </p>
 
                 <div className="pt-4 flex flex-wrap gap-4">
@@ -521,7 +592,7 @@ export default function Home() {
                     to="/membership"
                     className="group flex items-center gap-3 rounded-2xl bg-yellow-400 px-8 py-4 font-black text-black text-sm uppercase tracking-widest transition-all hover:bg-yellow-300 hover:scale-[1.02] shadow-[0_0_30px_rgba(250,204,21,0.2)] active:scale-95"
                   >
-                    View Membership Plans
+                    View Transparent Plans
                     <ArrowRight
                       size={18}
                       className="group-hover:translate-x-1 transition-transform"
@@ -535,7 +606,7 @@ export default function Home() {
           <div className="h-px w-full bg-gradient-to-r from-transparent via-white/10 to-transparent" />
 
           {/* ==========================================
-              6. BLOG & INSIGHTS
+              7. BLOG & MARKET INSIGHTS
           ========================================== */}
           <section className="py-24 sm:py-32 px-4 sm:px-6 max-w-7xl mx-auto">
             <motion.div
@@ -543,11 +614,12 @@ export default function Home() {
               whileInView="visible"
               viewport={{ once: true }}
               variants={fadeUp}
-              className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-8"
+              className="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-8"
             >
               <div className="space-y-6">
                 <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 text-zinc-300 text-[11px] font-black uppercase tracking-widest">
-                  Market Insights
+                  <BookOpen size={14} className="text-yellow-500" />
+                  Free Trading Guides
                 </span>
 
                 <h2 className="text-4xl sm:text-5xl font-black tracking-tight">
@@ -558,8 +630,8 @@ export default function Home() {
                 </h2>
 
                 <p className="text-zinc-400 text-sm sm:text-lg max-w-xl font-medium leading-relaxed">
-                  Read professional trading psychology guides, market
-                  breakdowns, and strategy breakdowns.
+                  Actionable guides on trading psychology, position sizing, and
+                  real chart setups — completely free to read.
                 </p>
               </div>
 
@@ -575,10 +647,54 @@ export default function Home() {
                 />
               </Link>
             </motion.div>
+
+            {/* 3 Clean Preview Cards */}
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true }}
+              variants={staggerContainer}
+              className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8"
+            >
+              {featuredGuides.map((post, idx) => (
+                <motion.div
+                  key={idx}
+                  variants={fadeUp}
+                  className="group rounded-[2rem] border border-white/5 bg-gradient-to-b from-[#0f0f0f] to-[#050505] p-8 flex flex-col justify-between hover:border-yellow-500/30 hover:-translate-y-1.5 transition-all duration-300"
+                >
+                  <div>
+                    <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider mb-5">
+                      <span className="px-3 py-1 rounded-full bg-yellow-500/10 text-yellow-400 border border-yellow-500/20">
+                        {post.tag}
+                      </span>
+                      <span className="text-zinc-500">{post.readTime}</span>
+                    </div>
+
+                    <h3 className="text-xl font-black text-white group-hover:text-yellow-400 transition-colors leading-snug">
+                      {post.title}
+                    </h3>
+
+                    <p className="text-sm text-zinc-400 mt-4 leading-relaxed font-medium">
+                      {post.desc}
+                    </p>
+                  </div>
+
+                  <div className="mt-8 pt-5 border-t border-white/5">
+                    <Link
+                      to="/blog"
+                      className="inline-flex items-center gap-1.5 text-xs font-black text-yellow-500 hover:text-yellow-400 uppercase tracking-widest"
+                    >
+                      Read on Blog
+                      <ArrowRight size={14} />
+                    </Link>
+                  </div>
+                </motion.div>
+              ))}
+            </motion.div>
           </section>
 
           {/* ==========================================
-              7. PARTNER NETWORK
+              8. PARTNER NETWORK
           ========================================== */}
           <section className="py-10 px-4 sm:px-6 max-w-7xl mx-auto">
             <motion.div
@@ -591,11 +707,11 @@ export default function Home() {
               <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-yellow-500/5 rounded-full blur-[120px] pointer-events-none" />
 
               <span className="relative z-10 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 text-zinc-300 text-[11px] font-black uppercase tracking-widest mb-8 backdrop-blur-md">
-                Growth Partner Network
+                Growth Partner Network • Free Joining
               </span>
 
               <h2 className="relative z-10 text-4xl sm:text-5xl font-black tracking-tight mb-6">
-                Earn Commissions by Promoting
+                Earn Commissions by Sharing
                 <br />
                 <span className="bg-gradient-to-b from-yellow-300 to-yellow-600 bg-clip-text text-transparent">
                   Stock Scorcher
@@ -603,9 +719,9 @@ export default function Home() {
               </h2>
 
               <p className="relative z-10 text-zinc-400 text-sm sm:text-lg max-w-3xl mx-auto font-medium mb-12 leading-relaxed">
-                Are you a creator, influencer, or student? Join our certified
-                partner network, get your unique referral link, and earn
-                attractive payouts on every course enrollment.
+                Are you a finance creator, educator, or student? Join our
+                partner program for free, get your referral link, and earn
+                transparent tier commissions on verified course enrollments — Gold (10%), Silver (20%), and Platinum (30%).
               </p>
 
               <div className="relative z-10 flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -613,9 +729,7 @@ export default function Home() {
                   onClick={handlePartnerClick}
                   className="w-full sm:w-auto rounded-2xl bg-yellow-400 hover:bg-yellow-300 px-8 py-4 text-sm font-black text-black uppercase tracking-widest transition-all shadow-[0_0_30px_rgba(250,204,21,0.2)] hover:scale-[1.02] active:scale-95 cursor-pointer"
                 >
-                  {isPartner
-                    ? "Go to Partner Dashboard"
-                    : "Become a Partner"}
+                  {isPartner ? "Go to Partner Dashboard" : "Become a Partner"}
                 </button>
 
                 <Link
@@ -631,7 +745,7 @@ export default function Home() {
           <div className="h-px w-full bg-gradient-to-r from-transparent via-white/10 to-transparent mt-20" />
 
           {/* ==========================================
-              8. STUDENT REVIEWS
+              9. STUDENT REVIEWS
           ========================================== */}
           <section className="py-24 sm:py-32 px-4 sm:px-6 max-w-7xl mx-auto text-center">
             <motion.div
@@ -641,11 +755,11 @@ export default function Home() {
               variants={fadeUp}
             >
               <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-green-500/10 border border-green-500/20 text-green-400 text-[11px] font-black uppercase tracking-widest">
-                Success Stories ⭐
+                Learner Feedback ⭐
               </span>
 
               <h2 className="text-4xl sm:text-5xl font-black tracking-tight mt-6">
-                What Our Traders Are Saying
+                What Our Students Are Saying
               </h2>
             </motion.div>
 
@@ -659,38 +773,44 @@ export default function Home() {
               {[
                 {
                   name: "Manish Patel",
-                  text: "Aman sir's price action course completely changed my trading style. I am now consistently profitable!",
+                  course: "Price Action Mastery",
+                  text: "Aman sir explains support, resistance, and stop-loss placement very clearly. I finally stopped taking random emotional entries.",
                 },
                 {
                   name: "Priya Verma",
-                  text: "The AI signals and chart pattern modules are top-notch. Best investment for my trading journey.",
+                  course: "AI Scanner & Swing Track",
+                  text: "The risk management formulas and scanner workflow save me a lot of time after office hours. Everything is structured and easy to follow.",
                 },
                 {
                   name: "Vikram Rathore",
-                  text: "Clean interface, genuine mentorship, and powerful tools. Highly recommended for every trader.",
+                  course: "Swing & Intraday Masterclass",
+                  text: "Clean platform, practical chart examples, and honest mentorship without unrealistic profit promises. Worth it for serious learners.",
                 },
               ].map((review, i) => (
                 <motion.div
                   key={i}
                   variants={fadeUp}
-                  className="rounded-[2rem] border border-white/5 bg-gradient-to-b from-[#0f0f0f] to-[#050505] p-8 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] hover:border-yellow-500/30 transition-all duration-300"
+                  className="rounded-[2rem] border border-white/5 bg-gradient-to-b from-[#0f0f0f] to-[#050505] p-8 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] hover:border-yellow-500/30 transition-all duration-300 flex flex-col justify-between"
                 >
-                  <div className="flex gap-1 text-yellow-500 mb-6">
-                    {[...Array(5)].map((_, idx) => (
-                      <Star
-                        key={idx}
-                        size={16}
-                        fill="currentColor"
-                      />
-                    ))}
+                  <div>
+                    <div className="flex gap-1 text-yellow-500 mb-6">
+                      {[...Array(5)].map((_, idx) => (
+                        <Star key={idx} size={16} fill="currentColor" />
+                      ))}
+                    </div>
+
+                    <p className="text-sm text-zinc-300 font-medium leading-relaxed italic">
+                      "{review.text}"
+                    </p>
                   </div>
 
-                  <p className="text-sm text-zinc-300 font-medium leading-relaxed italic">
-                    "{review.text}"
-                  </p>
-
-                  <div className="mt-8 pt-5 border-t border-white/5 text-[11px] font-black text-yellow-500 uppercase tracking-widest">
-                    — {review.name}
+                  <div className="mt-8 pt-5 border-t border-white/5">
+                    <p className="text-[11px] font-black text-yellow-500 uppercase tracking-widest">
+                      — {review.name}
+                    </p>
+                    <p className="text-[11px] text-zinc-500 font-semibold mt-1">
+                      {review.course}
+                    </p>
                   </div>
                 </motion.div>
               ))}
@@ -707,7 +827,7 @@ export default function Home() {
                 to="/reviews"
                 className="group inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-zinc-400 hover:text-yellow-500 uppercase tracking-widest transition-colors"
               >
-                Read All Student Testimonials & Success Stories
+                Read All Student Reviews
                 <ArrowRight
                   size={16}
                   className="group-hover:translate-x-1 transition-transform text-yellow-500"
@@ -719,11 +839,11 @@ export default function Home() {
           <div className="h-px w-full bg-gradient-to-r from-transparent via-white/10 to-transparent" />
 
           {/* ==========================================
-              9. FAQ & HELP
+              10. FAQ & HELP
           ========================================== */}
-          <section className="py-24 sm:py-32 px-4 sm:px-6 max-w-4xl mx-auto text-center space-y-8">
+          <section className="py-24 sm:py-28 px-4 sm:px-6 max-w-4xl mx-auto text-center space-y-8">
             <h2 className="text-4xl sm:text-5xl font-black tracking-tight">
-              Got Questions? We've Got Answers
+              Got Questions? We&apos;ve Got Answers
             </h2>
 
             <p className="text-zinc-400 text-sm sm:text-lg font-medium leading-relaxed">
@@ -736,10 +856,7 @@ export default function Home() {
                 to="/faq"
                 className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[#0a0a0a] hover:bg-[#111] px-8 py-4 font-bold text-sm text-white transition-all active:scale-95 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]"
               >
-                <HelpCircle
-                  size={18}
-                  className="text-yellow-500"
-                />
+                <HelpCircle size={18} className="text-yellow-500" />
                 View FAQ Center
               </Link>
 
@@ -753,6 +870,29 @@ export default function Home() {
                   className="group-hover:translate-x-1 transition-transform"
                 />
               </Link>
+            </div>
+          </section>
+
+          {/* ==========================================
+              11. EDUCATIONAL & NON-SEBI DISCLAIMER
+          ========================================== */}
+          <section className="pb-16 px-4 sm:px-6 max-w-6xl mx-auto">
+            <div className="rounded-2xl border border-white/10 bg-zinc-950/90 p-5 sm:p-6 flex items-start gap-3.5 text-left">
+              <Info size={18} className="text-yellow-500 shrink-0 mt-0.5" />
+              <p className="text-xs text-zinc-400 leading-relaxed">
+                <strong className="text-zinc-200">
+                  Educational Disclaimer:
+                </strong>{" "}
+                Stock Scorcher is strictly an educational and technical analysis
+                learning platform. We are{" "}
+                <strong className="text-zinc-200">
+                  not SEBI-registered investment advisors
+                </strong>{" "}
+                or research analysts. All courses, AI scanners, calculators, and
+                blog guides are solely for learning purposes and are not
+                buy/sell recommendations. Trading in stocks, crypto, and forex
+                carries substantial risk of capital loss.
+              </p>
             </div>
           </section>
         </main>

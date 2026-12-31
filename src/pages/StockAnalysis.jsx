@@ -16,7 +16,7 @@ const MOCK_ANALYSIS_DB = {
     price: 2950.45,
     change: 1.2,
     aiScore: 88,
-    signal: 'Strong Buy',
+    signal: 'Strong Bullish',
     confidence: 92,
     riskLevel: 'Moderate',
     levels: {
@@ -41,7 +41,7 @@ const MOCK_ANALYSIS_DB = {
     price: 3920.10,
     change: -0.5,
     aiScore: 65,
-    signal: 'Hold',
+    signal: 'Neutral / Consolidating',
     confidence: 78,
     riskLevel: 'Low',
     levels: {
@@ -66,7 +66,7 @@ const MOCK_ANALYSIS_DB = {
     price: 1450.60,
     change: -2.1,
     aiScore: 42,
-    signal: 'Sell',
+    signal: 'Bearish Pressure',
     confidence: 85,
     riskLevel: 'High',
     levels: {
@@ -113,8 +113,8 @@ export default function StockAnalysis() {
   };
 
   const getSignalColor = (signal) => {
-    if (signal.includes('Buy')) return 'text-green-500 bg-green-500/10 border-green-500/20';
-    if (signal.includes('Sell')) return 'text-red-500 bg-red-500/10 border-red-500/20';
+    if (signal.includes('Buy') || signal.includes('Bullish')) return 'text-green-500 bg-green-500/10 border-green-500/20';
+    if (signal.includes('Sell') || signal.includes('Bearish')) return 'text-red-500 bg-red-500/10 border-red-500/20';
     return 'text-yellow-500 bg-yellow-500/10 border-yellow-500/20';
   };
 
@@ -196,7 +196,7 @@ export default function StockAnalysis() {
                   </div>
                 </div>
 
-                {/* AI Signal Widget */}
+                {/* AI Technical View Widget */}
                 <div className="w-full lg:w-auto flex items-center gap-6 bg-slate-50 dark:bg-zinc-950/50 p-6 rounded-2xl border border-zinc-200 dark:border-zinc-800">
                   <div className="text-center">
                     <p className="text-sm font-bold text-zinc-500 dark:text-zinc-400 mb-2 uppercase tracking-wider">AI Score</p>
@@ -212,7 +212,7 @@ export default function StockAnalysis() {
                   <div className="w-px h-16 bg-zinc-200 dark:bg-zinc-800"></div>
 
                   <div>
-                    <p className="text-sm font-bold text-zinc-500 dark:text-zinc-400 mb-2 uppercase tracking-wider">Recommendation</p>
+                    <p className="text-sm font-bold text-zinc-500 dark:text-zinc-400 mb-2 uppercase tracking-wider">Technical View</p>
                     <div className={`px-4 py-2 rounded-xl border text-xl font-black tracking-tight ${getSignalColor(analysis.signal)}`}>
                       {analysis.signal}
                     </div>
@@ -326,7 +326,7 @@ export default function StockAnalysis() {
                     <div>
                       <h4 className="text-xl font-black tracking-tight mb-1">{analysis.pattern.name}</h4>
                       <span className={`inline-block px-2 py-0.5 rounded text-xs font-bold mb-3 ${analysis.pattern.type === 'Bullish' ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'}`}>
-                        {analysis.pattern.type} Signal
+                        {analysis.pattern.type} Pattern
                       </span>
                       <p className="text-zinc-300 text-sm leading-relaxed max-w-2xl">
                         {analysis.pattern.description}

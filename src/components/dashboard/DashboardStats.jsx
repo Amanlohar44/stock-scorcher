@@ -42,13 +42,13 @@ export default function DashboardStats({ modulesList = [], completedLessons = []
         </div>
       </div>
 
-      {/* VIP Access Level */}
+      {/* Pro Access Level */}
       <div className="bg-[#060606] border border-purple-500/20 p-6 rounded-3xl shadow-xl flex items-center gap-4">
         <div className="h-12 w-12 rounded-2xl bg-purple-500/10 border border-purple-500/30 flex items-center justify-center text-purple-400 text-xl shrink-0">
           <FaCrown />
         </div>
         <div>
-          <span className="text-lg sm:text-xl font-black text-purple-400 block truncate">VIP Active</span>
+          <span className="text-lg sm:text-xl font-black text-purple-400 block truncate">Pro Active</span>
           <span className="text-zinc-400 text-[11px] sm:text-xs font-light uppercase tracking-wider">Access Level</span>
         </div>
       </div>

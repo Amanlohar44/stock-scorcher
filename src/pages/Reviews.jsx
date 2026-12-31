@@ -8,7 +8,7 @@ export default function Reviews() {
     {
       id: 1,
       name: "Manish Patel",
-      role: "VIP Member",
+      role: "Pro Member",
       rating: 5,
       comment: "Stock Scorcher ka course aur chart pattern module ekdam next-level hai! Meri trading accuracy ab kaafi improve ho gayi hai.",
       date: "26 July 2026"
@@ -26,7 +26,7 @@ export default function Reviews() {
       name: "Pooja Rathore",
       role: "Beginner Student",
       rating: 5,
-      comment: "Maine zero se start kiya tha aur ab mai khud confidentially chart analysis kar leti hoon. Thank you Stock Scorcher team!",
+      comment: "Maine zero se start kiya tha aur ab mai khud confidently chart analysis kar leti hoon. Thank you Stock Scorcher team!",
       date: "20 July 2026"
     }
   ];
@@ -45,7 +45,7 @@ export default function Reviews() {
 
   const [formData, setFormData] = useState({
     name: "",
-    role: "VIP Member",
+    role: "Pro Member",
     rating: 5,
     comment: ""
   });
@@ -70,7 +70,7 @@ export default function Reviews() {
     };
 
     setReviews([newReview, ...reviews]);
-    setFormData({ name: "", role: "VIP Member", rating: 5, comment: "" });
+    setFormData({ name: "", role: "Pro Member", rating: 5, comment: "" });
     setSubmitted(true);
     setTimeout(() => setSubmitted(false), 4000);
   };
@@ -86,6 +86,7 @@ export default function Reviews() {
       <Helmet>
         <title>Student Reviews & Success Stories | Stock Scorcher</title>
         <meta name="description" content="Read real reviews and success stories from traders and students learning stock market strategies at Stock Scorcher. Submit your own review." />
+              <link rel="canonical" href="https://stockscorcher.com/reviews" />
       </Helmet>
 
       <div className="relative min-h-screen bg-black text-white pt-28 pb-20 px-6 selection:bg-yellow-400 selection:text-black">
@@ -194,7 +195,7 @@ export default function Reviews() {
                     onChange={(e) => setFormData({ ...formData, role: e.target.value })}
                     className="w-full bg-black border border-white/10 rounded-2xl px-4 py-3 text-sm text-white outline-none focus:border-yellow-400 transition-colors"
                   >
-                    <option value="VIP Member">VIP Member</option>
+                    <option value="Pro Member">Pro Member</option>
                     <option value="Pro Trader">Pro Trader</option>
                     <option value="Beginner Student">Beginner Student</option>
                     <option value="Course Student">Course Student</option>

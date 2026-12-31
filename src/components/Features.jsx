@@ -13,7 +13,7 @@ import { motion } from "framer-motion";
 const features = [
   {
     title: "Master Chart Patterns",
-    description: "Decode institutional price action with high-accuracy chart setups, continuation patterns, and breakout formations.",
+    description: "Decode institutional price action with high-clarity chart setups, continuation patterns, and breakout formations.",
     icon: GraduationCap,
   },
   {
@@ -96,7 +96,7 @@ export default function Features() {
             transition={{ delay: 0.2 }}
             className="mx-auto mt-4 max-w-2xl text-base sm:text-lg text-zinc-400 font-light"
           >
-            Everything you need to transform from a retail beginner into a consistently profitable trader in one elite platform.
+            Everything you need to transform from a retail beginner into a disciplined, process-driven trader in one elite platform.
           </motion.p>
         </div>
 

@@ -45,7 +45,8 @@ export default function Contact() {
     <>
       <Helmet>
         <title>Contact Us | Stock Scorcher — Get Support</title>
-        <meta name="description" content="Reach out to the Stock Scorcher team for support regarding our trading courses, AI signals, and memberships." />
+        <meta name="description" content="Reach out to the Stock Scorcher team for support regarding our trading courses, AI scanners, and memberships." />
+              <link rel="canonical" href="https://stockscorcher.com/contact" />
       </Helmet>
 
       <section

@@ -25,7 +25,7 @@ export default function MembershipCTA() {
           </h2>
 
           <p className="text-zinc-400 text-base sm:text-lg max-w-2xl mx-auto font-light leading-relaxed mb-10">
-            Join professional traders utilizing Stock Scorcher's real-time signals, automated smart alerts, and paper trading analytics.
+            Join professional traders utilizing Stock Scorcher's AI market scanners, automated smart alerts, and paper trading analytics.
           </p>
 
           <div className="flex flex-col sm:flex-row justify-center items-center gap-4">
