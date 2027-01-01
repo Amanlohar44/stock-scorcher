@@ -4,6 +4,15 @@ name: App Preview Screenshots
 # com.stockscorcher.app and uploads screenshots as an artifact
 # named "app-preview-screenshots" (Actions tab > run > Artifacts).
 # No signing secrets needed (debug build).
+#
+# Emulator notes (2027-01-01): the google_apis image's Pixel Launcher
+# kept showing an "isn't responding" ANR dialog that blocked taps and
+# dropped the app back to the launcher. The app talks to Firebase over
+# REST (ApiClient), so it does not need Play Services — use the AOSP
+# "default" target (Launcher3, no Pixel Launcher). As a belt-and-braces
+# measure the script also hides error dialogs, detects any ANR dialog
+# via uiautomator and taps "Wait", waits longer, and relaunches the app
+# if focus is not on it before the signup taps.
 
 on:
   workflow_dispatch:
@@ -56,40 +65,55 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
-          target: google_apis
+          # AOSP image instead of google_apis: no Pixel Launcher, so no
+          # Pixel Launcher ANR dialog. App uses Firebase REST, not Play
+          # Services, so nothing is lost.
+          target: default
           arch: x86_64
           profile: pixel_6
+          force-avd-creation: true
+          emulator-boot-timeout: 600
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot -memory 4096
           script: |
             mkdir -p screenshots
+            adb wait-for-device
+            for i in $(seq 1 36); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break; sleep 5; done
+            sleep 15
             adb install -r android/app/build/outputs/apk/debug/app-debug.apk
-            adb shell am start -n com.stockscorcher.app/.MainActivity
-            sleep 1
+            adb shell settings put global hide_error_dialogs 1 || true
+            adb shell settings put secure anr_show_background 0 || true
+            sleep 5
+            adb shell am start -W -n com.stockscorcher.app/.MainActivity
+            sleep 2
             adb shell screencap -p /sdcard/01-splash.png; adb pull /sdcard/01-splash.png screenshots/01-splash.png
-            sleep 3
+            sleep 8
+            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml | grep -q "responding" && adb shell input tap 300 1355 || true; sleep 3
+            adb shell dumpsys window windows | grep -m1 mCurrentFocus | grep -q stockscorcher || adb shell am start -W -n com.stockscorcher.app/.MainActivity; sleep 6
+            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml | grep -q "responding" && adb shell input tap 300 1355 || true; sleep 3
             adb shell screencap -p /sdcard/02-login.png; adb pull /sdcard/02-login.png screenshots/02-login.png
             # Tap Sign Up segment (right half of toggle), then fill name/email/password
-            adb shell input tap 810 905; sleep 2
-            adb shell input tap 540 1155; sleep 1; adb shell input text "TestStudent"; adb shell input keyevent 4; sleep 1
+            adb shell input tap 810 905; sleep 3
+            adb shell input tap 540 1155; sleep 2; adb shell input text "TestStudent"; adb shell input keyevent 4; sleep 2
             EMAIL="preview$(date +%s)@example.com"
-            adb shell input tap 540 1390; sleep 1; adb shell input text "$EMAIL"; adb shell input keyevent 4; sleep 1
-            adb shell input tap 540 1625; sleep 1; adb shell input text "test123456"; adb shell input keyevent 4; sleep 1
+            adb shell input tap 540 1390; sleep 2; adb shell input text "$EMAIL"; adb shell input keyevent 4; sleep 2
+            adb shell input tap 540 1625; sleep 2; adb shell input text "test123456"; adb shell input keyevent 4; sleep 2
             adb shell screencap -p /sdcard/03-signup.png; adb pull /sdcard/03-signup.png screenshots/03-signup.png
-            adb shell input tap 540 1820; sleep 10
+            adb shell input tap 540 1820; sleep 15
+            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml | grep -q "responding" && adb shell input tap 300 1355 || true; sleep 3
             adb shell screencap -p /sdcard/04-home.png; adb pull /sdcard/04-home.png screenshots/04-home.png
-            adb shell input swipe 540 1800 540 700 400 || true; sleep 3
+            adb shell input swipe 540 1800 540 700 400 || true; sleep 4
             adb shell screencap -p /sdcard/05-home-scroll.png; adb pull /sdcard/05-home-scroll.png screenshots/05-home-scroll.png
             # Bottom nav (floating pill): Home 140, Courses 390, Free 640, Profile 890; y=2270
-            adb shell input tap 390 2270; sleep 4
+            adb shell input tap 390 2270; sleep 5
             adb shell screencap -p /sdcard/06-courses.png; adb pull /sdcard/06-courses.png screenshots/06-courses.png
-            adb shell input swipe 540 1800 540 700 400 || true; sleep 3
+            adb shell input swipe 540 1800 540 700 400 || true; sleep 4
             adb shell screencap -p /sdcard/07-courses-scroll.png; adb pull /sdcard/07-courses-scroll.png screenshots/07-courses-scroll.png
-            adb shell input tap 640 2270; sleep 4
+            adb shell input tap 640 2270; sleep 5
             adb shell screencap -p /sdcard/08-free.png; adb pull /sdcard/08-free.png screenshots/08-free.png
-            adb shell input tap 890 2270; sleep 4
+            adb shell input tap 890 2270; sleep 5
             adb shell screencap -p /sdcard/09-profile.png; adb pull /sdcard/09-profile.png screenshots/09-profile.png
-            adb shell input tap 140 2270; sleep 3
+            adb shell input tap 140 2270; sleep 4
             adb shell dumpsys activity activities | grep -m1 -i "topResumedActivity\|ResumedActivity" || true
             ls -lh screenshots/
 
