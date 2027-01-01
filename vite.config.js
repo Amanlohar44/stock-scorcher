@@ -4,6 +4,10 @@ import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
 
 export default defineConfig({
+  build: {
+    chunkSizeWarningLimit: 600,
+    rollupOptions: { output: { manualChunks(id){ if(id.includes("node_modules/react")||id.includes("react-router")) return "react"; if(id.includes("node_modules/firebase")||id.includes("@firebase")) return "firebase"; if(id.includes("framer-motion")) return "motion"; } } },
+  },
   plugins: [
     react(),
     tailwindcss(),
@@ -11,7 +15,7 @@ export default defineConfig({
       registerType: "autoUpdate",
 
       workbox: {
-  maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+  maximumFileSizeToCacheInBytes: 700 * 1024, globIgnores: ["**/Admin-*.js","**/Dashboard-*.js","**/AiMarketingCenter-*.js"],
 },
 
       manifest: {
