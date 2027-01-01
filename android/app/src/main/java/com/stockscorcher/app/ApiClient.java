@@ -37,6 +37,7 @@ public class ApiClient {
     public String getUid() { return prefs.getString("uid", ""); }
     public String getEmail() { return prefs.getString("email", ""); }
     public String getDisplayName() { return prefs.getString("displayName", ""); }
+    public String getPhotoUrl() { return prefs.getString("photoURL", ""); }
 
     public void logout() { prefs.edit().clear().apply(); }
 
@@ -76,18 +77,86 @@ public class ApiClient {
     }
 
     public void updateProfile(String displayName) throws Exception {
+        updateProfile(displayName, null);
+    }
+
+    // Name goes to Firebase Auth + Firestore; photo (compressed data URL,
+    // <900k per Firestore rules, same as website) goes to users/{uid}.photoURL.
+    public void updateProfile(String displayName, String photoURL) throws Exception {
         JSONObject body = new JSONObject();
         body.put("idToken", getIdToken());
         body.put("displayName", displayName == null ? "" : displayName.trim());
+        // Auth photoUrl only for short hosted URLs; data URLs live in Firestore.
+        if (photoURL != null && photoURL.startsWith("http") && photoURL.length() < 2000)
+            body.put("photoUrl", photoURL);
         body.put("returnSecureToken", true);
         JSONObject result = postJson("https://identitytoolkit.googleapis.com/v1/accounts:update?key=" + FIREBASE_API_KEY, body, null);
         saveSession(result);
 
         JSONObject user = new JSONObject();
-        user.put("displayName", str(displayName));
-        user.put("email", str(getEmail()));
-        user.put("uid", str(getUid()));
+        user.put("displayName", str(displayName == null ? "" : displayName.trim()));
+        if (photoURL != null) user.put("photoURL", str(photoURL));
         upsertFirestoreDocument("users/" + getUid(), user);
+        if (photoURL != null) prefs.edit().putString("photoURL", photoURL).apply();
+    }
+
+    // Pull photoURL saved on website/app into local prefs. Returns it (may be "").
+    public String refreshPhotoUrl() throws Exception {
+        JSONObject doc = readUser();
+        String photo = fieldString(doc, "photoURL");
+        if (!photo.isEmpty()) prefs.edit().putString("photoURL", photo).apply();
+        return photo;
+    }
+
+    // Re-authenticate with current password, then set the new one.
+    public void changePassword(String currentPassword, String newPassword) throws Exception {
+        JSONObject reauth = new JSONObject();
+        reauth.put("email", getEmail());
+        reauth.put("password", currentPassword);
+        reauth.put("returnSecureToken", true);
+        JSONObject session = postJson("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + FIREBASE_API_KEY, reauth, null);
+        saveSession(session);
+        JSONObject body = new JSONObject();
+        body.put("idToken", getIdToken());
+        body.put("password", newPassword);
+        body.put("returnSecureToken", true);
+        JSONObject result = postJson("https://identitytoolkit.googleapis.com/v1/accounts:update?key=" + FIREBASE_API_KEY, body, null);
+        saveSession(result);
+    }
+
+    // ---------- Refer & Earn (partner APIs, same as website) ----------
+    // Returns partner data object, or null if not applied yet.
+    public JSONObject partnerStatus() throws Exception {
+        HttpResult r = request("GET", BACKEND + "/api/partners/status/" + getUid(), null, getIdToken());
+        if (r.code == 404) return null;
+        if (r.code >= 400) throw new Exception(errorMessage(r.body));
+        JSONObject root = new JSONObject(r.body);
+        return root.optJSONObject("data");
+    }
+    public JSONObject partnerApply(String fullName, String phone, String promotionMethod, String upiId) throws Exception {
+        JSONObject body = new JSONObject();
+        body.put("uid", getUid());
+        body.put("email", getEmail());
+        body.put("fullName", fullName);
+        body.put("phone", phone);
+        body.put("promotionMethod", promotionMethod);
+        body.put("payoutDetails", new JSONObject().put("type", "upi").put("upiId", upiId));
+        HttpResult r = request("POST", BACKEND + "/api/partners/apply", body.toString(), getIdToken());
+        if (r.code >= 400) throw new Exception(errorMessage(r.body));
+        return new JSONObject(r.body);
+    }
+    public JSONArray partnerWithdrawals() throws Exception {
+        HttpResult r = request("GET", BACKEND + "/api/partners/withdrawals", null, getIdToken());
+        if (r.code >= 400) throw new Exception(errorMessage(r.body));
+        return new JSONArray(r.body);
+    }
+    public JSONObject partnerWithdraw(double amount, String upiId) throws Exception {
+        JSONObject body = new JSONObject();
+        body.put("amount", amount);
+        if (upiId != null && !upiId.trim().isEmpty()) body.put("upiId", upiId.trim());
+        HttpResult r = request("POST", BACKEND + "/api/partners/withdraw", body.toString(), getIdToken());
+        if (r.code >= 400) throw new Exception(errorMessage(r.body));
+        return new JSONObject(r.body);
     }
 
     public String getIdToken() throws Exception {
@@ -119,9 +188,17 @@ public class ApiClient {
 
     public JSONObject upsertFirestoreDocument(String path, JSONObject fields) throws Exception {
         String token = getIdToken();
-        String url = "https://firestore.googleapis.com/v1/projects/" + PROJECT_ID + "/databases/(default)/documents/" + path;
+        StringBuilder url = new StringBuilder("https://firestore.googleapis.com/v1/projects/" + PROJECT_ID + "/databases/(default)/documents/" + path);
+        // updateMask: merge only these fields, never wipe the rest of the doc.
+        java.util.Iterator<String> keys = fields.keys();
+        boolean first = true;
+        while (keys.hasNext()) {
+            url.append(first ? "?" : "&").append("updateMask.fieldPaths=")
+               .append(URLEncoder.encode(keys.next(), "UTF-8"));
+            first = false;
+        }
         JSONObject body = new JSONObject().put("fields", fields);
-        HttpResult r = request("PATCH", url, body.toString(), token);
+        HttpResult r = request("PATCH", url.toString(), body.toString(), token);
         if (r.code >= 400) throw new Exception(errorMessage(r.body));
         return new JSONObject(r.body);
     }
@@ -321,6 +398,8 @@ public class ApiClient {
         String email = result.optString("email", "");
         if (!email.isEmpty()) e.putString("email", email);
         if (result.has("displayName")) e.putString("displayName", result.optString("displayName", ""));
+        String photo = result.optString("photoUrl", "");
+        if (!photo.isEmpty()) e.putString("photoURL", photo);
         e.apply();
     }
 
