@@ -32,6 +32,7 @@ import Blog from "./pages/Blog";
 import FreeTools from "./pages/FreeTools";
 import FreePreview from "./pages/FreePreview";
 import FreeClasses from "./pages/FreeClasses";
+import Calculators from "./pages/Calculators";
 import Contact from "./components/Contact";
 import Layout from "./components/Layout";
 import ScrollToHash from "./components/ScrollToHash";
@@ -112,10 +113,10 @@ function WebsiteRoutes() {
         ========================= */}
         <Route path="/" element={<Home />} />
 
-        <Route path="/login" element={<Auth />} />
-        <Route path="/signup" element={<Auth />} />
-        <Route path="/register" element={<Auth />} />
-        <Route path="/forgot-password" element={<Auth />} />
+        <Route path="/login" element={<Auth mode="login" />} />
+        <Route path="/signup" element={<Auth mode="signup" />} />
+        <Route path="/register" element={<Auth mode="signup" />} />
+        <Route path="/forgot-password" element={<Auth mode="forgot" />} />
 
         <Route path="/courses" element={<Courses />} />
         <Route path="/about" element={<About />} />
@@ -123,6 +124,7 @@ function WebsiteRoutes() {
         <Route path="/free-tools" element={<FreeTools />} />
         <Route path="/free-preview" element={<FreePreview />} />
         <Route path="/free-classes" element={<FreeClasses />} />
+        <Route path="/calculators" element={<Calculators />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/membership" element={<Membership />} />
         
