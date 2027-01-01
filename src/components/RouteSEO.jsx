@@ -34,6 +34,13 @@ const ROUTE_META = {
     keywords:
       "Free Stock Market Course Preview, Stock Market Basics Hindi, Candlestick Basics, Support Resistance Basics, Stock Scorcher Free Preview",
   },
+  "/free-classes": {
+    title: "Free Classes — Day 1-3 Stock Market Videos | Stock Scorcher",
+    description:
+      "Login karke email se request bhejo, approval ke baad Day 1-3 ki free stock market classes dekho: basics, charts & candlesticks, support-resistance aur risk rules. Education only, no tips.",
+    keywords:
+      "Free Stock Market Classes, Free Trading Course Hindi, Stock Market Basics Free, Candlestick Class Free, Stock Scorcher Free Classes",
+  },
   "/membership": {
     title: "Pro Membership — AI Market Scanners & Paper Trading | Stock Scorcher",
     description:
