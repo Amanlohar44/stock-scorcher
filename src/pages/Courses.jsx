@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { getStoredReferralCode } from "../utils/partner";
 import axios from "axios";
 import { Helmet } from "react-helmet-async";
 import { useNavigate } from "react-router-dom";
@@ -193,6 +194,7 @@ export default function Courses() {
   "https://stock-scorcher-backend.onrender.com/create-order",
   {
     amount: finalAmount,
+    partnerId: getStoredReferralCode(),
   }
 );
 
@@ -216,6 +218,7 @@ handler: async function (response) {
         razorpay_signature: response.razorpay_signature,
         email: user.email,
         amount: finalAmount,
+        partnerId: getStoredReferralCode(),
       }
     );
 
@@ -237,6 +240,7 @@ handler: async function (response) {
         paidAmount: finalAmount,
         course: finalAmount,
         appliedCoupon: appliedCoupons[plan.id]?.code || null,
+        referredBy: getStoredReferralCode(),
 
         paymentId: response.razorpay_payment_id,
         orderId: response.razorpay_order_id,

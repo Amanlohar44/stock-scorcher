@@ -27,7 +27,7 @@ import WhatsAppButton from "../components/WhatsAppButton";
 import NewsletterSignup from "../components/NewsletterSignup";
 
 const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
+  import.meta.env.VITE_API_BASE_URL || "https://stock-scorcher-backend.onrender.com";
 
 // ==========================================
 // FRAMER MOTION

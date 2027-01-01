@@ -32,7 +32,7 @@ import StudentTable from "../components/admin/StudentTable";
 import CouponManager from "../components/admin/CouponManager";
 import { getPurchaseAmount, isPaidPurchase, isCouponExpired } from "../utils/payments";
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://stock-scorcher-backend.onrender.com";
 
 export default function Admin() {
   const navigate = useNavigate();
@@ -47,6 +47,7 @@ export default function Admin() {
   const [liveClasses, setLiveClasses] = useState([]);
   const [blogs, setBlogs] = useState([]);
   const [partners, setPartners] = useState([]);
+  const [partnersError, setPartnersError] = useState("");
   const [totalRevenue, setTotalRevenue] = useState(0);
   const [search, setSearch] = useState("");
 
@@ -175,9 +176,11 @@ export default function Admin() {
         const res = await axios.get(`${API_BASE_URL}/api/admin/partners`, {
           headers: { Authorization: `Bearer ${token}` }
         });
-        setPartners(res.data);
+        setPartners(Array.isArray(res.data) ? res.data : []);
+        setPartnersError("");
       } catch (e) {
         console.error(e);
+        setPartnersError("Partner data load nahi ho paya. Backend connection check karein aur page refresh karein.");
       }
 
     } catch (err) {
@@ -507,9 +510,11 @@ export default function Admin() {
                 <div className="bg-black border border-white/10 px-4 py-2 rounded-xl flex gap-4 text-xs font-bold">
                   <div>Total: <span className="text-yellow-400">{partners.length}</span></div>
                   <div>Pending: <span className="text-orange-400">{partners.filter(p => p.status === 'pending').length}</span></div>
+                  <div>Commission Earned: <span className="text-yellow-400">₹{partners.reduce((sum, p) => sum + (Number(p.totalEarned) || 0), 0).toLocaleString()}</span></div>
                 </div>
               </div>
 
+              {partnersError && <div className="mb-4 bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-bold rounded-xl p-4">{partnersError}</div>}
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
@@ -533,10 +538,11 @@ export default function Admin() {
                             <div className="font-bold text-white">{partner.personalInfo?.name || "Partner"}</div>
                             <div className="text-xs text-yellow-400 font-mono mt-0.5">{partner.partnerId}</div>
                             <div className="text-xs text-zinc-500">{partner.email}</div>
+                            {partner.partnerId && <div className="text-[10px] text-zinc-500 font-mono break-all">stockscorcher.com/?ref={partner.partnerId}</div>}
                           </td>
                           <td className="p-4">
                             <div className="text-xs">Sales: <span className="text-yellow-400 font-bold">{partner.totalSalesCount || 0}</span></div>
-                            <div className="text-[10px] text-zinc-500">₹{(partner.totalEarned || 0).toLocaleString()} earned</div>
+                            <div className="text-[10px] text-zinc-500">₹{(partner.totalEarned || 0).toLocaleString()} earned • ₹{(partner.walletBalance || 0).toLocaleString()} wallet</div>
                           </td>
                           <td className="p-4">
                             <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider 
