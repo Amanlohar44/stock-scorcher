@@ -838,6 +838,43 @@ export default function Home() {
 
           <div className="h-px w-full bg-gradient-to-r from-transparent via-white/10 to-transparent" />
 
+          {/* Free Preview lead magnet */}
+          <section className="py-14 sm:py-16 px-4 sm:px-6 max-w-6xl mx-auto">
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true }}
+              variants={fadeUp}
+              className="rounded-[2rem] border border-yellow-500/20 bg-gradient-to-r from-[#121005] via-[#0a0a0a] to-[#050505] p-6 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-[0_0_50px_rgba(250,204,21,0.05)]"
+            >
+              <div className="space-y-3 max-w-2xl">
+                <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-yellow-500/10 border border-yellow-500/20 text-yellow-400 text-[11px] font-black uppercase tracking-widest">
+                  <BookOpen size={14} />
+                  Free Preview • Day 1–3
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-black tracking-tight">
+                  Course se pehle{" "}
+                  <span className="bg-gradient-to-b from-yellow-300 to-yellow-600 bg-clip-text text-transparent">
+                    pehle 3 din free
+                  </span>{" "}
+                  dekho
+                </h2>
+                <p className="text-zinc-400 text-sm sm:text-base font-medium leading-relaxed">
+                  Market basics, charts &amp; candlesticks, support-resistance
+                  aur risk rules — Day 1–3 ka syllabus preview aur free intro
+                  lesson, bina paisa lagaye.
+                </p>
+              </div>
+              <Link
+                to="/free-preview"
+                className="group inline-flex items-center justify-center gap-2.5 rounded-2xl bg-yellow-400 hover:bg-yellow-300 px-7 py-4 text-xs sm:text-sm font-black text-black uppercase tracking-widest transition-all shadow-[0_0_25px_rgba(250,204,21,0.2)] active:scale-95 shrink-0"
+              >
+                Free Preview Dekho
+                <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
+              </Link>
+            </motion.div>
+          </section>
+
           {/* Newsletter / email capture */}
           <NewsletterSignup />
 

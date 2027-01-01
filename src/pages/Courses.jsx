@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { getStoredReferralCode } from "../utils/partner";
 import axios from "axios";
 import { Helmet } from "react-helmet-async";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { 
   FaCheckCircle, 
@@ -314,9 +314,9 @@ handler: async function (response) {
   return (
     <>
       <Helmet>
-        <title>Institutional Masterclasses & PDFs | Stock Scorcher</title>
-        <meta name="description" content="Unlock elite trading PDFs, masterclasses, and pro mentorship curated by Aman Lohar." />
-              <link rel="canonical" href="https://stockscorcher.com/courses" />
+        <title>Stock Market & Price Action Courses India | Stock Scorcher</title>
+        <meta name="description" content="Structured stock market education by Aman Lohar: price action, chart patterns, risk management, PDF notes and live doubt sessions. Education only, no tips or return promises." />
+        <link rel="canonical" href="https://stockscorcher.com/courses" />
       </Helmet>
 
       <div className="min-h-screen bg-black text-[#ededed] font-sans selection:bg-[#EAB308] selection:text-black flex flex-col antialiased">
@@ -358,8 +358,31 @@ handler: async function (response) {
             </motion.div>
           </section>
 
+          <section className="pb-14 -mt-6">
+            <div className="max-w-4xl mx-auto rounded-[1.75rem] border border-yellow-500/20 bg-gradient-to-r from-[#121005] via-[#0a0a0a] to-[#050505] p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
+              <div className="space-y-2">
+                <p className="text-[11px] font-black uppercase tracking-widest text-yellow-400">
+                  Sure nahi ho? Pehle free dekho
+                </p>
+                <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white">
+                  Day 1–3 Free Preview
+                </h2>
+                <p className="text-zinc-400 text-sm font-medium leading-relaxed">
+                  Market basics, charts aur risk rules ka syllabus preview +
+                  free intro lesson — enroll karne se pehle.
+                </p>
+              </div>
+              <Link
+                to="/free-preview"
+                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-yellow-400 hover:bg-yellow-300 px-7 py-4 text-xs sm:text-sm font-black text-black uppercase tracking-widest transition-all active:scale-95 shrink-0"
+              >
+                Free Preview Dekho
+              </Link>
+            </div>
+          </section>
+
           <section className="pb-16">
-            <motion.div 
+            <motion.div
               initial="hidden"
               whileInView="visible"
               viewport={{ once: true, margin: "-50px" }}
