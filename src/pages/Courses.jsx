@@ -11,7 +11,8 @@ import {
   FaTag
 } from "react-icons/fa";
 import { auth, db } from "../firebase";
-import { doc, getDoc, collection, query, where, getDocs, setDoc } from "firebase/firestore";
+import { doc, getDoc, collection, query, where, getDocs, setDoc, updateDoc, increment } from "firebase/firestore";
+import { validateCoupon } from "../utils/payments";
 
 
 
@@ -113,14 +114,17 @@ export default function Courses() {
       const querySnapshot = await getDocs(q);
 
       let couponData = null;
+      let couponId = null;
 
       if (!querySnapshot.empty) {
         couponData = querySnapshot.docs[0].data();
+        couponId = querySnapshot.docs[0].id;
       } else {
         const docRef = doc(db, "coupons", code);
         const docSnap = await getDoc(docRef);
         if (docSnap.exists()) {
           couponData = docSnap.data();
+          couponId = docSnap.id;
         }
       }
 
@@ -129,10 +133,16 @@ export default function Courses() {
         return;
       }
 
+      const couponError = validateCoupon(couponData, plan.price);
+      if (couponError) {
+        setCouponMessages({ ...couponMessages, [plan.id]: { text: couponError, type: "error" } });
+        return;
+      }
+
       const discountPercent = couponData.discountPercent || couponData.discount || couponData.percentage || 0; 
       const discountAmount = couponData.discountAmount || couponData.amount || 0;
 
-      setAppliedCoupons({ ...appliedCoupons, [plan.id]: { code, discountPercent, discountAmount } });
+      setAppliedCoupons({ ...appliedCoupons, [plan.id]: { code, couponId, discountPercent, discountAmount } });
       setCouponMessages({ ...couponMessages, [plan.id]: { text: `Coupon applied successfully!`, type: "success" } });
     } catch (err) {
       console.error("Error applying coupon:", err);
@@ -225,6 +235,8 @@ handler: async function (response) {
 
         originalPrice: plan.price,
         paidAmount: finalAmount,
+        course: finalAmount,
+        appliedCoupon: appliedCoupons[plan.id]?.code || null,
 
         paymentId: response.razorpay_payment_id,
         orderId: response.razorpay_order_id,
@@ -235,6 +247,17 @@ handler: async function (response) {
       },
       { merge: true }
     );
+
+    // Record coupon usage so max-use limits and admin counts stay accurate.
+    if (appliedCoupons[plan.id]?.couponId) {
+      try {
+        await updateDoc(doc(db, "coupons", appliedCoupons[plan.id].couponId), {
+          usedCount: increment(1),
+        });
+      } catch (couponErr) {
+        console.error("Coupon usage update failed:", couponErr);
+      }
+    }
 
     // Pro Membership
     if (plan.id === "pro-mentorship") {

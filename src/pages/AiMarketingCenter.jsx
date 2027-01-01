@@ -7,6 +7,7 @@ export default function AiMarketingCenter() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [contentPackage, setContentPackage] = useState(null);
   const [error, setError] = useState("");
+  const [activeTab, setActiveTab] = useState("overview");
 
   const handleGenerateContent = async () => {
     setIsGenerating(true);
@@ -30,9 +31,19 @@ export default function AiMarketingCenter() {
           <span className="text-xs text-gray-500 font-medium">Stock Scorcher Admin</span>
         </div>
         <nav className="p-4 space-y-2">
-          <button className="w-full text-left px-4 py-2 bg-blue-50 text-blue-700 rounded-lg font-semibold">📊 Overview</button>
-          <button className="w-full text-left px-4 py-2 text-gray-600 hover:bg-gray-50 rounded-lg">🧠 AI Content Brain</button>
-          <button className="w-full text-left px-4 py-2 text-gray-600 hover:bg-gray-50 rounded-lg">📅 Content Calendar</button>
+          {[
+            { id: "overview", label: "📊 Overview" },
+            { id: "brain", label: "🧠 AI Content Brain" },
+            { id: "calendar", label: "📅 Content Calendar" },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`w-full text-left px-4 py-2 rounded-lg cursor-pointer ${activeTab === tab.id ? "bg-blue-50 text-blue-700 font-semibold" : "text-gray-600 hover:bg-gray-50"}`}
+            >
+              {tab.label}
+            </button>
+          ))}
           <div className="pt-4 mt-4 border-t border-gray-100">
             <Link to="/admin" className="text-sm text-gray-500 hover:text-gray-800 px-4">← Back to Main Admin</Link>
           </div>
@@ -64,7 +75,44 @@ export default function AiMarketingCenter() {
             </div>
           </div>
 
+          {activeTab === "brain" && (
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 md:p-8 mb-8">
+              <h3 className="font-bold text-gray-800 text-lg mb-2">🧠 AI Content Brain</h3>
+              <p className="text-sm text-gray-600 leading-relaxed">
+                The Content Brain researches one stock-market education topic per day and prepares a
+                blog article, Instagram carousel, YouTube Short script, and broadcast messages for
+                your review. Nothing is published automatically — generated content stays in the
+                Overview queue until you approve it.
+              </p>
+              <button
+                onClick={() => { setActiveTab("overview"); handleGenerateContent(); }}
+                disabled={isGenerating}
+                className="mt-5 bg-blue-600 text-white px-6 py-2 rounded-lg text-sm font-semibold hover:bg-blue-700 transition disabled:opacity-50 cursor-pointer"
+              >
+                {isGenerating ? "🧠 AI is Thinking..." : "⚡ Generate Today's Plan"}
+              </button>
+            </div>
+          )}
+
+          {activeTab === "calendar" && (
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 md:p-8 mb-8">
+              <h3 className="font-bold text-gray-800 text-lg mb-2">📅 Content Calendar</h3>
+              <p className="text-sm text-gray-600 leading-relaxed">
+                {contentPackage
+                  ? `Today's topic is ready for review: "${contentPackage.topic}". Open the Overview tab to check the full package before approving.`
+                  : "No content is scheduled yet. Generate today's plan from the Overview tab and it will appear here for review."}
+              </p>
+              <button
+                onClick={() => setActiveTab("overview")}
+                className="mt-5 px-6 py-2 border rounded-lg text-gray-600 hover:bg-gray-50 font-bold transition cursor-pointer"
+              >
+                Go to Overview
+              </button>
+            </div>
+          )}
+
           {/* CONTENT GENERATION SECTION */}
+          {activeTab === "overview" && (
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden mb-8">
             <div className="px-6 py-4 border-b border-gray-100 bg-gray-50 flex justify-between items-center">
               <h3 className="font-bold text-gray-800">Today's Generation Queue</h3>
@@ -172,6 +220,7 @@ export default function AiMarketingCenter() {
               </div>
             )}
           </div>
+          )}
         </div>
       </main>
     </div>

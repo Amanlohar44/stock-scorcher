@@ -30,6 +30,7 @@ import AddModule from "../components/admin/AddModule";
 import ModuleList from "../components/admin/ModuleList";
 import StudentTable from "../components/admin/StudentTable";
 import CouponManager from "../components/admin/CouponManager";
+import { getPurchaseAmount, isPaidPurchase, isCouponExpired } from "../utils/payments";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
 
@@ -74,6 +75,9 @@ export default function Admin() {
   const [blogImage, setBlogImage] = useState(null); // Changed to hold File object
   const [blogVideo, setBlogVideo] = useState(null); // Changed to hold File object
   const [isPublishing, setIsPublishing] = useState(false); // 🔥 Added loading state
+  const [editingBlogId, setEditingBlogId] = useState(null);
+  const [existingBlogImage, setExistingBlogImage] = useState("");
+  const [existingBlogVideo, setExistingBlogVideo] = useState("");
   
   const editor = useRef(null);
 
@@ -135,22 +139,26 @@ export default function Admin() {
     try {
       const moduleSnapshot = await getDocs(collection(db, "modules"));
       const moduleData = moduleSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
-      moduleData.sort((a, b) => { if (a.day !== b.day) { return a.day - b.day; } return a.title.localeCompare(b.title); });
+      moduleData.sort((a, b) => { const dayA = Number(a.day) || Number.MAX_SAFE_INTEGER; const dayB = Number(b.day) || Number.MAX_SAFE_INTEGER; if (dayA !== dayB) return dayA - dayB; return String(a.title || "").localeCompare(String(b.title || "")); });
       setModules(moduleData);
 
       const purchaseSnapshot = await getDocs(collection(db, "purchases"));
       const purchaseData = purchaseSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
       setStudents(purchaseData);
 
-      let revenue = 0;
-      purchaseData.forEach((item) => { revenue += Number(item.course || 0); });
+      // Only completed payments count as revenue; pending orders are excluded.
+      const revenue = purchaseData
+        .filter(isPaidPurchase)
+        .reduce((sum, item) => sum + getPurchaseAmount(item), 0);
       setTotalRevenue(revenue);
 
       const couponSnapshot = await getDocs(collection(db, "coupons"));
       setCoupons(couponSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })));
 
       const liveSnapshot = await getDocs(collection(db, "liveClasses"));
-      setLiveClasses(liveSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })));
+      const liveData = liveSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+      liveData.sort((a, b) => `${a.date || ""} ${a.time || ""}`.localeCompare(`${b.date || ""} ${b.time || ""}`));
+      setLiveClasses(liveData);
 
       const blogSnapshot = await getDocs(collection(db, "blogs"));
       // Sort blogs newest first
@@ -214,6 +222,7 @@ export default function Admin() {
     });
 
     setDay(""); setTitle(""); setVideo(""); setPdf(""); loadDashboard();
+    alert("Module published successfully!");
   };
 
   const handleDelete = async (id) => {
@@ -222,6 +231,14 @@ export default function Admin() {
   };
 
   const handleEdit = async () => {
+    if (!editTitle.trim() || !editVideo.trim()) {
+      alert("Module title and video link cannot be empty");
+      return;
+    }
+    // Never blank the day number: keep the saved value if the field is cleared.
+    const currentModule = modules.find((m) => m.id === editingId);
+    const parsedDay = Number(editDay);
+    const safeDay = Number.isFinite(parsedDay) && parsedDay > 0 ? parsedDay : Number(currentModule?.day) || 0;
     let videoLink = editVideo;
     if (editVideo.includes("watch?v=")) {
       const id = editVideo.split("watch?v=")[1].split("&")[0];
@@ -232,10 +249,11 @@ export default function Admin() {
     }
 
     await updateDoc(doc(db, "modules", editingId), {
-      day: Number(editDay), title: editTitle, video: videoLink, pdf: editPdf,
+      day: safeDay, title: editTitle.trim(), video: videoLink, pdf: editPdf,
     });
 
     setEditingId(null); setEditTitle(""); setEditVideo(""); setEditPdf(""); setEditDay(""); loadDashboard();
+    alert("Module updated successfully!");
   };
 
   const handleAddLiveClass = async () => {
@@ -275,8 +293,9 @@ export default function Admin() {
 
     try {
       const storage = getStorage();
-      let finalImageUrl = "";
-      let finalVideoUrl = "";
+      // When editing, keep the already-uploaded media unless a new file is chosen.
+      let finalImageUrl = editingBlogId ? existingBlogImage : "";
+      let finalVideoUrl = editingBlogId ? existingBlogVideo : "";
 
       // 1. Upload Banner Image if exists
       if (blogImage) {
@@ -292,24 +311,38 @@ export default function Admin() {
         finalVideoUrl = await getDownloadURL(videoRef);
       }
 
-      // 3. Save to Firestore DB
-      await addDoc(collection(db, "blogs"), { 
-        title: blogTitle, 
-        description: blogDesc, 
-        category: blogCategory || "General", 
-        image: finalImageUrl, 
-        videoUrl: finalVideoUrl, 
-        createdAt: new Date() 
-      });
-
-      alert("Blog Published Successfully!");
+      // 3. Save to Firestore DB (update in place when editing)
+      if (editingBlogId) {
+        await updateDoc(doc(db, "blogs", editingBlogId), {
+          title: blogTitle,
+          description: blogDesc,
+          category: blogCategory || "General",
+          image: finalImageUrl,
+          videoUrl: finalVideoUrl,
+          updatedAt: new Date(),
+        });
+        alert("Article updated successfully!");
+      } else {
+        await addDoc(collection(db, "blogs"), {
+          title: blogTitle,
+          description: blogDesc,
+          category: blogCategory || "General",
+          image: finalImageUrl,
+          videoUrl: finalVideoUrl,
+          createdAt: new Date(),
+        });
+        alert("Blog Published Successfully!");
+      }
       
       // Reset form
       setBlogTitle(""); 
       setBlogDesc(""); 
       setBlogCategory(""); 
-      setBlogImage(null); 
-      setBlogVideo(null); 
+      setBlogImage(null);
+      setBlogVideo(null);
+      setEditingBlogId(null);
+      setExistingBlogImage("");
+      setExistingBlogVideo("");
       
       // Reset file input UI manually
       const fileInputs = document.querySelectorAll('input[type="file"]');
@@ -327,6 +360,29 @@ export default function Admin() {
     }
   };
 
+  const startEditBlog = (blog) => {
+    setEditingBlogId(blog.id);
+    setBlogTitle(blog.title || "");
+    setBlogDesc(blog.description || "");
+    setBlogCategory(blog.category || "");
+    setBlogImage(null);
+    setBlogVideo(null);
+    setExistingBlogImage(blog.image || "");
+    setExistingBlogVideo(blog.videoUrl || "");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const cancelEditBlog = () => {
+    setEditingBlogId(null);
+    setBlogTitle("");
+    setBlogDesc("");
+    setBlogCategory("");
+    setBlogImage(null);
+    setBlogVideo(null);
+    setExistingBlogImage("");
+    setExistingBlogVideo("");
+  };
+
   const handleDeleteBlog = async (id) => {
     if (!window.confirm("Delete this Article? (Note: Media files stay in storage to preserve existing links)")) return;
     await deleteDoc(doc(db, "blogs", id)); 
@@ -336,7 +392,20 @@ export default function Admin() {
   const handleAddCoupon = async () => {
     try {
       if (!couponCode || !couponDiscount || !couponExpiry) { alert("Fill all required fields"); return; }
-      await addDoc(collection(db, "coupons"), { code: couponCode.toUpperCase(), type: couponType, discount: Number(couponDiscount), minAmount: Number(couponMinAmount || 0), maxUses: Number(couponMaxUses || 0), usedCount: 0, expiryDate: couponExpiry, active: couponStatus, createdAt: new Date() });
+      const normalizedCode = couponCode.trim().toUpperCase();
+      if (coupons.some((c) => String(c.code || "").toUpperCase() === normalizedCode)) {
+        alert(`Coupon code "${normalizedCode}" already exists. Please use a different code.`);
+        return;
+      }
+      if (couponType === "percentage" && (Number(couponDiscount) <= 0 || Number(couponDiscount) > 100)) {
+        alert("Percentage discount must be between 1 and 100");
+        return;
+      }
+      if (isCouponExpired({ expiryDate: couponExpiry })) {
+        alert("Expiry date is already in the past. Please choose a future date.");
+        return;
+      }
+      await addDoc(collection(db, "coupons"), { code: normalizedCode, type: couponType, discount: Number(couponDiscount), minAmount: Number(couponMinAmount || 0), maxUses: Number(couponMaxUses || 0), usedCount: 0, expiryDate: couponExpiry, active: couponStatus, createdAt: new Date() });
       alert("Coupon Added");
       setCouponCode(""); setCouponDiscount(""); setCouponMinAmount(""); setCouponMaxUses(""); setCouponExpiry(""); setCouponStatus(true); loadDashboard();
     } catch (err) { alert(err.message); }
@@ -344,7 +413,13 @@ export default function Admin() {
 
   const handleDeleteCoupon = async (id) => { if (!window.confirm("Delete Coupon?")) return; await deleteDoc(doc(db, "coupons", id)); loadDashboard(); };
   const handleToggleCoupon = async (id, status) => { await updateDoc(doc(db, "coupons", id), { active: !status }); loadDashboard(); };
-  const handleUpdateCoupon = async (coupon) => { await updateDoc(doc(db, "coupons", coupon.id), { code: coupon.code, type: coupon.type, discount: Number(coupon.discount), minAmount: Number(coupon.minAmount), maxUses: Number(coupon.maxUses), expiryDate: coupon.expiryDate, active: coupon.active }); loadDashboard(); };
+  const handleUpdateCoupon = async (coupon) => {
+    const normalizedCode = String(coupon.code || "").trim().toUpperCase();
+    if (coupons.some((c) => c.id !== coupon.id && String(c.code || "").toUpperCase() === normalizedCode)) {
+      alert(`Coupon code "${normalizedCode}" already exists. Please use a different code.`);
+      return;
+    }
+    await updateDoc(doc(db, "coupons", coupon.id), { code: normalizedCode, type: coupon.type, discount: Number(coupon.discount), minAmount: Number(coupon.minAmount), maxUses: Number(coupon.maxUses), expiryDate: coupon.expiryDate, active: coupon.active }); loadDashboard(); alert("Coupon updated successfully!"); };
 
   if (loading) {
     return (
@@ -511,15 +586,26 @@ export default function Admin() {
               </div>
 
               <div className="bg-zinc-950 border border-white/10 rounded-[2rem] p-6 sm:p-8">
-                <h3 className="text-xl font-black text-white uppercase tracking-wider mb-6">Upcoming & Active Live Sessions</h3>
+                <h3 className="text-xl font-black text-white uppercase tracking-wider mb-6">Live Sessions</h3>
                 {liveClasses.length === 0 ? <p className="text-zinc-500 text-sm">No live classes scheduled right now.</p> : (
                   <div className="space-y-4">
-                    {liveClasses.map((item) => (
-                      <div key={item.id} className="flex flex-col sm:flex-row items-start sm:items-center justify-between bg-zinc-900 border border-white/10 p-5 rounded-2xl gap-4">
-                        <div><h4 className="font-extrabold text-white text-base">{item.title}</h4><p className="text-xs text-yellow-400 mt-1 font-bold">📅 {item.date} | ⏰ {item.time}</p><a href={item.link} target="_blank" rel="noreferrer" className="text-xs text-blue-400 underline mt-1 block">{item.link}</a></div>
+                    {liveClasses.map((item) => {
+                      const sessionAt = new Date(`${item.date}T${item.time || "00:00"}`);
+                      const isPast = !Number.isNaN(sessionAt.getTime()) && sessionAt < new Date();
+                      return (
+                      <div key={item.id} className={`flex flex-col sm:flex-row items-start sm:items-center justify-between bg-zinc-900 border border-white/10 p-5 rounded-2xl gap-4 ${isPast ? "opacity-60" : ""}`}>
+                        <div>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <h4 className="font-extrabold text-white text-base">{item.title}</h4>
+                            <span className={`px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider ${isPast ? "bg-zinc-700/40 text-zinc-300 border border-zinc-500/30" : "bg-green-500/20 text-green-400 border border-green-500/30"}`}>{isPast ? "Completed" : "Upcoming"}</span>
+                          </div>
+                          <p className="text-xs text-yellow-400 mt-1 font-bold">📅 {item.date} | ⏰ {item.time}</p>
+                          <a href={item.link} target="_blank" rel="noreferrer" className="text-xs text-blue-400 underline mt-1 block">{item.link}</a>
+                        </div>
                         <button onClick={() => handleDeleteLiveClass(item.id)} className="rounded-xl bg-red-500/10 border border-red-500/30 px-4 py-2 text-xs font-bold text-red-400 hover:bg-red-500 hover:text-white transition-all cursor-pointer">Delete Session</button>
                       </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 )}
               </div>
@@ -529,7 +615,7 @@ export default function Admin() {
           {active === "blogs" && (
             <div className="space-y-8">
               <div className="bg-zinc-950 border border-yellow-500/30 rounded-[2rem] p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
-                <h2 className="text-2xl sm:text-3xl font-black text-yellow-400 uppercase tracking-wider mb-2">✍️ Direct Upload Blog & Media Hub</h2>
+                <h2 className="text-2xl sm:text-3xl font-black text-yellow-400 uppercase tracking-wider mb-2">{editingBlogId ? "✏️ Edit Article" : "✍️ Direct Upload Blog & Media Hub"}</h2>
                 <p className="text-zinc-400 text-xs sm:text-sm font-light mb-6">Create rich content, type your custom category and upload media.</p>
 
                 <div className="space-y-4">
@@ -572,8 +658,13 @@ export default function Admin() {
                         ? 'bg-yellow-600 text-zinc-300 cursor-not-allowed' 
                         : 'bg-yellow-400 hover:bg-yellow-300 text-black cursor-pointer active:scale-95'}`}
                 >
-                  {isPublishing ? "⏳ Publishing... Please Wait" : "🚀 Publish Article"}
+                  {isPublishing ? "⏳ Saving... Please Wait" : editingBlogId ? "💾 Update Article" : "🚀 Publish Article"}
                 </button>
+                {editingBlogId && (
+                  <button onClick={cancelEditBlog} className="mt-6 ml-3 rounded-xl px-8 py-4 text-xs font-black uppercase tracking-wider bg-zinc-800 hover:bg-zinc-700 text-zinc-200 cursor-pointer">
+                    Cancel Editing
+                  </button>
+                )}
               </div>
 
               <div className="bg-zinc-950 border border-yellow-500/30 rounded-[2rem] p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
@@ -593,7 +684,10 @@ export default function Admin() {
                             />
                           </div>
                         </div>
-                        <button onClick={() => handleDeleteBlog(blog.id)} className="rounded-xl bg-red-500/10 border border-red-500/30 px-4 py-2.5 text-xs font-bold text-red-400 hover:bg-red-500 hover:text-white transition-all cursor-pointer shrink-0">Delete Article</button>
+                        <div className="flex gap-2 shrink-0">
+                          <button onClick={() => startEditBlog(blog)} className="rounded-xl bg-yellow-400 hover:bg-yellow-300 px-4 py-2.5 text-xs font-black text-black transition-all cursor-pointer">Edit Article</button>
+                          <button onClick={() => handleDeleteBlog(blog.id)} className="rounded-xl bg-red-500/10 border border-red-500/30 px-4 py-2.5 text-xs font-bold text-red-400 hover:bg-red-500 hover:text-white transition-all cursor-pointer">Delete Article</button>
+                        </div>
                       </div>
                     ))}
                   </div>
