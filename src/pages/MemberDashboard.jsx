@@ -138,10 +138,17 @@ export default function MemberDashboard() {
       // 1. Create a withdrawal request document
       await addDoc(collection(db, "withdrawals"), {
         uid: user.uid,
+        partnerId: user.uid,
+        partnerName: userData?.fullName || "Partner",
+        partnerEmail: user.email,
         email: user.email,
         name: userData?.fullName || "Partner",
         amount: amount,
-        status: "Pending",
+        // Same lowercase status + source/refund markers as partner-dashboard
+        // withdrawals, so admin list + reject-refund work for both flows.
+        status: "pending",
+        source: "affiliate",
+        refundTarget: "affiliates.pendingPayout",
         requestedAt: serverTimestamp(),
         paymentMethod: "Bank Transfer" // You can expand this later
       });

@@ -48,6 +48,9 @@ export default function Admin() {
   const [blogs, setBlogs] = useState([]);
   const [partners, setPartners] = useState([]);
   const [partnersError, setPartnersError] = useState("");
+  const [withdrawals, setWithdrawals] = useState([]);
+  const [withdrawalsError, setWithdrawalsError] = useState("");
+  const [withdrawalActionId, setWithdrawalActionId] = useState(null);
   const [totalRevenue, setTotalRevenue] = useState(0);
   const [search, setSearch] = useState("");
 
@@ -178,6 +181,16 @@ export default function Admin() {
         });
         setPartners(Array.isArray(res.data) ? res.data : []);
         setPartnersError("");
+        try {
+          const wRes = await axios.get(`${API_BASE_URL}/api/admin/withdrawals`, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          setWithdrawals(Array.isArray(wRes.data) ? wRes.data : []);
+          setWithdrawalsError("");
+        } catch (wErr) {
+          console.error(wErr);
+          setWithdrawalsError("Withdrawal requests load nahi ho payi. Backend connection check karein aur page refresh karein.");
+        }
       } catch (e) {
         console.error(e);
         setPartnersError("Partner data load nahi ho paya. Backend connection check karein aur page refresh karein.");
@@ -201,6 +214,33 @@ export default function Admin() {
       alert(`Partner details updated successfully!`);
     } catch (err) {
       alert("Failed to update partner via API.");
+    }
+  };
+
+  const handleWithdrawalAction = async (withdrawal, action) => {
+    const amount = Number(withdrawal.amount) || 0;
+    const who = withdrawal.partnerName || withdrawal.name || withdrawal.partnerCode || "partner";
+    const confirmText = action === "paid"
+      ? `${who} ko ₹${amount.toLocaleString()} UPI par bhej diya hai? "Mark Paid" karne ke baad ye request band ho jayegi.`
+      : `${who} ki ₹${amount.toLocaleString()} withdrawal request reject karein? Amount partner ke wallet me wapas chala jayega.`;
+    if (!window.confirm(confirmText)) return;
+    setWithdrawalActionId(withdrawal.id);
+    try {
+      const token = await auth.currentUser.getIdToken();
+      await axios.post(`${API_BASE_URL}/api/admin/withdrawal-action`, {
+        withdrawalId: withdrawal.id,
+        action,
+      }, { headers: { Authorization: `Bearer ${token}` } });
+      setWithdrawals(prev => prev.map(w => w.id === withdrawal.id ? { ...w, status: action } : w));
+      if (action === "rejected") {
+        // Wallet refund hua hai — partner table bhi taaza kar lo.
+        loadDashboard();
+      }
+      alert(action === "paid" ? "Withdrawal paid mark ho gaya." : "Withdrawal reject ho gaya, amount wallet me wapas gaya.");
+    } catch (err) {
+      alert(err.response?.data?.error || "Withdrawal action fail ho gaya. Dobara try karein.");
+    } finally {
+      setWithdrawalActionId(null);
     }
   };
 
@@ -598,6 +638,83 @@ export default function Admin() {
                     )}
                   </tbody>
                 </table>
+              </div>
+
+              <div className="mt-10 border-t border-white/10 pt-8">
+                <div className="flex flex-wrap justify-between items-center gap-3 mb-2">
+                  <h2 className="text-2xl font-bold">Withdrawal <span className="text-yellow-400">Requests</span></h2>
+                  <div className="bg-black border border-white/10 px-4 py-2 rounded-xl flex gap-4 text-xs font-bold">
+                    <div>Pending: <span className="text-orange-400">{withdrawals.filter(w => String(w.status || "pending").toLowerCase() === "pending").length}</span></div>
+                    <div>Pending Amount: <span className="text-yellow-400">₹{withdrawals.filter(w => String(w.status || "pending").toLowerCase() === "pending").reduce((sum, w) => sum + (Number(w.amount) || 0), 0).toLocaleString()}</span></div>
+                  </div>
+                </div>
+                <p className="text-zinc-400 text-sm mb-6">Partner UPI par paisa bhejne ke baad "Mark Paid" karein. Reject karne par amount partner ke wallet me apne aap wapas chala jayega. Minimum withdrawal ₹500 hai.</p>
+                {withdrawalsError && <div className="mb-4 bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-bold rounded-xl p-4">{withdrawalsError}</div>}
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse">
+                    <thead>
+                      <tr className="bg-black text-zinc-400 text-xs uppercase tracking-wider border-b border-white/10">
+                        <th className="p-4 font-semibold">Partner</th>
+                        <th className="p-4 font-semibold">Amount</th>
+                        <th className="p-4 font-semibold">Payout UPI</th>
+                        <th className="p-4 font-semibold">Date</th>
+                        <th className="p-4 font-semibold">Status</th>
+                        <th className="p-4 font-semibold text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-white/10 text-sm">
+                      {withdrawals.length === 0 ? (
+                        <tr>
+                          <td colSpan="6" className="p-8 text-center text-zinc-500">Abhi tak koi withdrawal request nahi hai.</td>
+                        </tr>
+                      ) : (
+                        withdrawals.map((w) => {
+                          const status = String(w.status || "pending").toLowerCase();
+                          const date = w.requestedAt ? new Date(w.requestedAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "—";
+                          return (
+                            <tr key={w.id} className="hover:bg-black/40 transition-colors">
+                              <td className="p-4">
+                                <div className="font-bold text-white">{w.partnerName || w.name || "Partner"}</div>
+                                <div className="text-xs text-yellow-400 font-mono mt-0.5">{w.partnerCode || ""}</div>
+                                <div className="text-xs text-zinc-500">{w.partnerEmail || w.email || ""}</div>
+                              </td>
+                              <td className="p-4 font-black text-yellow-400">₹{(Number(w.amount) || 0).toLocaleString()}</td>
+                              <td className="p-4 text-xs font-mono text-zinc-300 break-all">{w.payoutDetails?.upiId || w.paymentMethod || "—"}</td>
+                              <td className="p-4 text-xs text-zinc-400">{date}</td>
+                              <td className="p-4">
+                                <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${status === "paid" ? "bg-green-500/20 text-green-400 border border-green-500/30" : status === "rejected" ? "bg-red-500/20 text-red-400 border border-red-500/30" : "bg-orange-500/20 text-orange-400 border border-orange-500/30"}`}>
+                                  {status}
+                                </span>
+                              </td>
+                              <td className="p-4 text-right">
+                                {status === "pending" ? (
+                                  <div className="flex flex-col gap-2 items-end">
+                                    <button
+                                      disabled={withdrawalActionId === w.id}
+                                      onClick={() => handleWithdrawalAction(w, "paid")}
+                                      className="bg-green-500/10 text-green-400 hover:bg-green-500 hover:text-black disabled:opacity-50 border border-green-500/30 text-xs font-bold px-3 py-1.5 rounded-lg transition-all cursor-pointer"
+                                    >
+                                      {withdrawalActionId === w.id ? "Working..." : "Mark Paid"}
+                                    </button>
+                                    <button
+                                      disabled={withdrawalActionId === w.id}
+                                      onClick={() => handleWithdrawalAction(w, "rejected")}
+                                      className="bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white disabled:opacity-50 border border-red-500/30 text-xs font-bold px-3 py-1.5 rounded-lg transition-all cursor-pointer"
+                                    >
+                                      Reject + Refund
+                                    </button>
+                                  </div>
+                                ) : (
+                                  <span className="text-[10px] text-zinc-600 font-bold uppercase">Done</span>
+                                )}
+                              </td>
+                            </tr>
+                          );
+                        })
+                      )}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
           )}
