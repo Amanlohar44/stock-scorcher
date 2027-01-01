@@ -23,5 +23,6 @@ Disallow: /signup
 Disallow: /register
 Disallow: /forgot-password
 Disallow: /payment-success
+Disallow: /admin/ai-marketing
 
 Sitemap: https://stockscorcher.com/sitemap.xml
