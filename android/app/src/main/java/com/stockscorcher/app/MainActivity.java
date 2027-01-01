@@ -52,11 +52,11 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
 
     private final Course[] courses = new Course[]{
             new Course("basic", "Trading PDF & Cheat Sheets", "Professional price-action notes, chart patterns and risk-management guides.", 999, "DIGITAL ASSET", GOLD, R.drawable.thumb_basic),
-            new Course("premium", "Stock Scorcher Masterclass", "Complete institutional curriculum with recorded lessons and lifetime access.", 6999, "MOST POPULAR", GOLD, R.drawable.thumb_masterclass),
-            new Course("pro-mentorship", "Pro Mentorship & Execution", "Strategic mentorship, live sessions and professional portfolio audits.", 9999, "ELITE ACCESS", GREEN, R.drawable.thumb_mentorship)
+            new Course("premium", "Stock Scorcher Masterclass", "Structured 21-day curriculum with recorded lessons in Hindi + English.", 6999, "MOST POPULAR", GOLD, R.drawable.thumb_masterclass),
+            new Course("pro-mentorship", "Pro Mentorship & Execution", "Guided learning with live doubt sessions and structured practice.", 9999, "ELITE ACCESS", GREEN, R.drawable.thumb_mentorship)
     };
     private final Membership[] memberships = new Membership[]{
-            new Membership("Monthly", "AI trading toolkit for active traders with live terminal access.", 999, "MOST POPULAR", GOLD, R.drawable.thumb_monthly),
+            new Membership("Monthly", "Learning tools, calculators and practice features for members.", 999, "MOST POPULAR", GOLD, R.drawable.thumb_monthly),
             new Membership("Yearly", "Maximum value for serious traders seeking long-term market edge.", 9999, "SAVE 17%", GREEN, R.drawable.thumb_yearly)
     };
 
@@ -326,7 +326,7 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
                 String exp = ApiClient.fieldString(doc, "expiryDate");
                 runUi(() -> {
                     if (ApiClient.hasActiveMembership(doc)) {
-                        sh.setText("VIP Membership Active");
+                        sh.setText("Membership Active");
                         sd.setText((plan.isEmpty() ? "Premium Access" : plan) + (exp.isEmpty() ? "" : "  •  expires " + exp.substring(0, Math.min(10, exp.length()))));
                         dash.setVisibility(View.VISIBLE);
                     } else {
@@ -352,13 +352,13 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
         FrameLayout hero = card();
         LinearLayout hi = inside();
         hero.addView(hi);
-        hi.addView(label("VIP ACCESS", 10, GOLD));
+        hi.addView(label("MEMBER ACCESS", 10, GOLD));
         TextView plan = title("Loading…", 25);
         TextView expiry = label("", 13, MUTED);
         hi.addView(plan); hi.addView(expiry);
         p.addView(hero); p.addView(space(12));
 
-        String[] features = {"AI Buy / Sell Signals", "Real-time Paper Trading Terminal", "Advanced Portfolio Tracker", "Unlimited Custom Watchlists", "Private VIP Community", "Priority Technical Support", "Instant Market Alerts"};
+        String[] features = {"Structured Learning Modules", "Paper Trading Practice", "Risk Calculators", "Watchlist Practice", "Live Doubt Sessions", "WhatsApp Support", "Educational Market Updates"};
         for (String f : features) {
             FrameLayout x = card();
             LinearLayout xi = inside(); x.addView(xi);
@@ -373,7 +373,7 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
                 JSONObject d = api.readMembership();
                 String pl = ApiClient.fieldString(d, "plan");
                 String ex = ApiClient.membershipExpiry(d);
-                runUi(() -> { plan.setText(pl.isEmpty() ? "VIP Membership" : pl + " Membership"); expiry.setText(ex.isEmpty() ? "Active access" : "Active until " + ex.substring(0, Math.min(10, ex.length()))); });
+                runUi(() -> { plan.setText(pl.isEmpty() ? "Membership" : pl + " Membership"); expiry.setText(ex.isEmpty() ? "Active access" : "Active until " + ex.substring(0, Math.min(10, ex.length()))); });
             } catch (Exception ignored) { }
         });
     }
@@ -563,9 +563,7 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
             });
             return;
         } else if ("Reviews".equals(what)) {
-            p.addView(review("Manish Patel", "Aman sir's price action course completely changed my trading style."));
-            p.addView(review("Priya Verma", "The AI signals and chart pattern modules are top-notch."));
-            p.addView(review("Vikram Rathore", "Clean interface, genuine mentorship, and powerful tools."));
+            p.addView(label("Reviews jald aa rahe hain. Pehle Free Day 1-3 Classes try karo.", 14, MUTED));
         } else if ("FAQ".equals(what)) {
             faq(p, "How do purchases work?", "Payments are processed securely and your verified purchase is saved to your Stock Scorcher account.");
             faq(p, "Will app and website access match?", "Yes. The mobile UI is separate, while account, course ownership and membership records stay synced.");
@@ -610,7 +608,7 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
         i.addView(space(9));
         i.addView(title("₹" + m.price + (m.plan.equals("Monthly") ? " / month" : " / year"), 24));
         i.addView(space(8));
-        String[] f = {"AI Buy / Sell Signals", "Paper Trading Terminal", "Advanced Portfolio Tracker", "Unlimited Watchlists", "Private VIP Community", "Market Alerts"};
+        String[] f = {"Structured Learning Modules", "Paper Trading Practice", "Risk Calculators", "Watchlist Practice", "Live Doubt Sessions", "Educational Updates"};
         for (String x : f) i.addView(label("✓  " + x, 13, WHITE));
         i.addView(space(10));
         Button b = primaryButton("View Plan & Price"); i.addView(b, new LinearLayout.LayoutParams(-1, dp(50)));
@@ -718,7 +716,7 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
                 String mp = ApiClient.fieldString(m, "plan");
                 runUi(() -> {
                     courseStatus.setText(purchased ? "Purchased  •  " + (plan.isEmpty() ? "Course Access" : plan) : "Not Purchased");
-                    memberStatus.setText(memberActive ? "Active  •  " + (mp.isEmpty() ? "VIP Membership" : mp) : "Not Purchased");
+                    memberStatus.setText(memberActive ? "Active  •  " + (mp.isEmpty() ? "Membership" : mp) : "Not Purchased");
                 });
             } catch (Exception e) { runUi(() -> { courseStatus.setText("Unable to check course status"); memberStatus.setText("Unable to check membership status"); }); }
         });
@@ -807,7 +805,7 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
     private void closeDrawer() { View v = root == null ? null : root.findViewWithTag("drawer"); if (v != null) root.removeView(v); drawerOpen = false; }
 
     private void shareApp() { Intent i = new Intent(Intent.ACTION_SEND); i.setType("text/plain"); i.putExtra(Intent.EXTRA_TEXT, "Join me on Stock Scorcher — https://stockscorcher.com"); startActivity(Intent.createChooser(i, "Share Stock Scorcher")); }
-    private void openSocial(String s) { if ("Instagram".equals(s)) openUrl("https://www.instagram.com/stockscorcher_official/"); else if ("YouTube".equals(s)) openUrl("https://youtube.com/@stockscorcherofficial"); else openUrl("https://t.me/stockscorcher"); }
+    private void openSocial(String s) { if ("Instagram".equals(s)) openUrl("https://www.instagram.com/stockscorcher2027/"); else if ("YouTube".equals(s)) openUrl("https://youtube.com/@stockscorcherofficial"); else openUrl("https://t.me/stockscorcher"); }
     private void openUrl(String u) { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u))); } catch(Exception e) { showMessage("Unable to open link", u); } }
 
     private LinearLayout page() { LinearLayout p = new LinearLayout(this); p.setOrientation(LinearLayout.VERTICAL); p.setPadding(dp(18), dp(14), dp(18), dp(34)); return p; }
