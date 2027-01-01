@@ -5,53 +5,53 @@ import {
   useSearchParams,
   useLocation,
 } from "react-router-dom";
-import { useEffect } from "react";
+import { useEffect, lazy, Suspense } from "react";
 
-import About from "./pages/About";
+const About = lazy(() => import("./pages/About"));
 import Home from "./pages/Home";
-import Auth from "./pages/Auth";
-import Dashboard from "./pages/Dashboard";
-import Courses from "./pages/Courses";
-import Admin from "./pages/Admin";
-import AiMarketingCenter from "./pages/AiMarketingCenter";
-import NotFound from "./pages/NotFound";
-import PaymentSuccess from "./pages/PaymentSuccess";
-import VerifyCertificate from "./pages/VerifyCertificate";
-import Membership from "./pages/Membership";
-import MemberDashboard from "./pages/MemberDashboard";
-import MemberProfile from "./pages/MemberProfile";
-import StockAnalysis from "./pages/StockAnalysis";
-import PaperTrading from "./pages/PaperTrading";
-import Portfolio from "./pages/Portfolio";
-import Watchlist from "./pages/Watchlist";
-import MarketNews from "./pages/MarketNews";
-import StockScanner from "./pages/StockScanner";
-import Community from "./pages/Community";
-import ResearchVault from "./pages/ResearchVault";
-import Blog from "./pages/Blog";
-import FreeTools from "./pages/FreeTools";
-import FreePreview from "./pages/FreePreview";
-import FreeClasses from "./pages/FreeClasses";
-import Calculators from "./pages/Calculators";
-import Contact from "./components/Contact";
+const Auth = lazy(() => import("./pages/Auth"));
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const Courses = lazy(() => import("./pages/Courses"));
+const Admin = lazy(() => import("./pages/Admin"));
+const AiMarketingCenter = lazy(() => import("./pages/AiMarketingCenter"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+const PaymentSuccess = lazy(() => import("./pages/PaymentSuccess"));
+const VerifyCertificate = lazy(() => import("./pages/VerifyCertificate"));
+const Membership = lazy(() => import("./pages/Membership"));
+const MemberDashboard = lazy(() => import("./pages/MemberDashboard"));
+const MemberProfile = lazy(() => import("./pages/MemberProfile"));
+const StockAnalysis = lazy(() => import("./pages/StockAnalysis"));
+const PaperTrading = lazy(() => import("./pages/PaperTrading"));
+const Portfolio = lazy(() => import("./pages/Portfolio"));
+const Watchlist = lazy(() => import("./pages/Watchlist"));
+const MarketNews = lazy(() => import("./pages/MarketNews"));
+const StockScanner = lazy(() => import("./pages/StockScanner"));
+const Community = lazy(() => import("./pages/Community"));
+const ResearchVault = lazy(() => import("./pages/ResearchVault"));
+const Blog = lazy(() => import("./pages/Blog"));
+const FreeTools = lazy(() => import("./pages/FreeTools"));
+const FreePreview = lazy(() => import("./pages/FreePreview"));
+const FreeClasses = lazy(() => import("./pages/FreeClasses"));
+const Calculators = lazy(() => import("./pages/Calculators"));
+const Contact = lazy(() => import("./components/Contact"));
 import Layout from "./components/Layout";
 import ScrollToHash from "./components/ScrollToHash";
 import RouteSEO from "./components/RouteSEO";
 import ProtectedRoute from "./components/ProtectedRoute";
 import PremiumRoute from "./components/Protected/PremiumRoute";
-import AiAssistant from "./pages/AiAssistant";
-import Faq from "./components/Faq";
-import PrivacyPolicy from "./pages/PrivacyPolicy";
-import TermsAndConditions from "./pages/TermsAndConditions";
-import Reviews from "./pages/Reviews";
+const AiAssistant = lazy(() => import("./pages/AiAssistant"));
+const Faq = lazy(() => import("./components/Faq"));
+const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
+const TermsAndConditions = lazy(() => import("./pages/TermsAndConditions"));
+const Reviews = lazy(() => import("./pages/Reviews"));
 
 import { captureReferralCode } from "./utils/partner";
 
 // Partner Network
-import PartnerDashboard from "./pages/partners/PartnerDashboard";
-import PartnerApply from "./pages/partners/PartnerApply";
-import PartnerLeaderboard from "./pages/partners/Leaderboard";
-import VerifiedProfile from "./pages/partners/Profile";
+const PartnerDashboard = lazy(() => import("./pages/partners/PartnerDashboard"));
+const PartnerApply = lazy(() => import("./pages/partners/PartnerApply"));
+const PartnerLeaderboard = lazy(() => import("./pages/partners/Leaderboard"));
+const VerifiedProfile = lazy(() => import("./pages/partners/Profile"));
 
 // ==========================================
 // REFERRAL TRACKING
@@ -317,7 +317,7 @@ function AppContent() {
       <ScrollToHash />
       <ReferralTracker />
 
-      {isAdminRoute ? <AdminRoutes /> : <WebsiteRoutes />}
+      <Suspense fallback={<div style={{minHeight:"60vh",display:"grid",placeItems:"center"}}>Loading…</div>}>{isAdminRoute ? <AdminRoutes /> : <WebsiteRoutes />}</Suspense>
     </>
   );
 }
