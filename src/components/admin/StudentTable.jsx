@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { FaUserGraduate, FaSearch, FaCheckCircle, FaTimesCircle, FaEnvelope } from "react-icons/fa";
 import { getPurchaseAmount, isPaidPurchase } from "../../utils/payments";
 
@@ -6,9 +7,19 @@ export default function StudentTable({
   search,
   setSearch,
 }) {
-  const filteredStudents = students.filter((student) =>
-    student.email?.toLowerCase().includes(search.toLowerCase())
-  );
+  const [statusFilter, setStatusFilter] = useState("all"); // all | paid | pending
+  const query = search.trim().toLowerCase();
+  const filteredStudents = students.filter((student) => {
+    const matchesSearch =
+      !query ||
+      [student.email, student.paymentId, student.courseName, student.plan]
+        .filter(Boolean)
+        .some((value) => String(value).toLowerCase().includes(query));
+    const matchesStatus =
+      statusFilter === "all" ||
+      (statusFilter === "paid" ? isPaidPurchase(student) : !isPaidPurchase(student));
+    return matchesSearch && matchesStatus;
+  });
 
   const pendingStudents = students.filter((student) => !isPaidPurchase(student));
   const pendingAmount = pendingStudents.reduce(
@@ -41,11 +52,34 @@ export default function StudentTable({
         </span>
         <input
           type="text"
-          placeholder="Search student by email address..."
+          placeholder="Search by email, payment ID, or course..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="w-full bg-black border border-white/10 rounded-2xl pl-11 pr-4 py-3.5 text-sm text-white focus:border-yellow-400 outline-none transition-all shadow-inner"
         />
+      </div>
+
+      <div className="mb-6 flex flex-wrap items-center gap-2">
+        {[
+          { key: "all", label: `All (${students.length})` },
+          { key: "paid", label: `Paid (${students.filter(isPaidPurchase).length})` },
+          { key: "pending", label: `Pending (${pendingStudents.length})` },
+        ].map((tab) => (
+          <button
+            key={tab.key}
+            onClick={() => setStatusFilter(tab.key)}
+            className={`rounded-full px-4 py-2 text-[11px] font-black uppercase tracking-wider transition-all cursor-pointer ${
+              statusFilter === tab.key
+                ? "bg-yellow-400 text-black"
+                : "bg-black border border-white/10 text-zinc-400 hover:border-yellow-500/40 hover:text-yellow-300"
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+        <span className="ml-auto text-[11px] font-semibold text-zinc-500">
+          Showing {filteredStudents.length} of {students.length}
+        </span>
       </div>
 
       <div className="overflow-x-auto">

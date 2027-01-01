@@ -1,4 +1,25 @@
-import { isPaidPurchase } from "../../utils/payments";
+import { useMemo } from "react";
+import {
+  ResponsiveContainer,
+  ComposedChart,
+  Bar,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+} from "recharts";
+import { getPurchaseAmount, isPaidPurchase } from "../../utils/payments";
+
+function purchaseDate(student) {
+  const raw = student.purchasedAt || student.createdAt;
+  if (!raw) return null;
+  if (typeof raw?.toDate === "function") return raw.toDate();
+  if (typeof raw?.seconds === "number") return new Date(raw.seconds * 1000);
+  const parsed = new Date(raw);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
 
 export default function DashboardCharts({
   students,
@@ -26,8 +47,35 @@ export default function DashboardCharts({
     100
   );
 
+  // Real monthly trend from purchase records (paid revenue + enrollments).
+  const monthlyData = useMemo(() => {
+    const buckets = new Map();
+    students.forEach((student) => {
+      const date = purchaseDate(student);
+      if (!date) return;
+      const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+      if (!buckets.has(key)) {
+        buckets.set(key, {
+          month: date.toLocaleDateString("en-IN", { month: "short", year: "2-digit" }),
+          sortKey: key,
+          revenue: 0,
+          enrollments: 0,
+          paid: 0,
+        });
+      }
+      const bucket = buckets.get(key);
+      bucket.enrollments += 1;
+      if (isPaidPurchase(student)) {
+        bucket.paid += 1;
+        bucket.revenue += getPurchaseAmount(student);
+      }
+    });
+    return [...buckets.values()].sort((a, b) => a.sortKey.localeCompare(b.sortKey));
+  }, [students]);
+
   return (
-    <div className="grid lg:grid-cols-3 gap-6 mb-10">
+    <>
+    <div className="grid lg:grid-cols-3 gap-6 mb-6">
 
       {/* Revenue Progress */}
       <div className="bg-zinc-950 border border-yellow-500/30 rounded-[2rem] p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
@@ -114,5 +162,62 @@ export default function DashboardCharts({
       </div>
 
     </div>
+
+    <div className="bg-zinc-950 border border-yellow-500/30 rounded-[2rem] p-6 sm:p-8 shadow-2xl backdrop-blur-xl mb-10">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+        <h2 className="text-sm font-black uppercase tracking-wider text-yellow-400">
+          Monthly Revenue & Enrollments
+        </h2>
+        <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest">
+          Paid payments only
+        </span>
+      </div>
+      <p className="text-xs text-zinc-500 font-light mb-5">
+        Built from actual purchase records. Months with no purchases are not shown.
+      </p>
+      {monthlyData.length === 0 ? (
+        <p className="py-10 text-center text-sm text-zinc-500 font-light">
+          No dated purchase records yet — the chart will appear as enrollments come in.
+        </p>
+      ) : (
+        <div className="h-72 w-full">
+          <ResponsiveContainer width="100%" height="100%">
+            <ComposedChart data={monthlyData} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+              <CartesianGrid stroke="rgba(255,255,255,0.06)" vertical={false} />
+              <XAxis dataKey="month" tick={{ fill: "#a1a1aa", fontSize: 11 }} axisLine={false} tickLine={false} />
+              <YAxis
+                yAxisId="revenue"
+                tick={{ fill: "#a1a1aa", fontSize: 11 }}
+                axisLine={false}
+                tickLine={false}
+                tickFormatter={(value) => `₹${Number(value).toLocaleString("en-IN")}`}
+                width={72}
+              />
+              <YAxis
+                yAxisId="count"
+                orientation="right"
+                allowDecimals={false}
+                tick={{ fill: "#a1a1aa", fontSize: 11 }}
+                axisLine={false}
+                tickLine={false}
+                width={32}
+              />
+              <Tooltip
+                contentStyle={{ background: "#09090b", border: "1px solid rgba(250,204,21,0.3)", borderRadius: 12, fontSize: 12 }}
+                labelStyle={{ color: "#facc15", fontWeight: 800 }}
+                formatter={(value, name) =>
+                  name === "Revenue (paid)" ? [`₹${Number(value).toLocaleString("en-IN")}`, name] : [value, name]
+                }
+              />
+              <Legend wrapperStyle={{ fontSize: 11 }} />
+              <Bar yAxisId="revenue" dataKey="revenue" name="Revenue (paid)" fill="#eab308" radius={[6, 6, 0, 0]} maxBarSize={44} />
+              <Line yAxisId="count" type="monotone" dataKey="enrollments" name="Enrollments" stroke="#38bdf8" strokeWidth={2.5} dot={{ r: 3 }} />
+              <Line yAxisId="count" type="monotone" dataKey="paid" name="Paid" stroke="#4ade80" strokeWidth={2.5} dot={{ r: 3 }} />
+            </ComposedChart>
+          </ResponsiveContainer>
+        </div>
+      )}
+    </div>
+    </>
   );
 }
