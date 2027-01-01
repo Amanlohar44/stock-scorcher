@@ -31,6 +31,20 @@ const getYouTubeEmbedUrl = (url) => {
   return (match && match[2].length === 11) ? `https://www.youtube.com/embed/${match[2]}` : url;
 };
 
+// Strip HTML tags to plain text for excerpts / meta descriptions
+const stripHtml = (html) =>
+  String(html || "")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ")
+    .trim();
+
+const estimateReadTime = (html) => {
+  const words = stripHtml(html).split(" ").filter(Boolean).length;
+  return `${Math.max(1, Math.round(words / 180))} min read`;
+};
+
 // Smart Content Renderer (Handles both Plain Text and HTML safely)
 const renderContent = (content) => {
   if (!content) return null;
@@ -125,7 +139,8 @@ export default function Blog() {
           return {
             id: doc?.id,
             title: data?.title || 'Untitled Article',
-            excerpt: data?.description || 'No description available.',
+            excerpt: data?.excerpt || stripHtml(data?.description).slice(0, 180) || 'No description available.',
+            metaDescription: data?.metaDescription || stripHtml(data?.description).slice(0, 160),
             content: data?.description || 'No content provided.',
             category: data?.category || 'Uncategorized',
             image: data?.image || 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&q=80&w=1200',
@@ -134,7 +149,7 @@ export default function Blog() {
             date: data?.createdAt?.seconds 
               ? new Date(data.createdAt.seconds * 1000).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) 
               : 'Recent',
-            readTime: '5 min read',
+            readTime: estimateReadTime(data?.description),
             views: data?.views || 0,
             likesCount: data?.likesCount || 0,
           };
@@ -386,24 +401,24 @@ export default function Blog() {
   return (
     <>
       <Helmet>
-        <title>Trading Insights & Market Analysis Blog | Stock Scorcher</title>
+        <title>{activeArticle ? `${activeArticle.title} | Stock Scorcher Blog` : 'Stock Market Learning Blog — Price Action & Risk Guides | Stock Scorcher'}</title>
         <meta
           name="description"
-          content="Master the stock market and crypto trading with expert price action strategies, risk management blueprints, and market insights by Aman Lohar."
+          content={activeArticle?.metaDescription || 'Practical stock-market learning guides: price action, support-resistance, risk management, and trading psychology by Aman Lohar. Educational content only.'}
         />
         <meta name="keywords" content="Stock Scorcher Blog, Stock Market Learning, Crypto Trading, Price Action, Aman Lohar, Trading Strategies, Risk Management" />
         <link rel="canonical" href="https://stockscorcher.com/blog" />
         
-        <meta property="og:type" content="website" />
-        <meta property="og:title" content="Trading Insights & Market Analysis | Stock Scorcher" />
-        <meta property="og:description" content="In-depth price action trading insights, risk management strategies, and crypto market guides by Aman Lohar." />
+        <meta property="og:type" content={activeArticle ? "article" : "website"} />
+        <meta property="og:title" content={activeArticle ? activeArticle.title : "Stock Market Learning Blog | Stock Scorcher"} />
+        <meta property="og:description" content={activeArticle?.metaDescription || "Practical price-action and risk-management learning guides by Aman Lohar. Educational content only."} />
         <meta property="og:image" content="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&q=80&w=1200" />
         <meta property="og:url" content="https://stockscorcher.com/blog" />
         <meta property="og:site_name" content="Stock Scorcher" />
 
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Stock Scorcher Blog | Aman Lohar" />
-        <meta name="twitter:description" content="Master stock market & crypto trading with institutional setups." />
+        <meta name="twitter:description" content={activeArticle?.metaDescription || "Practical price-action and risk-management learning guides by Aman Lohar."} />
         <meta name="twitter:image" content="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&q=80&w=1200" />
 
         <script type="application/ld+json">{JSON.stringify(schemaMarkup)}</script>

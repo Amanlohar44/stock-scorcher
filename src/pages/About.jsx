@@ -76,19 +76,19 @@ export default function About() {
               <motion.div variants={fadeUp} className="mb-8 flex items-center justify-center gap-2 rounded-full border border-white/10 bg-white/[0.02] px-5 py-2 backdrop-blur-md">
                 <FaChartLine className="text-[#EAB308] w-3 h-3" />
                 <span className="text-[10px] sm:text-xs font-bold tracking-[0.2em] text-neutral-400 uppercase">
-                  Institutional Edge for Retail Traders
+                  Practical Education for Indian Learners
                 </span>
               </motion.div>
 
               <motion.h1 variants={fadeUp} className="text-5xl sm:text-7xl lg:text-[5.5rem] font-black tracking-tighter leading-[1.05] max-w-5xl text-white">
-                Engineering the <br className="hidden md:block" />
+                Learning the Markets <br className="hidden md:block" />
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-white via-neutral-200 to-neutral-500">
-                  Future of Trading.
+                  Step by Step.
                 </span>
               </motion.h1>
 
               <motion.p variants={fadeUp} className="mt-8 text-base sm:text-xl text-neutral-400 max-w-2xl leading-relaxed font-light">
-                Stock Scorcher is a state-of-the-art market ecosystem. We combine battle-tested price action frameworks with proprietary AI to eliminate noise and execute with precision.
+                Stock Scorcher is a stock-market education platform. We teach price action, chart reading, and risk management with practical examples and AI-assisted study tools — no tips, no return promises.
               </motion.p>
 
               <motion.div variants={fadeUp} className="mt-12 flex flex-col sm:flex-row items-center gap-5 w-full sm:w-auto">
@@ -96,7 +96,7 @@ export default function About() {
                   to="/membership"
                   className="w-full sm:w-auto px-10 py-4 rounded-xl bg-[#EAB308] text-black font-bold text-sm sm:text-base hover:bg-white transition-colors duration-500 flex items-center justify-center gap-3 group"
                 >
-                  Enter the Ecosystem
+                  View Membership
                   <FaArrowRight className="text-xs group-hover:translate-x-1 transition-transform" />
                 </Link>
                 <Link
@@ -120,10 +120,10 @@ export default function About() {
                 className="grid grid-cols-2 md:grid-cols-4 divide-x divide-white/10"
               >
                 {[
-                  { val: "100+", label: "Active Students" },
+                  { val: "21", label: "Structured Modules" },
                   { val: "12+", label: "Free Trading Tools" },
-                  { val: "24/7", label: "Market Support" },
-                  { val: "100+", label: "Masterclass Modules" }
+                  { val: "Live", label: "Doubt Sessions" },
+                  { val: "0", label: "Tips or Return Promises" }
                 ].map((stat, idx) => (
                   <motion.div key={idx} variants={fadeUp} className="py-12 sm:py-16 text-center flex flex-col items-center justify-center hover:bg-white/[0.02] transition-colors duration-500">
                     <h3 className="text-3xl sm:text-5xl font-black text-white tracking-tight">{stat.val}</h3>
@@ -180,10 +180,10 @@ export default function About() {
                     "The retail trading industry is broken. Millions enter the market daily, armed with lagging indicators and emotional biases, only to become liquidity for institutional players. I saw this cycle of capital destruction and decided to build a definitive solution."
                   </motion.p>
                   <motion.p variants={fadeUp}>
-                    <strong className="font-semibold text-white">Stock Scorcher was engineered with a singular focus:</strong> to democratize institutional-grade strategies. We strip away the noise. No complicated setups, no blind calls. Just pure market structure, liquidity concepts, and mathematical risk management.
+                    <strong className="font-semibold text-white">Stock Scorcher was engineered with a singular focus:</strong> to make market learning simple and honest. No complicated jargon, no blind calls. Just market structure, chart concepts, and mathematical risk management.
                   </motion.p>
                   <motion.p variants={fadeUp}>
-                    By fusing our core price action methodologies with proprietary Artificial Intelligence, we have created an ecosystem that does not just teach you how to trade — it equips you with the architecture to execute flawlessly."
+                    By combining structured lessons with AI-assisted study tools, we help learners practice analysis and build discipline. Trading always carries risk, and no course can guarantee profits."
                   </motion.p>
                 </div>
 
@@ -202,7 +202,7 @@ export default function About() {
               <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight mb-4">
                 The Infrastructure
               </h2>
-              <p className="text-neutral-400 text-lg">A comprehensive suite built for consistent execution.</p>
+              <p className="text-neutral-400 text-lg">Tools and lessons built for disciplined learning.</p>
             </div>
 
             <motion.div 
@@ -218,9 +218,9 @@ export default function About() {
                 <div className="relative z-10 flex flex-col h-full justify-between">
                   <FaBrain className="text-4xl text-neutral-600 group-hover:text-[#EAB308] transition-colors duration-500 mb-12" />
                   <div>
-                    <h3 className="text-2xl sm:text-3xl font-bold text-white mb-4 tracking-tight">Institutional Education</h3>
+                    <h3 className="text-2xl sm:text-3xl font-bold text-white mb-4 tracking-tight">Structured Education</h3>
                     <p className="text-neutral-400 text-sm sm:text-base leading-relaxed max-w-lg">
-                      We deconstruct complex market concepts into a structured, step-by-step masterclass. Master Naked Charts, Order Blocks, Liquidity Sweeps, and advanced Options Mechanics without the overwhelm.
+                      We deconstruct complex market concepts into a structured, step-by-step masterclass. Learn candlesticks, support-resistance, chart patterns, and risk rules in a clear sequence, without the overwhelm.
                     </p>
                   </div>
                 </div>

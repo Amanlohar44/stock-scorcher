@@ -85,7 +85,7 @@ export default function Reviews() {
     <>
       <Helmet>
         <title>Student Reviews & Success Stories | Stock Scorcher</title>
-        <meta name="description" content="Read real reviews and success stories from traders and students learning stock market strategies at Stock Scorcher. Submit your own review." />
+        <meta name="description" content="Read learner feedback on Stock Scorcher stock-market education, price action lessons, and risk management modules. Submit your own review." />
               <link rel="canonical" href="https://stockscorcher.com/reviews" />
       </Helmet>
 

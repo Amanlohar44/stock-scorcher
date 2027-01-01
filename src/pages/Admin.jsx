@@ -67,11 +67,14 @@ export default function Admin() {
   const [liveLink, setLiveLink] = useState("");
   const [liveDate, setLiveDate] = useState("");
   const [liveTime, setLiveTime] = useState("");
+  const [editingLiveId, setEditingLiveId] = useState(null);
 
   // Direct Upload Blog Form States
   const [blogTitle, setBlogTitle] = useState("");
   const [blogDesc, setBlogDesc] = useState(""); 
   const [blogCategory, setBlogCategory] = useState("");
+  const [blogExcerpt, setBlogExcerpt] = useState("");
+  const [blogMetaDescription, setBlogMetaDescription] = useState("");
   const [blogImage, setBlogImage] = useState(null); // Changed to hold File object
   const [blogVideo, setBlogVideo] = useState(null); // Changed to hold File object
   const [isPublishing, setIsPublishing] = useState(false); // 🔥 Added loading state
@@ -256,13 +259,33 @@ export default function Admin() {
     alert("Module updated successfully!");
   };
 
+  const resetLiveForm = () => {
+    setLiveTitle(""); setLiveLink(""); setLiveDate(""); setLiveTime(""); setEditingLiveId(null);
+  };
+
   const handleAddLiveClass = async () => {
-    if (!liveTitle || !liveLink || !liveDate || !liveTime) { alert("Please fill all live class details"); return; }
+    if (!liveTitle.trim() || !liveLink.trim() || !liveDate || !liveTime) { alert("Please fill all live class details"); return; }
     try {
-      await addDoc(collection(db, "liveClasses"), { title: liveTitle, link: liveLink, date: liveDate, time: liveTime, createdAt: new Date() });
-      alert("Live Class Scheduled Successfully!");
-      setLiveTitle(""); setLiveLink(""); setLiveDate(""); setLiveTime(""); loadDashboard();
-    } catch (err) { alert("Failed to schedule live class"); }
+      if (editingLiveId) {
+        await updateDoc(doc(db, "liveClasses", editingLiveId), {
+          title: liveTitle.trim(), link: liveLink.trim(), date: liveDate, time: liveTime, updatedAt: new Date(),
+        });
+        alert("Live Class Updated Successfully!");
+      } else {
+        await addDoc(collection(db, "liveClasses"), { title: liveTitle.trim(), link: liveLink.trim(), date: liveDate, time: liveTime, createdAt: new Date() });
+        alert("Live Class Scheduled Successfully!");
+      }
+      resetLiveForm(); loadDashboard();
+    } catch (err) { alert("Failed to save live class"); }
+  };
+
+  const startEditLiveClass = (item) => {
+    setEditingLiveId(item.id);
+    setLiveTitle(item.title || "");
+    setLiveLink(item.link || "");
+    setLiveDate(item.date || "");
+    setLiveTime(item.time || "");
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handleDeleteLiveClass = async (id) => {
@@ -317,6 +340,8 @@ export default function Admin() {
           title: blogTitle,
           description: blogDesc,
           category: blogCategory || "General",
+          excerpt: blogExcerpt.trim(),
+          metaDescription: blogMetaDescription.trim().slice(0, 160),
           image: finalImageUrl,
           videoUrl: finalVideoUrl,
           updatedAt: new Date(),
@@ -327,6 +352,8 @@ export default function Admin() {
           title: blogTitle,
           description: blogDesc,
           category: blogCategory || "General",
+          excerpt: blogExcerpt.trim(),
+          metaDescription: blogMetaDescription.trim().slice(0, 160),
           image: finalImageUrl,
           videoUrl: finalVideoUrl,
           createdAt: new Date(),
@@ -337,7 +364,9 @@ export default function Admin() {
       // Reset form
       setBlogTitle(""); 
       setBlogDesc(""); 
-      setBlogCategory(""); 
+      setBlogCategory("");
+      setBlogExcerpt("");
+      setBlogMetaDescription("");
       setBlogImage(null);
       setBlogVideo(null);
       setEditingBlogId(null);
@@ -365,6 +394,8 @@ export default function Admin() {
     setBlogTitle(blog.title || "");
     setBlogDesc(blog.description || "");
     setBlogCategory(blog.category || "");
+    setBlogExcerpt(blog.excerpt || "");
+    setBlogMetaDescription(blog.metaDescription || "");
     setBlogImage(null);
     setBlogVideo(null);
     setExistingBlogImage(blog.image || "");
@@ -377,6 +408,8 @@ export default function Admin() {
     setBlogTitle("");
     setBlogDesc("");
     setBlogCategory("");
+    setBlogExcerpt("");
+    setBlogMetaDescription("");
     setBlogImage(null);
     setBlogVideo(null);
     setExistingBlogImage("");
@@ -575,14 +608,17 @@ export default function Admin() {
           {active === "live" && (
             <div className="space-y-8">
               <div className="bg-zinc-950 border border-yellow-500/30 rounded-[2rem] p-6 sm:p-8 shadow-2xl">
-                <h2 className="text-2xl font-black text-yellow-400 uppercase tracking-wider mb-6">🔴 Schedule Live Mentorship Class</h2>
+                <h2 className="text-2xl font-black text-yellow-400 uppercase tracking-wider mb-6">{editingLiveId ? "✏️ Edit Live Class" : "🔴 Schedule Live Mentorship Class"}</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div><label className="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-2">Class Title / Topic</label><input type="text" placeholder="e.g. Weekly Market Analysis & Q&A" value={liveTitle} onChange={(e) => setLiveTitle(e.target.value)} className="w-full rounded-xl bg-black border border-white/10 px-4 py-3 text-sm text-white focus:border-yellow-400 outline-none" /></div>
                   <div><label className="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-2">Meeting / Stream URL</label><input type="text" placeholder="Zoom / YouTube / Meet Link" value={liveLink} onChange={(e) => setLiveLink(e.target.value)} className="w-full rounded-xl bg-black border border-white/10 px-4 py-3 text-sm text-white focus:border-yellow-400 outline-none" /></div>
                   <div><label className="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-2">Date</label><input type="date" value={liveDate} onChange={(e) => setLiveDate(e.target.value)} className="w-full rounded-xl bg-black border border-white/10 px-4 py-3 text-sm text-white focus:border-yellow-400 outline-none" /></div>
                   <div><label className="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-2">Time</label><input type="time" value={liveTime} onChange={(e) => setLiveTime(e.target.value)} className="w-full rounded-xl bg-black border border-white/10 px-4 py-3 text-sm text-white focus:border-yellow-400 outline-none" /></div>
                 </div>
-                <button onClick={handleAddLiveClass} className="mt-6 rounded-xl bg-yellow-400 hover:bg-yellow-300 px-8 py-4 text-xs font-black text-black uppercase tracking-wider transition-all shadow-[0_0_20px_rgba(250,204,21,0.3)] cursor-pointer">Publish Live Class</button>
+                <button onClick={handleAddLiveClass} className="mt-6 rounded-xl bg-yellow-400 hover:bg-yellow-300 px-8 py-4 text-xs font-black text-black uppercase tracking-wider transition-all shadow-[0_0_20px_rgba(250,204,21,0.3)] cursor-pointer">{editingLiveId ? "Save Changes" : "Publish Live Class"}</button>
+                {editingLiveId && (
+                  <button onClick={resetLiveForm} className="mt-6 ml-3 rounded-xl px-8 py-4 text-xs font-black uppercase tracking-wider bg-zinc-800 hover:bg-zinc-700 text-zinc-200 cursor-pointer">Cancel Editing</button>
+                )}
               </div>
 
               <div className="bg-zinc-950 border border-white/10 rounded-[2rem] p-6 sm:p-8">
@@ -602,7 +638,10 @@ export default function Admin() {
                           <p className="text-xs text-yellow-400 mt-1 font-bold">📅 {item.date} | ⏰ {item.time}</p>
                           <a href={item.link} target="_blank" rel="noreferrer" className="text-xs text-blue-400 underline mt-1 block">{item.link}</a>
                         </div>
-                        <button onClick={() => handleDeleteLiveClass(item.id)} className="rounded-xl bg-red-500/10 border border-red-500/30 px-4 py-2 text-xs font-bold text-red-400 hover:bg-red-500 hover:text-white transition-all cursor-pointer">Delete Session</button>
+                        <div className="flex gap-2 shrink-0">
+                          <button onClick={() => startEditLiveClass(item)} className="rounded-xl bg-yellow-400 hover:bg-yellow-300 px-4 py-2 text-xs font-black text-black transition-all cursor-pointer">Edit</button>
+                          <button onClick={() => handleDeleteLiveClass(item.id)} className="rounded-xl bg-red-500/10 border border-red-500/30 px-4 py-2 text-xs font-bold text-red-400 hover:bg-red-500 hover:text-white transition-all cursor-pointer">Delete Session</button>
+                        </div>
                       </div>
                       );
                     })}
@@ -622,6 +661,18 @@ export default function Admin() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div><label className="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-2">Article Title</label><input type="text" placeholder="e.g. Today's Market Analysis" value={blogTitle} onChange={(e) => setBlogTitle(e.target.value)} className="w-full bg-black border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:border-yellow-400 outline-none" /></div>
                     <div><label className="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-2">Custom Category</label><input type="text" placeholder="e.g. BankNifty / Crypto / Strategy" value={blogCategory} onChange={(e) => setBlogCategory(e.target.value)} className="w-full bg-black border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:border-yellow-400 outline-none uppercase font-bold" /></div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-2">Short Excerpt (shown on blog cards)</label>
+                    <textarea rows="2" maxLength="220" placeholder="One or two lines summarizing the article for readers..." value={blogExcerpt} onChange={(e) => setBlogExcerpt(e.target.value)} className="w-full bg-black border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:border-yellow-400 outline-none resize-none" />
+                    <p className="text-[10px] text-zinc-500 mt-1 font-semibold">{blogExcerpt.length}/220 characters</p>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-2">SEO Meta Description (Google / WhatsApp preview)</label>
+                    <textarea rows="2" maxLength="160" placeholder="e.g. Learn support, resistance and false breakouts in simple Hindi + English. Educational guide by Stock Scorcher." value={blogMetaDescription} onChange={(e) => setBlogMetaDescription(e.target.value)} className="w-full bg-black border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:border-yellow-400 outline-none resize-none" />
+                    <p className="text-[10px] text-zinc-500 mt-1 font-semibold">{blogMetaDescription.length}/160 characters — leave blank to auto-generate from the article.</p>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

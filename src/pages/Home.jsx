@@ -24,6 +24,7 @@ import Hero from "../components/hero/Hero";
 import FounderBadge from "../components/hero/FounderBadge";
 import AboutFounder from "../components/AboutFounder";
 import WhatsAppButton from "../components/WhatsAppButton";
+import NewsletterSignup from "../components/NewsletterSignup";
 
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
@@ -403,8 +404,7 @@ export default function Home() {
 
                   <p className="text-sm text-zinc-400 mt-4 font-medium leading-relaxed">
                     Learn to read candlestick structure, trend shifts, and
-                    high-probability chart setups with clear entry &amp; exit
-                    rules.
+                    chart setups with clear, rule-based planning and risk limits.
                   </p>
 
                   <ul className="mt-8 space-y-4 text-sm text-zinc-300 font-semibold">
@@ -630,7 +630,7 @@ export default function Home() {
                 </h2>
 
                 <p className="text-zinc-400 text-sm sm:text-lg max-w-xl font-medium leading-relaxed">
-                  Actionable guides on trading psychology, position sizing, and
+                  Practical guides on trading psychology, position sizing, and
                   real chart setups — completely free to read.
                 </p>
               </div>
@@ -837,6 +837,9 @@ export default function Home() {
           </section>
 
           <div className="h-px w-full bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+
+          {/* Newsletter / email capture */}
+          <NewsletterSignup />
 
           {/* ==========================================
               10. FAQ & HELP
