@@ -29,7 +29,7 @@ export default function VerifyCertificate() {
     setNotFound(false);
 
     try {
-      const docRef = doc(db, "certificates", id.trim());
+      const docRef = doc(db, "certificates", id.trim().toUpperCase());
       const docSnap = await getDoc(docRef);
 
       if (docSnap.exists()) {
@@ -54,7 +54,7 @@ export default function VerifyCertificate() {
   }, [searchParams]);
 
   return (
-    <div className="min-h-screen bg-black text-white flex items-center justify-center p-4 sm:p-6 relative overflow-hidden selection:bg-yellow-400 selection:text-black">
+    <div className="min-h-screen bg-black text-white flex items-center justify-center p-4 sm:p-6 pt-28 sm:pt-32 relative overflow-hidden selection:bg-yellow-400 selection:text-black">
       {/* Background Ambient Glow */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-96 w-96 rounded-full bg-yellow-400/5 blur-3xl pointer-events-none" />
 
@@ -63,13 +63,13 @@ export default function VerifyCertificate() {
         {/* Header Title */}
         <div className="text-center space-y-2">
           <div className="inline-flex items-center gap-2 rounded-full border border-yellow-400/30 bg-yellow-400/10 px-4 py-1 text-yellow-400 text-xs font-black uppercase tracking-wider">
-            <FaAward /> StockScorcher Credentials
+            <FaAward /> Stock Scorcher Certificate
           </div>
           <h1 className="text-3xl sm:text-4xl font-black text-white tracking-tight">
             Verify Certificate 🛡️
           </h1>
           <p className="text-zinc-400 text-xs sm:text-sm">
-            Enter the unique institutional certificate ID to check authenticity on-chain/database.
+            Apna certificate ID daalkar Stock Scorcher record me uski jaanch karein.
           </p>
         </div>
 
@@ -98,7 +98,7 @@ export default function VerifyCertificate() {
           <div className="text-center py-8 space-y-3">
             <div className="h-8 w-8 mx-auto rounded-full border-4 border-yellow-400/20 border-t-yellow-400 animate-spin" />
             <p className="text-yellow-400 text-xs font-bold tracking-widest uppercase">
-              Querying Institutional Ledger...
+              Record check ho raha hai...
             </p>
           </div>
         )}
@@ -119,7 +119,7 @@ export default function VerifyCertificate() {
 
               <div className="space-y-1">
                 <span className="text-zinc-400 text-xs font-semibold">Account Email</span>
-                <p className="font-bold text-white truncate">{certificate.email || "N/A"}</p>
+                <p className="font-bold text-white truncate">{certificate.email ? certificate.email.replace(/^(.).*(@.*)$/, "$1•••$2") : "N/A"}</p>
               </div>
 
               <div className="space-y-1 sm:col-span-2">
@@ -149,7 +149,7 @@ export default function VerifyCertificate() {
             </div>
 
             <div className="flex items-center justify-center gap-2 text-[11px] text-zinc-400 font-semibold pt-2">
-              <FaShieldAlt className="text-green-400" /> Cryptographically Verified Official Credential
+              <FaShieldAlt className="text-green-400" /> Stock Scorcher record se verified credential
             </div>
           </div>
         )}

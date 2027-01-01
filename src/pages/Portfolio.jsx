@@ -99,7 +99,7 @@ export default function Portfolio() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-black text-zinc-900 dark:text-zinc-50 pt-8 pb-20 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-slate-50 dark:bg-black text-zinc-900 dark:text-zinc-50 pt-6 pb-20 px-4 sm:px-6 lg:px-8">
       
       {/* HEADER SECTION */}
       <div className="max-w-7xl mx-auto mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -109,7 +109,7 @@ export default function Portfolio() {
             My Portfolio
           </h1>
           <p className="text-zinc-500 dark:text-zinc-400 mt-2 text-sm sm:text-base">
-            Track your investments, analyze returns, and manage asset allocation.
+            Demo portfolio with sample holdings for learning — ye aapke real investments nahi dikhata.
           </p>
         </div>
 
@@ -242,13 +242,13 @@ export default function Portfolio() {
         </div>
 
         {/* BOTTOM SECTION: HOLDINGS TABLE */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7 }} className="bg-white dark:bg-zinc-900/80 backdrop-blur-xl border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-sm overflow-hidden flex flex-col">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7 }} className="min-w-0 bg-white dark:bg-zinc-900/80 backdrop-blur-xl border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-sm overflow-hidden flex flex-col">
           <div className="p-5 border-b border-zinc-200 dark:border-zinc-800">
             <h2 className="font-bold text-lg">Your Holdings</h2>
           </div>
           
           <div className="overflow-x-auto w-full custom-scrollbar">
-            <table className="w-full text-left border-collapse min-w-[900px]">
+            <table className="w-full text-left border-collapse min-w-[760px]">
               <thead>
                 <tr className="bg-slate-50 dark:bg-zinc-950/50 border-b border-zinc-200 dark:border-zinc-800">
                   <th className="py-4 px-6 text-xs font-bold text-zinc-500 uppercase tracking-wider">Asset</th>
@@ -292,7 +292,7 @@ export default function Portfolio() {
                           <div className="flex flex-col items-end">
                             <span className={`text-sm font-bold flex items-center gap-1 ${isProfit ? 'text-green-500' : 'text-red-500'}`}>
                               {isProfit ? <TrendingUp size={14} /> : <TrendingDown size={14} />}
-                              {isProfit ? '+' : ''}₹{Math.abs(pnlAmount).toLocaleString('en-IN', { maximumFractionDigits: 0 })}
+                              {isProfit ? '+' : '-'}₹{Math.abs(pnlAmount).toLocaleString('en-IN', { maximumFractionDigits: 0 })}
                             </span>
                             <span className={`text-xs font-bold ${isProfit ? 'text-green-500/80' : 'text-red-500/80'}`}>
                               {isProfit ? '+' : ''}{pnlPercentage.toFixed(2)}%

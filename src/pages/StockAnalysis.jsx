@@ -133,10 +133,10 @@ export default function StockAnalysis() {
           <div>
             <h1 className="text-3xl font-extrabold tracking-tight flex items-center gap-3">
               <Brain className="text-red-600" size={32} />
-              AI Stock Analysis
+              Stock Analysis — Demo Examples
             </h1>
             <p className="text-zinc-500 dark:text-zinc-400 mt-2 text-sm sm:text-base max-w-xl">
-              Get deep technical and fundamental insights powered by the Scorcher AI engine. Instant support, resistance, and pattern detection.
+              Demo analysis examples for learning chart patterns — sample data hai, live analysis ya buy/sell salah nahi hai.
             </p>
           </div>
 

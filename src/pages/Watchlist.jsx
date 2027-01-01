@@ -20,7 +20,7 @@ const INITIAL_WATCHLISTS = [
   },
   {
     id: 2,
-    name: 'Breakout Scans',
+    name: 'Sample List 2',
     stocks: [
       { id: 201, symbol: 'ZOMATO', name: 'Zomato Ltd', price: 185.20, change: 4.5, volume: '45.2M', alertActive: true },
       { id: 202, symbol: 'IREDA', name: 'Indian Renewable Energy', price: 162.40, change: 5.0, volume: '88.1M', alertActive: true },
@@ -28,7 +28,7 @@ const INITIAL_WATCHLISTS = [
   },
   {
     id: 3,
-    name: 'AI Top Picks',
+    name: 'Sample List 3',
     stocks: [
       { id: 301, symbol: 'TATAMOTORS', name: 'Tata Motors Ltd', price: 1020.15, change: 1.8, volume: '12.4M', alertActive: false },
       { id: 302, symbol: 'HAL', name: 'Hindustan Aeronautics', price: 3450.80, change: -1.2, volume: '3.2M', alertActive: false },
@@ -104,16 +104,16 @@ export default function Watchlist() {
             My Watchlists
           </h1>
           <p className="text-zinc-500 dark:text-zinc-400 mt-2 text-sm sm:text-base">
-            Track live prices and set custom AI alerts for breakouts and volume spikes.
+            Demo watchlist with sample prices for practice — live prices ya real alerts nahi hain.
           </p>
         </div>
 
         <div className="flex items-center gap-3">
-          <button className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl hover:border-red-600 transition-colors font-medium text-sm shadow-sm">
+          <button onClick={()=>showToast('Demo mode: lists sirf is page par rehti hain, save nahi hoti')} className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl hover:border-red-600 transition-colors font-medium text-sm shadow-sm">
             <Settings size={16} className="text-zinc-500" />
             Manage Lists
           </button>
-          <button className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors font-medium text-sm shadow-lg shadow-red-600/20">
+          <button onClick={()=>{const name=window.prompt('Nayi list ka naam:');if(name&&name.trim()){const id=Date.now();setWatchlists([...watchlists,{id,name:name.trim(),stocks:[]}]);setActiveTab(id);}}} className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors font-medium text-sm shadow-lg shadow-red-600/20">
             <Plus size={16} />
             New List
           </button>
@@ -156,7 +156,7 @@ export default function Watchlist() {
         </div>
 
         {/* WATCHLIST TABLE */}
-        <div className="bg-white dark:bg-zinc-900/80 backdrop-blur-xl border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-sm overflow-hidden">
+        <div className="min-w-0 bg-white dark:bg-zinc-900/80 backdrop-blur-xl border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-sm overflow-hidden">
           <div className="overflow-x-auto w-full custom-scrollbar">
             <table className="w-full text-left border-collapse min-w-[700px]">
               <thead>
@@ -213,9 +213,9 @@ export default function Watchlist() {
                       </td>
                       <td className="py-4 px-6 text-right">
                         <div className="flex items-center justify-end gap-3 opacity-0 group-hover:opacity-100 transition-opacity">
-                          <button className="px-3 py-1 bg-zinc-900 dark:bg-white text-white dark:text-black text-xs font-bold rounded-lg hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors">
-                            B / S
-                          </button>
+                          <a href="/paper-trading" className="px-3 py-1 bg-zinc-900 dark:bg-white text-white dark:text-black text-xs font-bold rounded-lg hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors" title="Paper trading me practice karo">
+                            Practice
+                          </a>
                           <button 
                             onClick={() => handleRemoveStock(activeTab, stock.id)}
                             className="p-1.5 text-zinc-400 hover:text-red-600 transition-colors rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20"
@@ -234,7 +234,7 @@ export default function Watchlist() {
                     <td colSpan="6" className="py-12 text-center text-zinc-500">
                       <p className="text-base font-medium text-zinc-900 dark:text-zinc-100">No stocks found</p>
                       <p className="text-sm mt-1">Search or add stocks to this watchlist.</p>
-                      <button className="mt-4 px-4 py-2 bg-zinc-100 dark:bg-zinc-800 rounded-xl text-sm font-medium hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors">
+                      <button onClick={()=>{const sym=window.prompt('Stock symbol likho (demo price lagega):');if(sym&&sym.trim()){setWatchlists(watchlists.map(w=>w.id===activeTab?{...w,stocks:[...w.stocks,{id:Date.now(),symbol:sym.trim().toUpperCase(),name:sym.trim().toUpperCase()+' (demo)',price:100,change:0,volume:'—',alertActive:false}]}:w));}}} className="mt-4 px-4 py-2 bg-zinc-100 dark:bg-zinc-800 rounded-xl text-sm font-medium hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors">
                         Add Stocks
                       </button>
                     </td>

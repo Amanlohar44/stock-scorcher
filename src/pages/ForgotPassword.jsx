@@ -13,18 +13,26 @@ export default function ForgotPassword() {
 
   const handlePasswordReset = async (e) => {
     if (e) e.preventDefault();
-    if (!email) {
+    if (!email.trim()) {
       alert("Please enter your registered email address.");
       return;
     }
 
     try {
       setLoading(true);
-      await sendPasswordResetEmail(auth, email);
+      await sendPasswordResetEmail(auth, email.trim());
       setSubmitted(true);
     } catch (error) {
       console.error("Password Reset Error:", error);
-      alert(error.message);
+      if (error.code === "auth/user-not-found") {
+        // Same message either way, so this form can't be used to check
+        // whether an email is registered.
+        setSubmitted(true);
+      } else if (error.code === "auth/invalid-email") {
+        alert("Please enter a valid email address.");
+      } else {
+        alert("Reset link nahi bhej paye. Thodi der baad dobara try karein.");
+      }
     } finally {
       setLoading(false);
     }
@@ -70,7 +78,7 @@ export default function ForgotPassword() {
               <CheckCircle2 size={40} className="text-yellow-400 mx-auto" />
               <h3 className="text-white font-bold text-lg">Check Your Inbox</h3>
               <p className="text-zinc-400 text-xs leading-relaxed">
-                We have sent a password reset link to <strong className="text-white">{email}</strong>. Please check your inbox or spam folder.
+                Agar is email par account hai, to password reset link bhej diya gaya hai: <strong className="text-white">{email.trim()}</strong>. Inbox ya spam folder check karein.
               </p>
               <Link
                 to="/login"
@@ -127,7 +135,7 @@ export default function ForgotPassword() {
           {/* Security Footer Note */}
           <div className="mt-8 pt-6 border-t border-white/5 flex items-center justify-center gap-2 text-[11px] text-zinc-500 font-medium">
             <ShieldCheck size={14} className="text-zinc-400" />
-            Secured with 256-Bit Firebase Encryption
+            Secure password reset by Firebase
           </div>
 
         </motion.div>

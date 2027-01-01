@@ -116,10 +116,10 @@ export default function MarketNews() {
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight flex items-center gap-3">
             <Newspaper className="text-red-600" size={32} />
-            Market News & AI Insights
+            Market News — Seekhne Ke Liye (Demo)
           </h1>
           <p className="text-zinc-500 dark:text-zinc-400 mt-2 text-sm sm:text-base">
-            Live updates curated and summarized by Scorcher AI for faster decision making.
+            Sample headlines for learning how to read market news — these are demo examples, not live news. Hamesha original source se verify karein.
           </p>
         </div>
 
@@ -246,10 +246,10 @@ export default function MarketNews() {
                               {news.aiSummary}
                             </p>
                             <div className="flex items-center gap-3">
-                              <button className="flex items-center gap-1 text-sm font-bold text-red-600 hover:text-red-700 transition-colors">
-                                Read Full Article <ExternalLink size={14} />
+                              <button onClick={(e)=>{e.stopPropagation();setExpandedNewsId(expandedNewsId===news.id?null:news.id);}} className="flex items-center gap-1 text-sm font-bold text-red-600 hover:text-red-700 transition-colors">
+                                {expandedNewsId===news.id?'Summary Band Karo':'Summary Dekho'} <ExternalLink size={14} />
                               </button>
-                              <button className="flex items-center gap-1 text-sm font-bold text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 transition-colors">
+                              <button onClick={async(e)=>{e.stopPropagation();try{await navigator.clipboard.writeText(news.title+' (Demo sample — Stock Scorcher)');alert('Headline copy ho gayi');}catch{alert('Copy nahi ho paya');}}} className="flex items-center gap-1 text-sm font-bold text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 transition-colors">
                                 <Share2 size={14} /> Share
                               </button>
                             </div>
@@ -283,7 +283,7 @@ export default function MarketNews() {
             </h3>
             <div className="flex flex-wrap gap-2">
               {['#Nifty50', '#RBI', '#RelianceRetail', '#USFed', '#SwiggyIPO', '#BitcoinETF'].map((tag, i) => (
-                <button key={i} className="px-3 py-1.5 bg-zinc-100 dark:bg-zinc-800 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20 dark:hover:text-red-500 rounded-lg text-sm font-bold text-zinc-600 dark:text-zinc-300 transition-colors">
+                <button key={i} onClick={()=>setSearchQuery(tag.replace('#',''))} className="px-3 py-1.5 bg-zinc-100 dark:bg-zinc-800 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20 dark:hover:text-red-500 rounded-lg text-sm font-bold text-zinc-600 dark:text-zinc-300 transition-colors">
                   {tag}
                 </button>
               ))}
@@ -327,8 +327,8 @@ export default function MarketNews() {
                   </div>
                 </div>
 
-                <button className="w-full mt-6 py-2.5 bg-white text-black hover:bg-zinc-200 rounded-xl text-sm font-black transition-colors flex items-center justify-center gap-2">
-                  Full Market Report <ChevronRight size={16} />
+                <button onClick={()=>{setActiveCategory('Top Stories');setSearchQuery('');window.scrollTo({top:0,behavior:'smooth'});}} className="w-full mt-6 py-2.5 bg-white text-black hover:bg-zinc-200 rounded-xl text-sm font-black transition-colors flex items-center justify-center gap-2">
+                  Saari Sample Headlines Dekho <ChevronRight size={16} />
                 </button>
              </div>
           </div>

@@ -45,7 +45,7 @@ export default function Login() {
     try {
       setLoading(true);
 
-      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      const userCredential = await signInWithEmailAndPassword(auth, email.trim(), password);
       const user = userCredential.user;
 
       // --------------------------------
@@ -77,16 +77,16 @@ export default function Login() {
       ]);
 
       const courseData = courseSnap.exists() ? courseSnap.data() : null;
-      const hasCourse = courseData?.purchased === true && courseData?.paymentStatus === "paid";
+      const hasCourse = courseData?.purchased === true && ["paid", "PAID", "Paid"].includes(courseData?.paymentStatus);
 
       const membershipData = membershipSnap.exists() ? membershipSnap.data() : null;
       let hasMembership = false;
 
-      if (membershipData?.status === "active") {
-        if (membershipData?.expiryDate) {
-          const expiryDate = new Date(membershipData.expiryDate);
-          const now = new Date();
-          hasMembership = expiryDate > now;
+      if (["active", "ACTIVE", "Active"].includes(membershipData?.status)) {
+        const expiryRaw = membershipData?.expiryDate || membershipData?.expiresAt;
+        if (expiryRaw) {
+          const expiryDate = new Date(expiryRaw?.toDate ? expiryRaw.toDate() : expiryRaw);
+          hasMembership = Number.isNaN(expiryDate.getTime()) || expiryDate > new Date();
         } else {
           hasMembership = true;
         }
@@ -141,6 +141,8 @@ export default function Login() {
   }
 
   alert(errorMessage);
+  setCheckingPurchase(false);
+  setLoading(false);
 }
   };
 

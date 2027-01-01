@@ -11,14 +11,17 @@ import {
 const generateAIResponse = (query) => {
   const q = query.toLowerCase();
   
-  if (q.includes('buy') && q.includes('hdfc')) {
-    return "Based on my current technical analysis, HDFC Bank (HDFCBANK) is showing **bearish momentum** in the short term. The stock has slipped below its 200-day EMA and is facing resistance at ₹1480. \n\n**Recommendation:** Hold or wait for a strong reversal pattern near the ₹1350-1400 support zone before initiating fresh long positions.";
+  if (q.includes('buy') || q.includes('sell') || q.includes('target') || q.includes('tip')) {
+    return "Main kisi specific stock ko buy/sell karne ki salah, target ya tip nahi de sakta — Stock Scorcher sirf **education** ke liye hai.\n\nLekin main aapko ye samjha sakta hoon ki kisi chart ko khud kaise padhein: trend, support/resistance, volume aur risk management. Koi concept poochhiye, jaise 'support aur resistance kya hota hai?'";
   }
   if (q.includes('rsi') || q.includes('relative strength index')) {
     return "The **Relative Strength Index (RSI)** is a momentum oscillator that measures the speed and change of price movements. It oscillates between zero and 100.\n\n• **Above 70:** Considered Overbought (Potential sell signal).\n• **Below 30:** Considered Oversold (Potential buy signal).\n\n*Pro tip: RSI works best when combined with trendlines and MACD crossovers.*";
   }
-  if (q.includes('analyze') && (q.includes('reliance') || q.includes('ril'))) {
-    return "**Reliance Industries (RELIANCE) Analysis:**\n\n• **Trend:** Strongly Bullish\n• **AI Score:** 88/100\n• **Current Pattern:** Cup and Handle Breakout\n• **Target:** ₹3150 | **Stoploss:** ₹2840\n\nThe stock is showing exceptional relative strength compared to the Nifty 50, driven by fundamental catalysts in the retail and telecom sectors.";
+  if (q.includes('support') || q.includes('resistance')) {
+    return "**Support aur Resistance:**\n\n• **Support:** wo price level jahan girta hua price pehle ruk kar upar muda tha — buyers wahan active hue the.\n• **Resistance:** wo level jahan badhta price pehle ruk kar neeche muda tha — sellers wahan active hue the.\n\nYe levels guarantee nahi hote; price inhe tod bhi sakta hai. Chart par purane swing high/low dekh kar inhe pehchanna seekhein.";
+  }
+  if (q.includes('risk') || q.includes('position size') || q.includes('stop loss') || q.includes('stoploss')) {
+    return "**Risk Management basics:**\n\n• Ek trade me capital ka chhota hissa hi risk karein (bahut se traders 1% ke aas-paas rakhte hain).\n• Quantity = Risk Amount ÷ (Entry − Stop Loss).\n• Stop loss pehle se tay karein, trade ke beech me use door na khiskayein.\n\nFree Tools page par Position Size calculator se practice kar sakte hain.";
   }
   if (q.includes('options') || q.includes('futures')) {
     return "**Futures and Options (F&O)** are financial derivatives.\n\n• **Futures:** An obligation to buy/sell an asset at a predetermined price on a specific date.\n• **Options:** Gives you the *right* (but not obligation) to buy (Call) or sell (Put) an asset at a specific price.\n\n*Warning: F&O trading involves high risk and requires strict risk management.*";
@@ -28,9 +31,9 @@ const generateAIResponse = (query) => {
 };
 
 const SUGGESTED_PROMPTS = [
-  { icon: TrendingUp, text: "Analyze RELIANCE chart" },
+  { icon: TrendingUp, text: "Support aur resistance kya hota hai?" },
   { icon: BookOpen, text: "Explain RSI indicator" },
-  { icon: Activity, text: "Should I buy HDFCBANK?" },
+  { icon: Activity, text: "Risk management aur position size samjhao" },
   { icon: AlertCircle, text: "Explain Futures & Options" },
 ];
 
@@ -39,7 +42,7 @@ export default function AiAssistant() {
     { 
       id: 1, 
       role: 'ai', 
-      content: "Hello! I am **Scorcher AI**. I can analyze charts, scan for patterns, explain complex trading concepts, or give you live technical views on any Indian stock. How can I help you today?" 
+      content: "Namaste! Main **Scorcher Learning Assistant** hoon — ek simple educational helper. Main concepts samjha sakta hoon (RSI, support/resistance, risk management, F&O basics), lekin buy/sell tips, targets ya live stock views nahi deta. Kya seekhna hai?" 
     }
   ]);
   const [inputValue, setInputValue] = useState('');
@@ -103,7 +106,7 @@ export default function AiAssistant() {
             Scorcher AI
           </h1>
           <p className="text-zinc-500 dark:text-zinc-400 mt-1 text-sm sm:text-base">
-            Your personal financial analyst and market expert.
+            Educational helper — concepts seekhein. No tips, no targets, not financial advice.
           </p>
         </div>
         <button 
@@ -194,7 +197,7 @@ export default function AiAssistant() {
                 type="text"
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
-                placeholder="Ask about stocks, indicators, or portfolio advice..."
+                placeholder="Koi concept poochho — RSI, support/resistance, risk management..."
                 className="w-full bg-slate-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 rounded-xl pl-4 pr-12 py-4 font-medium focus:outline-none focus:border-red-600 focus:ring-1 focus:ring-red-600 transition-all shadow-inner"
               />
             </div>

@@ -20,10 +20,10 @@ const STOCK_DATA = [
 ];
 
 const QUICK_FILTERS = [
-  { name: 'Undervalued Gems', filters: { peMax: 20, pbMax: 2, roeMin: 15 } },
+  { name: 'Low P/E + High ROE (example)', filters: { peMax: 20, pbMax: 2, roeMin: 15 } },
   { name: 'High Growth IT', filters: { sector: 'IT', roeMin: 25, epsMin: 50 } },
   { name: 'Debt Free Leaders', filters: { debtMax: 0.1, mcapMin: 100000 } },
-  { name: 'Bullish Momentum', filters: { rsiMin: 60, macd: 'Bullish' } }
+  { name: 'RSI 60+ Example', filters: { rsiMin: 60, macd: 'Bullish' } }
 ];
 
 export default function StockScanner() {
@@ -95,7 +95,7 @@ export default function StockScanner() {
               Advanced Stock Screener
             </h1>
             <p className="text-zinc-500 dark:text-zinc-400 mt-2 text-sm sm:text-base">
-              Filter Indian markets using AI-powered technical and fundamental parameters.
+              Practice screener with sample (demo) data for learning filters — prices/ratios are not live and this is not a recommendation list.
             </p>
           </div>
 
@@ -220,7 +220,7 @@ export default function StockScanner() {
         </AnimatePresence>
 
         {/* MAIN RESULTS TABLE */}
-        <motion.div layout className="flex-1 bg-white dark:bg-zinc-900/80 backdrop-blur-xl border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-sm overflow-hidden flex flex-col">
+        <motion.div layout className="flex-1 min-w-0 bg-white dark:bg-zinc-900/80 backdrop-blur-xl border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-sm overflow-hidden flex flex-col">
           
           <div className="p-4 border-b border-zinc-200 dark:border-zinc-800 flex flex-col sm:flex-row justify-between items-center gap-4">
             <h2 className="font-bold text-lg flex items-center gap-2">
@@ -239,7 +239,7 @@ export default function StockScanner() {
           </div>
 
           <div className="overflow-x-auto w-full custom-scrollbar flex-1">
-            <table className="w-full text-left border-collapse min-w-[800px]">
+            <table className="w-full text-left border-collapse min-w-[720px]">
               <thead>
                 <tr className="bg-slate-50 dark:bg-zinc-950/50 border-b border-zinc-200 dark:border-zinc-800">
                   <th className="py-4 px-6 text-xs font-bold text-zinc-500 uppercase tracking-wider">Company</th>
