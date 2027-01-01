@@ -8,7 +8,7 @@ export default function MembershipHero() {
     <>
       <Helmet>
         <title>Premium Trading Membership & AI Tools | Stock Scorcher</title>
-        <meta name="description" content="Unlock advanced AI stock analysis, real-time paper trading, smart alerts, and institutional-grade tools with Stock Scorcher Membership." />
+        <meta name="description" content="Stock Scorcher Membership: scanners, paper trading aur course access ke saath stock market education. No tips, no return promises." />
         <meta name="keywords" content="Stock Scorcher membership, AI stock analysis, paper trading platform, stock market AI tools" />
         <link rel="canonical" href="https://stockscorcher.com/membership" />
       </Helmet>
@@ -32,14 +32,14 @@ export default function MembershipHero() {
             </div>
 
             <h1 className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight text-white leading-[1.1] mb-8">
-              Unlock Institutional-Grade <br className="hidden sm:block" />
+              Seekho Charts, Risk <br className="hidden sm:block" />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-yellow-400 to-amber-500">
                 AI Stock Analysis.
               </span>
             </h1>
 
             <p className="text-base sm:text-xl text-zinc-400 max-w-2xl mx-auto font-light leading-relaxed mb-12">
-              Get AI-assisted chart scanners, zero-risk paper trading, deep portfolio analytics, and smart technical alerts in one unified learning platform.
+              AI-assisted scanners, virtual paper trading aur portfolio tools — sab ek learning platform par. Educational content only, not financial advice.
             </p>
 
             <div className="flex flex-col sm:flex-row justify-center items-center gap-4 sm:gap-5">

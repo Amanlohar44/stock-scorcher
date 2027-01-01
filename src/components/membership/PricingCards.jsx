@@ -14,7 +14,7 @@ const plans = [
     duration: "/month",
     badge: "Most Popular",
     color: "yellow",
-    description: "Ideal for active traders looking for short-term algorithmic precision and live terminal access.",
+    description: "Ek mahine ke liye member tools aur course access — seekhne ke liye.",
     thumbnail: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&q=80&w=600",
   },
   {
@@ -23,20 +23,20 @@ const plans = [
     duration: "/year",
     badge: "Save 17%",
     color: "green",
-    description: "Maximum value for serious institutional and full-time professional traders seeking long-term edges.",
+    description: "Poore saal ka access, monthly ke muqable me zyada bachat.",
     thumbnail: "https://images.unsplash.com/photo-1642543492481-44e81e3914a7?auto=format&fit=crop&q=80&w=600",
   },
 ];
 
 const features = [
-  "AI Market Scanners & Technical Alerts",
-  "Real-time Paper Trading Terminal",
-  "Advanced Portfolio Tracker",
-  "Unlimited Custom Watchlists",
-  "Private Pro Learner Community",
-  "Priority 24/7 Technical Support",
-  "Free Automated Platform Updates",
-  "Instant Market Alert Notifications",
+  "AI Market Scanners",
+  "Paper Trading (virtual paisa)",
+  "Portfolio Tracker",
+  "Custom Watchlist",
+  "Member Dashboard & Tools",
+  "Course Modules Access",
+  "Platform Updates",
+  "Hindi + English Learning",
 ];
 
 export default function PricingCards() {
@@ -260,7 +260,7 @@ export default function PricingCards() {
         <div className="text-center max-w-3xl mx-auto">
           <div className="inline-flex items-center gap-2 rounded-full border border-yellow-400/20 bg-yellow-400/10 px-5 py-2 text-yellow-400 text-xs font-bold uppercase tracking-widest backdrop-blur-md">
             <Crown size={15} />
-            Institutional Access
+            Member Access
           </div>
 
           <h2 className="mt-6 text-4xl sm:text-5xl md:text-6xl font-black tracking-tight text-white">
@@ -271,7 +271,7 @@ export default function PricingCards() {
           </h2>
 
           <p className="mt-6 text-base sm:text-lg text-zinc-400 font-light leading-relaxed">
-            Unlock real-time algorithmic insights, advanced paper trading tools, and institutional-grade portfolio analytics.
+            Scanners, paper trading aur portfolio tools ke saath stock market seekhein. Educational content only, not financial advice.
           </p>
         </div>
 

@@ -14,18 +14,18 @@ export default function MembershipCTA() {
 
           <div className="inline-flex items-center gap-2 bg-yellow-400/10 border border-yellow-400/30 rounded-full px-4 py-1.5 text-yellow-400 text-xs font-bold uppercase tracking-widest mb-6 backdrop-blur-md">
             <Zap size={14} />
-            Start Trading Smarter Today
+            Aaj Se Seekhna Shuru Karo
           </div>
 
           <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight mb-6">
-            Ready to Elevate Your <br className="hidden sm:block" />
+            Stock Market Seekhna <br className="hidden sm:block" />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-yellow-400 to-amber-500">
-              Trading Performance?
+              Shuru Karein?
             </span>
           </h2>
 
           <p className="text-zinc-400 text-base sm:text-lg max-w-2xl mx-auto font-light leading-relaxed mb-10">
-            Join professional traders utilizing Stock Scorcher's AI market scanners, automated smart alerts, and paper trading analytics.
+            Scanners, paper trading aur course modules ke saath step-by-step stock market seekhein. Educational content only, not financial advice.
           </p>
 
           <div className="flex flex-col sm:flex-row justify-center items-center gap-4">
@@ -48,7 +48,7 @@ export default function MembershipCTA() {
 
           <div className="mt-8 flex items-center justify-center gap-2 text-xs text-zinc-500 font-medium">
             <ShieldCheck size={14} className="text-zinc-400" />
-            Instant Account Activation &bull; Secure 256-Bit Razorpay Gateway
+            Payment verify hote hi access &bull; Secure Razorpay payment
           </div>
 
         </div>

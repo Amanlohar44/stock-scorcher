@@ -22,8 +22,8 @@ export default function PremiumFeatures() {
     },
     {
       icon: <Bell size={34} />,
-      title: "Smart Alerts",
-      desc: "Receive instant alerts on key technical levels, watchlists, and market movements.",
+      title: "Watchlist & Journal",
+      desc: "Apne pasandeeda stocks track karo aur apni seekh notes me likho.",
     },
     {
       icon: <Shield size={34} />,
@@ -34,16 +34,16 @@ export default function PremiumFeatures() {
 
   const stats = [
     {
-      value: "500+",
-      label: "Premium Members",
+      value: "21",
+      label: "Course Modules",
     },
     {
       value: "12+",
       label: "Free Risk Tools",
     },
     {
-      value: "24/7",
-      label: "Support",
+      value: "Hindi",
+      label: "+ English Learning",
     },
     {
       value: "AI",
@@ -149,13 +149,13 @@ export default function PremiumFeatures() {
                   <div className="flex items-center gap-2.5">
                     <CheckCircle size={16} className="text-green-400" />
                     <span className="text-xs font-medium text-zinc-300">
-                      Lifetime Access
+                      Plan Period Access
                     </span>
                   </div>
                   <div className="flex items-center gap-2.5">
                     <CheckCircle size={16} className="text-green-400" />
                     <span className="text-xs font-medium text-zinc-300">
-                      Premium Support
+                      Member Dashboard
                     </span>
                   </div>
                   <div className="flex items-center gap-2.5">
@@ -185,7 +185,7 @@ export default function PremiumFeatures() {
                 Ready to Unlock Premium?
               </h3>
               <p className="mt-3 max-w-2xl text-base sm:text-lg leading-relaxed text-zinc-400 font-light">
-                Join Stock Scorcher Premium today and unlock AI-powered trading tools, smart alerts, private community and much more.
+                Stock Scorcher Premium ke saath scanners, paper trading aur course access paayein — seekhne ke liye, tips ke liye nahi.
               </p>
             </div>
 
