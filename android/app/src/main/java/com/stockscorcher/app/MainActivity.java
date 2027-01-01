@@ -272,6 +272,7 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
         super.onCreate(savedInstanceState);
         darkMode = getSharedPreferences("learning", MODE_PRIVATE).getBoolean("dark_mode", false);
         hindiMode = getSharedPreferences("learning", MODE_PRIVATE).getBoolean("language_hi", true);
+        fontScale = getSharedPreferences("learning", MODE_PRIVATE).getFloat("font_scale", 1f);
         applyPalette();
         Window w = getWindow();
         w.setStatusBarColor(BG);
@@ -315,6 +316,12 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
         else if ("PaperTrading".equals(screen)) showPaperTradingScreen();
         else if ("Watchlist".equals(screen)) showWatchlistScreen();
         else if ("Glossary".equals(screen)) showGlossaryScreen();
+        else if ("Journal".equals(screen)) showJournalScreen();
+        else if ("Holidays".equals(screen)) showHolidaysScreen();
+        else if ("Welcome".equals(screen)) showWelcomeScreen();
+        else if ("Community".equals(screen)) showCommunityScreen();
+        else if ("IpoLearn".equals(screen) || "MfLearn".equals(screen) || "OptionsLearn".equals(screen)
+                || "IndicatorsLearn".equals(screen) || "FundamentalsLearn".equals(screen)) showEduScreen(screen);
         else showHome();
     }
 
@@ -432,6 +439,7 @@ private void showHome() {
         p.addView(greet);
         p.addView(space(14));
         if (updateAvailable) p.addView(updateBanner());
+        if (!onboardingDone()) p.addView(welcomeCard());
         p.addView(searchBar());
         p.addView(space(14));
         p.addView(categoryChips());
@@ -486,7 +494,15 @@ private void showHome() {
         LinearLayout row3=hRow();
         row3.addView(quickCard("📖","Glossary","Shabdon ke matlab",()->navigate("Glossary",true)),halfLp(false));
         row3.addView(quickCard("?","Doubt Poochho","Sawal bhejo",()->navigate("Doubt",true)),halfLp(true));
-        p.addView(row3); p.addView(space(18));
+        p.addView(row3); p.addView(space(12));
+        LinearLayout row4=hRow();
+        row4.addView(quickCard("📓","Trading Journal","Wajah aur seekh likho",()->navigate("Journal",true)),halfLp(false));
+        row4.addView(quickCard("🗓","Market Holidays","2027 ki chhuttiyan",()->navigate("Holidays",true)),halfLp(true));
+        p.addView(row4); p.addView(space(12));
+        LinearLayout row5=hRow();
+        row5.addView(quickCard("🤝","Community","Family se judo",()->navigate("Community",true)),halfLp(false));
+        row5.addView(quickCard("∑","Calculators","Brokerage, CAGR, risk",()->navigate("Calculators",true)),halfLp(true));
+        p.addView(row5); p.addView(space(18));
         TextView foot=txt("Educational content only, not financial advice.\nNo tips • No return promises",11,MUTED);
         foot.setGravity(Gravity.CENTER); foot.setLineSpacing(dp(3),1f); p.addView(foot);
         content.addView(scroll(p)); animatePage(p);
@@ -839,7 +855,7 @@ private void showCourses() {
             {"▶", "Day 1-3 Free Classes", "Neeche request/approval ke baad video app me"},
             {"▤", "Beginner Notes (7 Din)", "Roz ke notes, bina download"},
             {"✎", "Revision Quiz", "10 sawal, turant score"},
-            {"∑", "Calculators & Tools", "SIP, position size, % change"},
+            {"∑", "Calculators & Tools", "SIP, brokerage, CAGR, risk-reward, average"},
             {"☰", "Blog Articles", "Seekhne wale articles app me"},
             {"✉", "Stock Scorcher Family Form", "Form app ke andar hi bharo"},
             {"🔴", "Live Class", "Agli live class ka time yahi"},
@@ -847,6 +863,14 @@ private void showCourses() {
             {"📈", "Paper Trading", "Bina asli paisa practice"},
             {"★", "Watchlist", "Seekhne ke liye shares track karo"},
             {"📖", "Glossary", "Market shabdon ke asaan matlab"},
+            {"📓", "Trading Journal", "Trade ki wajah, seekh aur report"},
+            {"🗓", "Market Holidays 2027", "Kab market band rahega"},
+            {"🏢", "IPO Seekho", "IPO kya hai, apply kaise hota hai"},
+            {"🧺", "Mutual Fund / ETF Seekho", "SIP, NAV, ETF ka farak"},
+            {"⚠", "Options Seekho", "Call-Put basics, risk ke saath"},
+            {"📊", "Indicators Seekho", "RSI, MACD, VWAP asaan bhasha me"},
+            {"🏭", "Fundamentals Seekho", "Company ki kamai-karz padhna"},
+            {"🤝", "Community", "Instagram, YouTube, Telegram, WhatsApp"},
             {"?", "Doubt Poochho", "Apna sawal bhejo"}};
         Runnable[] hubClicks = {
             () -> toast("Neeche Day 1-3 section me request bhejo"),
@@ -854,7 +878,12 @@ private void showCourses() {
             () -> navigate("Calculators", true), this::showBlog, () -> navigate("Form", true),
             () -> navigate("Live", true), () -> navigate("DailyQuestion", true),
             () -> navigate("PaperTrading", true), () -> navigate("Watchlist", true),
-            () -> navigate("Glossary", true), () -> navigate("Doubt", true)};
+            () -> navigate("Glossary", true),
+            () -> navigate("Journal", true), () -> navigate("Holidays", true),
+            () -> navigate("IpoLearn", true), () -> navigate("MfLearn", true),
+            () -> navigate("OptionsLearn", true), () -> navigate("IndicatorsLearn", true),
+            () -> navigate("FundamentalsLearn", true), () -> navigate("Community", true),
+            () -> navigate("Doubt", true)};
         for (int i = 0; i < hub.length; i++) p.addView(menuRow(hub[i][0], hub[i][1], hub[i][2], hubClicks[i]));
         p.addView(space(10));
 
@@ -973,6 +1002,11 @@ private void showCourses() {
         p.addView(menuRow("📈", "Paper Trading", "Virtual paisa se practice, asli paisa nahi", () -> navigate("PaperTrading", true)));
         p.addView(menuRow("★", "Watchlist", "Apne shares seekhne ke liye track karo", () -> navigate("Watchlist", true)));
         p.addView(menuRow("📖", "Glossary", "Market shabdon ke matlab Hindi me", () -> navigate("Glossary", true)));
+        p.addView(menuRow("📓", "Trading Journal", "Entries, summary aur report export", () -> navigate("Journal", true)));
+        p.addView(menuRow("🗓", "Market Holidays 2027", "Agli chhutti kab hai", () -> navigate("Holidays", true)));
+        p.addView(menuRow("🎓", "Seekho: IPO • MF • Options", "Indicators aur fundamentals bhi", () -> navigate("IpoLearn", true)));
+        p.addView(menuRow("🤝", "Community", "Stock Scorcher Family se judo", () -> navigate("Community", true)));
+        p.addView(menuRow("👋", "Welcome Guide", "Naye user ke 4 kadam phir dekho", () -> navigate("Welcome", true)));
         p.addView(menuRow("?", "Doubt Poochho", "Sawal likho, WhatsApp par bhejo", () -> navigate("Doubt", true)));
         p.addView(menuRow("↗", "Refer & Earn", "Partner status, commission, withdraw", this::showRefer));
         p.addView(menuRow("🏆", "Mera Certificate", completedDays().size() >= 21
@@ -989,6 +1023,9 @@ private void showCourses() {
                 updateAvailable ? t("Naya version v" + updateVersion + " available hai", "New version v" + updateVersion + " available")
                         : t("Abhi version " + APP_VERSION_NAME + " hai", "Current version " + APP_VERSION_NAME),
                 () -> { if (updateAvailable) showUpdateDialog(); else checkForUpdate(true); }));
+        p.addView(menuRow("Aa", "Font Size: " + fontSizeText(), "Chhota / Normal / Bada — dabakar badlo", this::cycleFontSize));
+        p.addView(menuRow("🔒", "Fingerprint Lock: " + (biometricEnabled() ? "On" : "Off"),
+                "App khulte hi fingerprint/face/PIN maangega", this::toggleBiometric));
         p.addView(menuRow(darkMode ? "☀" : "🌙", darkMode ? "Light Mode Karo" : "Dark Mode Karo",
                 darkMode ? "Safed professional theme" : "Kaali premium theme", this::toggleTheme));
         p.addView(space(8));
@@ -1528,7 +1565,7 @@ private void showCourses() {
                     }
                 });
             } catch (Exception e) {
-                runUi(() -> loading.setText("Articles load nahi hue. Website par blog kholo: stockscorcher.com/blog"));
+                runUi(() -> { loading.removeAllViews(); loading.addView(txt("Articles load nahi hue. Dobara try karo.",13,MUTED)); });
             }
         });
     }
@@ -2296,6 +2333,547 @@ private void showCourses() {
         content.addView(scroll(p)); animatePage(p);
     }
 
+    // ---------- WELCOME ONBOARDING (naye user ke liye) ----------
+    private boolean onboardingDone() { return prefs().getBoolean("onboarding_done", false); }
+    private void markOnboardingDone() { prefs().edit().putBoolean("onboarding_done", true).apply(); }
+    private View welcomeCard() {
+        LinearLayout c = card();
+        c.setBackground(glassBg(24, darkMode ? Color.rgb(42,32,8) : Color.rgb(255,247,224), GOLD));
+        c.addView(chip("👋 NAYE HO? YAHAN SE SHURU KARO", Color.BLACK, GOLD)); c.addView(space(10));
+        c.addView(bold("Stock Scorcher me swagat hai, " + firstName() + "!", 19, TEXT)); c.addView(space(4));
+        c.addView(txt("Pehla kadam: Day 1-3 free classes. Phir roz ka sawal, notes aur paper practice — bina asli paisa lagaye.", 13.5f, MUTED));
+        c.addView(space(12));
+        LinearLayout row = hRow();
+        Button guide = primaryBtn("Guide Dekho  →");
+        guide.setOnClickListener(v -> navigate("Welcome", true));
+        row.addView(guide, halfLp(false));
+        Button skip = secondaryBtn("Samajh Gaya ✓"); skip.setGravity(Gravity.CENTER);
+        skip.setOnClickListener(v -> { markOnboardingDone(); showHome(); });
+        row.addView(skip, halfLp(true));
+        c.addView(row);
+        LinearLayout wrap = new LinearLayout(this); wrap.setOrientation(LinearLayout.VERTICAL);
+        wrap.addView(c); wrap.addView(space(16));
+        return wrap;
+    }
+    private void showWelcomeScreen() {
+        shell("Home"); tab = "Welcome";
+        LinearLayout p = page();
+        LinearLayout hero = gradientCard();
+        hero.addView(chip("👋 WELCOME • STOCK SCORCHER", Color.BLACK, GOLD)); hero.addView(space(12));
+        hero.addView(bold("Namaste, " + firstName() + "!\nSeekhna yahan se shuru karo", 27, Color.WHITE)); hero.addView(space(8));
+        hero.addView(txt("Ye app stock market education ke liye hai — koi tip nahi, koi return ka vaada nahi. Neeche 4 kadam follow karo, bas.", 13.5f, Color.rgb(215,219,232)));
+        p.addView(hero); p.addView(space(18));
+        String[][] steps = {
+            {"1", "Day 1-3 Free Classes", "Pehle free me basics samjho. Free tab me request bhejo, approval ke baad video app me hi chalegi.", "Free Classes Kholo"},
+            {"2", "Roz Seekho", "Aaj ka Sawal, Beginner Notes aur Revision Quiz — roz 10 minute kaafi hai. Streak banao 🔥", "Aaj ka Sawal"},
+            {"3", "Bina Paisa Practice", "Paper Trading + Trading Journal me practice karo. Galtiyan journal me likho, wahi asli seekh hai.", "Paper Trading"},
+            {"4", "Jab Ready Ho, Course", "Free classes ke baad hi course ka faisla lo. Koi jaldi nahi, koi pressure nahi.", "Courses Dekho"}};
+        Runnable[] acts = {
+            () -> { markOnboardingDone(); showTab("Free"); },
+            () -> { markOnboardingDone(); navigate("DailyQuestion", true); },
+            () -> { markOnboardingDone(); navigate("PaperTrading", true); },
+            () -> { markOnboardingDone(); showTab("Courses"); }};
+        for (int i = 0; i < steps.length; i++) {
+            final int idx = i;
+            LinearLayout c = card();
+            LinearLayout row = hRow();
+            TextView num = bold(steps[i][0], 20, Color.BLACK); num.setGravity(Gravity.CENTER);
+            num.setBackground(ringOval()); num.setElevation(dp(8));
+            row.addView(num, new LinearLayout.LayoutParams(dp(48), dp(48)));
+            LinearLayout texts = new LinearLayout(this); texts.setOrientation(LinearLayout.VERTICAL);
+            texts.setPadding(dp(14), 0, 0, 0);
+            texts.addView(bold(steps[i][1], 17, TEXT)); texts.addView(space(3));
+            texts.addView(txt(steps[i][2], 13, MUTED));
+            row.addView(texts, new LinearLayout.LayoutParams(0, -2, 1));
+            c.addView(row); c.addView(space(12));
+            Button b = primaryBtn(steps[i][3] + "  →");
+            b.setOnClickListener(v -> acts[idx].run());
+            c.addView(b, new LinearLayout.LayoutParams(-1, dp(50)));
+            p.addView(c); p.addView(space(12));
+        }
+        LinearLayout rules = card();
+        rules.addView(bold("3 Niyam Yaad Rakho", 17, TEXT)); rules.addView(space(8));
+        rules.addView(txt("1. Pehle seekho, paisa baad me.\n2. Stop loss aur risk plan bina trade nahi.\n3. Koi tip / guaranteed return bole to samjho jhooth hai.", 13.5f, MUTED));
+        p.addView(rules); p.addView(space(16));
+        Button home = secondaryBtn("Home Dekho"); home.setGravity(Gravity.CENTER);
+        home.setOnClickListener(v -> { markOnboardingDone(); navigate("Home", false); });
+        p.addView(home, new LinearLayout.LayoutParams(-1, dp(52)));
+        content.addView(scroll(p)); animatePage(p);
+    }
+
+    // ---------- TRADING JOURNAL (phone me save, export bhi) ----------
+    private JSONArray journalEntries() {
+        try { return new JSONArray(prefs().getString("journal_entries", "[]")); }
+        catch (Exception e) { return new JSONArray(); }
+    }
+    private void saveJournal(JSONArray arr) { prefs().edit().putString("journal_entries", arr.toString()).apply(); }
+    private String journalReport() {
+        JSONArray arr = journalEntries();
+        StringBuilder sb = new StringBuilder();
+        sb.append("Stock Scorcher — Trading Journal Report\n");
+        sb.append("Naam: ").append(displayName()).append("\n");
+        sb.append("Tarikh: ").append(new SimpleDateFormat("dd MMM yyyy", Locale.ENGLISH).format(new java.util.Date())).append("\n");
+        sb.append("Kul entries: ").append(arr.length()).append("\n\n");
+        double net = 0; int wins = 0, losses = 0;
+        for (int i = 0; i < arr.length(); i++) {
+            JSONObject o = arr.optJSONObject(i); if (o == null) continue;
+            double q = o.optDouble("q", 0), en = o.optDouble("en", 0), ex = o.optDouble("ex", 0);
+            boolean sell = "Sell".equals(o.optString("side", "Buy"));
+            sb.append(i + 1).append(". ").append(o.optString("d", "")).append("  ")
+              .append(o.optString("s", "?")).append("  ").append(o.optString("side", "Buy"))
+              .append("  Qty ").append(q == Math.floor(q) ? String.valueOf((long) q) : String.valueOf(q))
+              .append("  Entry ").append(money(en));
+            if (ex > 0) {
+                double pnl = q * (sell ? (en - ex) : (ex - en)); net += pnl;
+                if (pnl > 0) wins++; else if (pnl < 0) losses++;
+                sb.append("  Exit ").append(money(ex)).append("  P&L ").append((pnl >= 0 ? "+" : "") + money(pnl));
+            } else sb.append("  (abhi open / exit nahi)");
+            sb.append("\n   Wajah: ").append(o.optString("why", "-"));
+            if (!o.optString("lesson", "").isEmpty()) sb.append("\n   Seekh/Galti: ").append(o.optString("lesson", ""));
+            if (!o.optString("emo", "").isEmpty()) sb.append("\n   Emotion: ").append(o.optString("emo", ""));
+            sb.append("\n");
+        }
+        sb.append("\nBand trades: jeet ").append(wins).append(", haar ").append(losses)
+          .append(", net P&L ").append((net >= 0 ? "+" : "") + money(net)).append("\n");
+        sb.append("\nEducational record only, not financial advice. Stock Scorcher — Learn | Analyze | Grow");
+        return sb.toString();
+    }
+    private void exportJournal() {
+        String report = journalReport();
+        if (Build.VERSION.SDK_INT >= 29) {
+            try {
+                ContentValues cv = new ContentValues();
+                cv.put(MediaStore.Downloads.DISPLAY_NAME, "stock-scorcher-journal.txt");
+                cv.put(MediaStore.Downloads.MIME_TYPE, "text/plain");
+                Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+                if (uri != null) {
+                    try (java.io.OutputStream os = getContentResolver().openOutputStream(uri)) {
+                        os.write(report.getBytes("UTF-8"));
+                    }
+                    toast("Journal report Downloads me save ho gaya ✓");
+                    return;
+                }
+            } catch (Exception ignored) { }
+        }
+        shareText(report);
+    }
+    private void showJournalScreen() {
+        shell("Free"); tab = "Journal";
+        LinearLayout p = page();
+        p.addView(eyebrow("📓 TRADING JOURNAL")); p.addView(bold("Meri Trade Diary", 28, TEXT));
+        p.addView(txt("Har trade ki wajah, result aur seekh likho. Journal hi sabse bada teacher hai — ye sirf tumhare phone me save hota hai.", 14, MUTED));
+        p.addView(space(16));
+        JSONArray arr = journalEntries();
+        int wins = 0, losses = 0, closed = 0; double net = 0;
+        for (int i = 0; i < arr.length(); i++) {
+            JSONObject o = arr.optJSONObject(i); if (o == null) continue;
+            double q = o.optDouble("q", 0), en = o.optDouble("en", 0), ex = o.optDouble("ex", 0);
+            if (ex > 0) {
+                closed++;
+                double pnl = q * ("Sell".equals(o.optString("side", "Buy")) ? (en - ex) : (ex - en));
+                net += pnl; if (pnl > 0) wins++; else if (pnl < 0) losses++;
+            }
+        }
+        LinearLayout sum = gradientCard();
+        sum.addView(chip("JOURNAL SUMMARY", Color.BLACK, GOLD)); sum.addView(space(10));
+        LinearLayout srow = hRow();
+        String[][] ss = {{String.valueOf(arr.length()), "Kul entries"},
+                {wins + " / " + losses, "Jeet / Haar"},
+                {(net >= 0 ? "+" : "") + money(net), "Net P&L (band)"}};
+        for (int i = 0; i < ss.length; i++) {
+            LinearLayout box = new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL);
+            box.setGravity(Gravity.CENTER); box.setPadding(dp(4), dp(10), dp(4), dp(10));
+            box.setBackground(glassBg(14, Color.argb(40,255,255,255), Color.argb(70,255,255,255)));
+            TextView v = bold(ss[i][0], 15, i == 2 ? (net >= 0 ? Color.rgb(110,231,183) : Color.rgb(252,165,165)) : Color.WHITE);
+            v.setGravity(Gravity.CENTER);
+            TextView l = txt(ss[i][1], 10, Color.rgb(203,213,235)); l.setGravity(Gravity.CENTER);
+            box.addView(v); box.addView(l);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
+            if (i > 0) lp.setMargins(dp(8), 0, 0, 0);
+            srow.addView(box, lp);
+        }
+        sum.addView(srow); p.addView(sum); p.addView(space(12));
+        LinearLayout erow = hRow();
+        Button exp = primaryBtn("⬇ Report Export");
+        exp.setOnClickListener(v -> { if (journalEntries().length() == 0) toast("Pehle ek entry jodo"); else exportJournal(); });
+        erow.addView(exp, halfLp(false));
+        Button shr = secondaryBtn("Report Share Karo"); shr.setGravity(Gravity.CENTER);
+        shr.setOnClickListener(v -> { if (journalEntries().length() == 0) toast("Pehle ek entry jodo"); else shareText(journalReport()); });
+        erow.addView(shr, halfLp(true));
+        p.addView(erow); p.addView(space(16));
+        // Add entry form
+        LinearLayout form = card();
+        form.addView(bold("Nayi Entry Jodo", 17, TEXT)); form.addView(space(12));
+        form.addView(fieldLabel("Share / Index ka naam"));
+        EditText sym = input("Jaise NIFTY ya RELIANCE");
+        form.addView(sym, new LinearLayout.LayoutParams(-1, dp(54))); form.addView(space(12));
+        form.addView(fieldLabel("Buy ya Sell? (Buy / Sell likho)"));
+        EditText side = input("Buy"); side.setText("Buy");
+        form.addView(side, new LinearLayout.LayoutParams(-1, dp(54))); form.addView(space(12));
+        LinearLayout qr = hRow();
+        LinearLayout qBox = new LinearLayout(this); qBox.setOrientation(LinearLayout.VERTICAL);
+        qBox.addView(fieldLabel("Quantity"));
+        EditText qty = input("Jaise 10"); qty.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        qBox.addView(qty, new LinearLayout.LayoutParams(-1, dp(54))); qr.addView(qBox, halfLp(false));
+        LinearLayout eBox = new LinearLayout(this); eBox.setOrientation(LinearLayout.VERTICAL);
+        eBox.addView(fieldLabel("Entry price ₹"));
+        EditText entry = input("Jaise 2500"); entry.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        eBox.addView(entry, new LinearLayout.LayoutParams(-1, dp(54))); qr.addView(eBox, halfLp(true));
+        form.addView(qr); form.addView(space(12));
+        form.addView(fieldLabel("Exit price ₹ (band ho gayi ho to, warna khaali)"));
+        EditText exit = input("Jaise 2620"); exit.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        form.addView(exit, new LinearLayout.LayoutParams(-1, dp(54))); form.addView(space(12));
+        form.addView(fieldLabel("Wajah — kyun liya? (plan kya tha)"));
+        EditText why = input("Jaise support par bounce ka plan, stop loss tay tha");
+        form.addView(why, new LinearLayout.LayoutParams(-1, dp(54))); form.addView(space(12));
+        form.addView(fieldLabel("Seekh / Galti"));
+        EditText lesson = input("Jaise jaldi exit kar diya, plan follow karna hai");
+        form.addView(lesson, new LinearLayout.LayoutParams(-1, dp(54))); form.addView(space(12));
+        form.addView(fieldLabel("Emotion (shaant / lalach / dar / FOMO)"));
+        EditText emo = input("Jaise shaant");
+        form.addView(emo, new LinearLayout.LayoutParams(-1, dp(54))); form.addView(space(14));
+        Button add = primaryBtn("Journal Me Jodo  →");
+        add.setOnClickListener(v -> {
+            String sName = sym.getText().toString().trim().toUpperCase(Locale.ENGLISH);
+            double q = parseNum(qty.getText().toString(), 0);
+            double en = parseNum(entry.getText().toString(), 0);
+            double ex = parseNum(exit.getText().toString(), 0);
+            if (sName.isEmpty()) { toast("Share ka naam likho"); return; }
+            if (q <= 0 || en <= 0) { toast("Quantity aur entry price sahi likho"); return; }
+            if (why.getText().toString().trim().isEmpty()) { toast("Wajah zaroor likho — wahi asli seekh hai"); return; }
+            try {
+                JSONArray a = journalEntries();
+                JSONObject o = new JSONObject();
+                o.put("d", new SimpleDateFormat("dd MMM yyyy", Locale.ENGLISH).format(new java.util.Date()));
+                o.put("s", sName);
+                o.put("side", side.getText().toString().trim().equalsIgnoreCase("sell") ? "Sell" : "Buy");
+                o.put("q", q); o.put("en", en); o.put("ex", ex);
+                o.put("why", why.getText().toString().trim());
+                o.put("lesson", lesson.getText().toString().trim());
+                o.put("emo", emo.getText().toString().trim());
+                JSONArray next = new JSONArray(); next.put(o);
+                for (int i = 0; i < a.length(); i++) next.put(a.optJSONObject(i));
+                saveJournal(next);
+                toast("Journal entry jud gayi ✓"); showJournalScreen();
+            } catch (Exception e) { message("Entry nahi judi", e.getMessage()); }
+        });
+        form.addView(add, new LinearLayout.LayoutParams(-1, dp(52)));
+        p.addView(form); p.addView(space(16));
+        p.addView(sectionHead("Meri Entries (" + arr.length() + ")", null, null)); p.addView(space(10));
+        if (arr.length() == 0) {
+            LinearLayout empty = card();
+            empty.addView(txt("Abhi koi entry nahi hai. Paper trade ho ya asli — wajah likhkar pehli entry jodo.", 14, MUTED));
+            p.addView(empty); p.addView(space(12));
+        }
+        for (int i = 0; i < arr.length(); i++) {
+            final int idx = i;
+            JSONObject o = arr.optJSONObject(i); if (o == null) continue;
+            double q = o.optDouble("q", 0), en = o.optDouble("en", 0), ex = o.optDouble("ex", 0);
+            boolean sell = "Sell".equals(o.optString("side", "Buy"));
+            LinearLayout c = card();
+            LinearLayout head = hRow(); head.setGravity(Gravity.CENTER_VERTICAL);
+            head.addView(bold(o.optString("s", "?") + "  •  " + o.optString("side", "Buy"), 17, TEXT),
+                    new LinearLayout.LayoutParams(0, -2, 1));
+            if (ex > 0) {
+                double pnl = q * (sell ? (en - ex) : (ex - en));
+                head.addView(bold((pnl >= 0 ? "+" : "") + money(pnl), 14, pnl >= 0 ? GREEN : RED));
+            } else head.addView(chip("OPEN", Color.BLACK, GOLD));
+            c.addView(head); c.addView(space(4));
+            c.addView(txt(o.optString("d", "") + "  •  Qty " + (q == Math.floor(q) ? String.valueOf((long) q) : String.valueOf(q))
+                    + "  •  Entry " + money(en) + (ex > 0 ? "  •  Exit " + money(ex) : ""), 13, MUTED));
+            c.addView(space(8));
+            c.addView(txt("Wajah: " + o.optString("why", "-"), 13.5f, TEXT));
+            if (!o.optString("lesson", "").isEmpty()) { c.addView(space(4)); c.addView(txt("Seekh: " + o.optString("lesson", ""), 13.5f, MUTED)); }
+            if (!o.optString("emo", "").isEmpty()) { c.addView(space(4)); c.addView(txt("Emotion: " + o.optString("emo", ""), 13, MUTED)); }
+            c.addView(space(12));
+            Button del = dangerBtn("Entry Hatao");
+            del.setOnClickListener(v -> new AlertDialog.Builder(this)
+                    .setTitle("Entry hatayein?")
+                    .setMessage("Ye journal entry hat jayegi.")
+                    .setPositiveButton("Hatao", (d, w) -> {
+                        JSONArray a = journalEntries(); JSONArray next = new JSONArray();
+                        for (int j = 0; j < a.length(); j++) if (j != idx) next.put(a.optJSONObject(j));
+                        saveJournal(next); toast("Entry hat gayi"); showJournalScreen();
+                    })
+                    .setNegativeButton("Nahi", null).show());
+            c.addView(del, new LinearLayout.LayoutParams(-1, dp(48)));
+            p.addView(c); p.addView(space(12));
+        }
+        p.addView(txt("Journal seekhne ke liye hai. P&L yahan tumhare likhe price par hai — brokerage/charges isme nahi jude.", 12, MUTED));
+        content.addView(scroll(p)); animatePage(p);
+    }
+
+    // ---------- MARKET HOLIDAY CALENDAR 2027 (NSE circular 22 Dec 2026) ----------
+    private static final String[][] HOLIDAYS_2027 = {
+        {"2027-01-26", "26 Jan 2027", "Tuesday", "Republic Day"},
+        {"2027-03-10", "10 Mar 2027", "Wednesday", "Id-Ul-Fitr (Ramadan Eid)"},
+        {"2027-03-22", "22 Mar 2027", "Monday", "Holi"},
+        {"2027-03-26", "26 Mar 2027", "Friday", "Good Friday"},
+        {"2027-04-14", "14 Apr 2027", "Wednesday", "Dr. Baba Saheb Ambedkar Jayanti"},
+        {"2027-04-15", "15 Apr 2027", "Thursday", "Shri Ram Navami"},
+        {"2027-04-19", "19 Apr 2027", "Monday", "Shri Mahavir Jayanti"},
+        {"2027-05-17", "17 May 2027", "Monday", "Bakri Id"},
+        {"2027-06-16", "16 Jun 2027", "Wednesday", "Muharram"},
+        {"2027-10-29", "29 Oct 2027", "Friday", "Diwali Laxmi Pujan (Muhurat Trading hogi)"}};
+    private static final String[][] HOLIDAYS_WEEKEND_2027 = {
+        {"6 Mar 2027", "Saturday", "Mahashivratri"},
+        {"1 May 2027", "Saturday", "Maharashtra Day"},
+        {"15 Aug 2027", "Sunday", "Independence Day"},
+        {"4 Sep 2027", "Saturday", "Ganesh Chaturthi"},
+        {"2 Oct 2027", "Saturday", "Mahatma Gandhi Jayanti"},
+        {"9 Oct 2027", "Saturday", "Dussehra"},
+        {"30 Oct 2027", "Saturday", "Diwali — Balipratipada"},
+        {"14 Nov 2027", "Sunday", "Prakash Gurpurb Sri Guru Nanak Dev"},
+        {"25 Dec 2027", "Saturday", "Christmas"}};
+    private void showHolidaysScreen() {
+        shell("Free"); tab = "Holidays";
+        LinearLayout p = page();
+        p.addView(eyebrow("🗓 MARKET CALENDAR")); p.addView(bold("Market Holidays 2027", 28, TEXT));
+        p.addView(txt("NSE/BSE aam taur par Monday–Friday, subah 9:15 se dopahar 3:30 baje tak khulta hai. Neeche 2027 ki chhuttiyan hain.", 14, MUTED));
+        p.addView(space(16));
+        String today = new SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH).format(new java.util.Date());
+        String[] next = null;
+        for (String[] h : HOLIDAYS_2027) if (h[0].compareTo(today) >= 0) { next = h; break; }
+        LinearLayout hero = gradientCard();
+        hero.addView(chip("AGLI CHHUTTI", Color.BLACK, GOLD)); hero.addView(space(10));
+        if (next != null) {
+            hero.addView(bold(next[1] + " — " + next[3], 20, Color.WHITE)); hero.addView(space(4));
+            hero.addView(txt(next[2] + " ko market band rahega. Us din seekhne/practice ka din rakho.", 13, Color.rgb(203,213,235)));
+        } else {
+            hero.addView(bold("2027 ki chhuttiyan khatm", 20, Color.WHITE)); hero.addView(space(4));
+            hero.addView(txt("Naye saal ki list NSE circular se aayegi.", 13, Color.rgb(203,213,235)));
+        }
+        p.addView(hero); p.addView(space(18));
+        p.addView(sectionHead("Weekday Chhuttiyan (Market Band)", null, null)); p.addView(space(10));
+        for (String[] h : HOLIDAYS_2027) {
+            boolean past = h[0].compareTo(today) < 0;
+            LinearLayout c = card(); c.setPadding(dp(16), dp(14), dp(16), dp(14));
+            LinearLayout row = hRow(); row.setGravity(Gravity.CENTER_VERTICAL);
+            LinearLayout texts = new LinearLayout(this); texts.setOrientation(LinearLayout.VERTICAL);
+            texts.addView(bold(h[3], 15.5f, past ? MUTED : TEXT));
+            texts.addView(txt(h[1] + "  •  " + h[2], 12.5f, MUTED));
+            row.addView(texts, new LinearLayout.LayoutParams(0, -2, 1));
+            row.addView(chip(past ? "HO GAYI" : "BAND", Color.BLACK, past ? Color.rgb(203,213,225) : GOLD));
+            c.addView(row);
+            p.addView(c); p.addView(space(10));
+        }
+        p.addView(space(8));
+        p.addView(sectionHead("Weekend Par Padne Wali Chhuttiyan", null, null)); p.addView(space(10));
+        LinearLayout wc = card();
+        for (int i = 0; i < HOLIDAYS_WEEKEND_2027.length; i++) {
+            String[] h = HOLIDAYS_WEEKEND_2027[i];
+            TextView s = txt(h[0] + " (" + h[1] + ") — " + h[2], 13.5f, TEXT);
+            s.setPadding(0, dp(6), 0, dp(6));
+            wc.addView(s);
+            if (i < HOLIDAYS_WEEKEND_2027.length - 1) wc.addView(divider());
+        }
+        p.addView(wc); p.addView(space(16));
+        p.addView(txt("Source: NSE circular (22 Dec 2026) ke hisaab se. Exchange kabhi-kabhi date badal sakta hai — bade faisle se pehle NSE/BSE website par confirm kar lo. Muhurat Trading 29 Oct 2027 ko hogi, time baad me announce hoga.", 12, MUTED));
+        content.addView(scroll(p)); animatePage(p);
+    }
+
+    // ---------- EDUCATION TOPICS (IPO / MF-ETF / Options / Indicators / Fundamentals) ----------
+    private void eduSection(LinearLayout p, String title, String body) {
+        LinearLayout c = card();
+        c.addView(bold(title, 17, TEXT)); c.addView(space(6));
+        c.addView(txt(body, 14, MUTED));
+        p.addView(c); p.addView(space(12));
+    }
+    private void showEduScreen(String key) {
+        shell("Free"); tab = key;
+        LinearLayout p = page();
+        String eb, title, intro;
+        String[][] secs;
+        if ("IpoLearn".equals(key)) {
+            eb = "🏢 IPO BASICS"; title = "IPO Seekho";
+            intro = "IPO matlab company pehli baar public ko share bechti hai. Ye sirf samajhne ke liye hai — kisi IPO me paisa lagane ki salah nahi hai.";
+            secs = new String[][]{
+                {"IPO kya hota hai?", "Jab koi private company pehli baar apne shares aam public ko bechti hai, use Initial Public Offering (IPO) kehte hain. Uske baad share stock exchange par kharida-becha ja sakta hai."},
+                {"Apply kaise hota hai?", "Demat account chahiye. Broker app se lot me apply hota hai, price band me price chunte hain, aur UPI se paisa block (mandate) hota hai. Allotment na mile to paisa wapas unblock ho jata hai."},
+                {"Lot, Price Band, Allotment", "Lot matlab shares ka ek packet — usse kam apply nahi hota. Price band matlab kam-se-kam aur zyada-se-zyada price ki range. Zyada apply aaye to allotment lottery jaise banta hai, sabko nahi milta."},
+                {"Listing ke din kya hota hai?", "Share exchange par pehli baar trade hota hai. Price IPO price se upar bhi ja sakta hai, neeche bhi — koi guarantee nahi hoti."},
+                {"Risk aur galatfehmi", "Har IPO munafa nahi deta. 'GMP' (grey market premium) unofficial hota hai, uspar bharosa mat karo. Company kya karti hai, paisa kyun chahiye, karz kitna hai — ye padhna seekho."},
+                {"Seekhne ki checklist", "1. Company ka kaam samjho\n2. Price band aur lot size dekho\n3. Paisa block hone ka time samjho\n4. Listing par jaldbazi mat karo\n5. Pehle free classes se basics pakke karo"}};
+        } else if ("MfLearn".equals(key)) {
+            eb = "🧺 MUTUAL FUND / ETF"; title = "MF aur ETF Seekho";
+            intro = "Mutual fund aur ETF lambe samay ki investment samajhne ke topics hain. Kisi scheme ki salah nahi hai — sirf education.";
+            secs = new String[][]{
+                {"Mutual Fund kya hai?", "Bahut se logo ka paisa ek jagah jama hokar shares/bonds me lagta hai, ek fund manager use chalata hai. Tumhe units milte hain, unki keemat NAV (Net Asset Value) kehlati hai."},
+                {"SIP kya hai?", "Systematic Investment Plan — har mahine tay amount apne aap lagta hai. Isse aadat banti hai aur price upar-neeche ka asar average hota hai. Return ki guarantee SIP me bhi nahi hoti."},
+                {"Expense Ratio aur Direct vs Regular", "Fund chalane ki fees expense ratio hai — jitni kam, utna paisa tumhare paas zyada bachta hai. Direct plan me beech wala commission nahi hota, isliye fees aam taur par kam hoti hai."},
+                {"Index Fund kya hai?", "Jo fund Nifty/Sensex jaise index ko hi follow karta hai. Manager apni marzi se share nahi chunta, isliye fees kam hoti hai."},
+                {"ETF, MF se alag kaise?", "ETF bhi fund hai, par share ki tarah exchange par din bhar kharida-becha ja sakta hai. Iske liye Demat account chahiye. MF din ke aakhir ki NAV par milta hai."},
+                {"Risk aur checklist", "Market girne par MF/ETF ki value bhi girti hai. Pehle apna goal aur samay socho, fees dekho, aur kisi ke kehne par paisa mat lagao. Calculator section me SIP ka andaz dekh sakte ho — andaz, vaada nahi."}};
+        } else if ("OptionsLearn".equals(key)) {
+            eb = "⚠ OPTIONS BASICS"; title = "Options Seekho (Savdhani Se)";
+            intro = "Options sabse zyada risk wala topic hai. Ye sirf samajhne ke liye hai — options trade karne ki salah bilkul nahi hai.";
+            secs = new String[][]{
+                {"Option kya hota hai?", "Option ek contract hai jo ek tay price (strike price) par, ek tay tarikh (expiry) tak share/index kharidne ya bechne ka haq deta hai. Is haq ke liye premium dena padta hai."},
+                {"Call aur Put", "Call option: price upar jaane ki ummeed se liya jata hai. Put option: price neeche jaane ki ummeed se. Ummeed galat ho to premium poora ja sakta hai."},
+                {"Buyer vs Seller ka risk", "Buyer ka zyada-se-zyada nuksaan premium tak hota hai, par premium aksar zero ho jata hai. Seller ka nuksaan bahut bada ho sakta hai. Isliye bina poori samajh ke options chhoona khatarnak hai."},
+                {"Time Decay (Theta)", "Expiry paas aate hi option ki keemat samay ke saath ghisti hai, chahe price wahi rahe. Isi liye options me sirf disha sahi hona kaafi nahi, samay bhi sahi hona chahiye."},
+                {"Greeks — sirf naam pehchano", "Delta, Theta, Vega jaise Greeks batate hain ki price, samay aur volatility badalne se option ki keemat kitni badlegi. Ye advanced topic hai, pehle basics pakke karo."},
+                {"Hamari salah (education)", "Pehle Day 1-21 course, paper trading aur journal se neev banao. Options ko pehle sirf padho, paisa lagakar mat seekho. F&O me zyada tar log paisa khote hain — ye baat hamesha yaad rakho."}};
+        } else if ("IndicatorsLearn".equals(key)) {
+            eb = "📊 INDICATORS"; title = "Indicators Seekho";
+            intro = "Indicator chart ko padhne me madad karta hai, bhavishya nahi batata. Koi indicator buy/sell ka signal guarantee nahi karta.";
+            secs = new String[][]{
+                {"Moving Average (SMA/EMA)", "Pichhle kuch din ke price ka average. Price average ke upar ho to trend upar ki taraf mana jata hai. EMA recent price ko zyada mahatva deta hai."},
+                {"RSI", "0 se 100 ke beech ka number jo batata hai price kitni tezi se badha/gira. 70 ke upar 'overbought' aur 30 ke neeche 'oversold' kaha jata hai — par iska matlab turant ulta hoga, ye zaroori nahi."},
+                {"MACD", "Do moving averages ke farak se trend aur momentum samajhne ka tool. Line cross hona ek ishara hai, pakka signal nahi."},
+                {"VWAP", "Din bhar ka volume ke hisaab se average price. Intraday me price VWAP ke upar/neeche hai, isse din ki taakat samajhne me madad milti hai."},
+                {"Bollinger Bands", "Average ke aas-paas bane band jo volatility dikhate hain. Band sikudna matlab shaanti, phailna matlab tez halchal."},
+                {"Supertrend, ATR, Volume", "Supertrend trend ki disha dikhata hai. ATR batata hai price roz kitna hilta hai — stop loss tay karne me kaam aata hai. Volume batata hai kitne share bikey — bheed ka andaza."},
+                {"Sahi istemal", "Ek saath 10 indicator mat lagao. 2-3 samjho, paper trading me test karo, journal me likho kya hua. Indicator ke peeche bhaagna bhi ek galti hai."}};
+        } else {
+            eb = "🏭 FUNDAMENTALS"; title = "Company Samajhna Seekho";
+            intro = "Fundamental matlab company ka kaam, kamai aur karz samajhna. Kisi company me paisa lagane ki salah nahi hai — sirf padhna seekho.";
+            secs = new String[][]{
+                {"Company karti kya hai?", "Pehla sawal hamesha ye: company paisa kaise kamati hai? Jo kaam samajh na aaye, usme paisa lagana andhere me teer hai."},
+                {"Revenue aur Profit", "Revenue matlab kul bikri, profit matlab kharche ke baad bacha paisa. Dono saal-dar-saal badh rahe hain ya ghat rahe hain — ye trend dekho."},
+                {"P/E Ratio", "Price ko ek share ki kamai (EPS) se bhaag dene par P/E milta hai. Zyada P/E matlab log zyada ummeed laga rahe hain — mehenga hai ya sahi, ye akele P/E nahi batata."},
+                {"ROE aur ROCE", "Company apne paisa par kitna kama rahi hai, iska andaza. Zyada aur sthir ROE/ROCE aam taur par achhi nishani mani jati hai."},
+                {"Karz (Debt)", "Zyada karz wali company mushkil samay me phas sakti hai. Debt-to-equity ratio se andaza lagta hai ki karz hadd se zyada to nahi."},
+                {"Promoter Holding", "Company ke malik/promoter ke paas kitne share hain. Promoter ke share girte jana ya girvi (pledge) hona savdhani ki baat hai."},
+                {"Seekhne ki checklist", "1. Kaam samjho\n2. 3-5 saal ki kamai dekho\n3. Karz check karo\n4. Usi sector ki doosri company se tulna karo\n5. Samajh na aaye to paisa mat lagao"}};
+        }
+        p.addView(eyebrow(eb)); p.addView(bold(title, 28, TEXT));
+        p.addView(txt(intro, 14, MUTED)); p.addView(space(16));
+        for (String[] s : secs) eduSection(p, s[0], s[1]);
+        LinearLayout row = hRow();
+        Button free = primaryBtn("Free Classes  →");
+        free.setOnClickListener(v -> showTab("Free"));
+        row.addView(free, halfLp(false));
+        Button gl = secondaryBtn("Glossary Dekho"); gl.setGravity(Gravity.CENTER);
+        gl.setOnClickListener(v -> navigate("Glossary", true));
+        row.addView(gl, halfLp(true));
+        p.addView(row); p.addView(space(12));
+        Button doubt = ghostBtn("Sawal hai? Doubt Poochho  →");
+        doubt.setOnClickListener(v -> navigate("Doubt", true));
+        p.addView(doubt, new LinearLayout.LayoutParams(-1, dp(48)));
+        p.addView(space(8));
+        p.addView(txt("Educational content only, not financial advice. No tips • No return promises", 11, MUTED));
+        content.addView(scroll(p)); animatePage(p);
+    }
+
+    // ---------- COMMUNITY ----------
+    private void showCommunityScreen() {
+        shell("Home"); tab = "Community";
+        LinearLayout p = page();
+        p.addView(eyebrow("🤝 COMMUNITY")); p.addView(bold("Stock Scorcher Family", 28, TEXT));
+        p.addView(txt("Roz ki seekh, free class ki khabar aur naye video — sab jagah ek hi naam: Stock Scorcher. Join karo aur seekhte raho.", 14, MUTED));
+        p.addView(space(16));
+        p.addView(menuRow("📸", "Instagram", "@stockscorcher2027 — roz reel", () -> openSocial("Instagram")));
+        p.addView(menuRow("▶", "YouTube", "@stockscorcherofficial — Shorts + Sunday long video", () -> openSocial("YouTube")));
+        p.addView(menuRow("✈", "Telegram Channel", "t.me/stockscorcher — roz update", () -> openSocial("Telegram")));
+        p.addView(menuRow("💬", "WhatsApp Channel", "Stock Scorcher channel join karo", () -> openUrl("https://whatsapp.com/channel/0029Vb8FOUNE50UjbIQVFM3Q")));
+        p.addView(menuRow("𝕏", "X (Twitter)", "@stockscorcher", () -> openUrl("https://x.com/stockscorcher")));
+        p.addView(menuRow("in", "LinkedIn", "Aman Lohar — Stock Scorcher", () -> openUrl("https://www.linkedin.com/in/aman-lohar-a3ab47459/")));
+        p.addView(menuRow("🌐", "Website", "stockscorcher.com — free classes aur course", () -> openUrl(SITE)));
+        p.addView(menuRow("✉", "Family Form", "Free classes ke liye form bharo", () -> navigate("Form", true)));
+        p.addView(space(10));
+        LinearLayout rules = card();
+        rules.addView(bold("Community ke Niyam", 17, TEXT)); rules.addView(space(8));
+        rules.addView(txt("• Yahan sirf education hai — koi tip, koi guaranteed return nahi.\n• Koi paisa maange ya tip beche to samjho fraud hai, turant batao.\n• Apna password/OTP kisi ke saath share mat karo.\n• Sawal poochho, doosron ki madad karo, izzat se baat karo.", 13.5f, MUTED));
+        p.addView(rules); p.addView(space(14));
+        Button share = primaryBtn("⤴ Doston Ko Bhejo");
+        share.setOnClickListener(v -> shareApp());
+        p.addView(share, new LinearLayout.LayoutParams(-1, dp(52)));
+        content.addView(scroll(p)); animatePage(p);
+    }
+
+    // ---------- FONT SIZE + BIOMETRIC LOCK ----------
+    private float fontScale = 1f;
+    private String fontSizeText() {
+        return fontScale < 0.95f ? "Chhota (90%)" : fontScale > 1.05f ? "Bada (115%)" : "Normal (100%)";
+    }
+    private void cycleFontSize() {
+        fontScale = fontScale < 0.95f ? 1f : fontScale < 1.05f ? 1.15f : 0.9f;
+        prefs().edit().putFloat("font_scale", fontScale).apply();
+        toast("Font size: " + fontSizeText());
+        if (api != null && api.isLoggedIn()) navigate(currentScreen.isEmpty() ? "Home" : currentScreen, false);
+        else showAuth();
+    }
+    private boolean biometricEnabled() { return prefs().getBoolean("biometric_lock", false); }
+    private void toggleBiometric() {
+        if (biometricEnabled()) {
+            prefs().edit().putBoolean("biometric_lock", false).apply();
+            toast("Fingerprint lock band ho gaya");
+            navigate(currentScreen.isEmpty() ? "Profile" : currentScreen, false);
+            return;
+        }
+        promptBiometric(() -> {
+            prefs().edit().putBoolean("biometric_lock", true).apply();
+            toast("Fingerprint lock on ho gaya ✓");
+            navigate(currentScreen.isEmpty() ? "Profile" : currentScreen, false);
+        }, () -> toast("Fingerprint lock on nahi hua — phone me fingerprint/face set hai ya nahi check karo"));
+    }
+    private void promptBiometric(Runnable onOk, Runnable onFail) {
+        if (Build.VERSION.SDK_INT < 30) { toast("Ye phone fingerprint lock support nahi karta"); onFail.run(); return; }
+        try {
+            android.hardware.biometrics.BiometricManager bm =
+                    (android.hardware.biometrics.BiometricManager) getSystemService(Context.BIOMETRIC_SERVICE);
+            int can = bm == null ? -1 : bm.canAuthenticate(
+                    android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_WEAK
+                    | android.hardware.biometrics.BiometricManager.Authenticators.DEVICE_CREDENTIAL);
+            if (can != android.hardware.biometrics.BiometricManager.BIOMETRIC_SUCCESS) {
+                toast("Phone me fingerprint/face ya screen lock set nahi hai");
+                onFail.run(); return;
+            }
+            android.hardware.biometrics.BiometricPrompt prompt =
+                    new android.hardware.biometrics.BiometricPrompt.Builder(this)
+                            .setTitle("Stock Scorcher Unlock Karo")
+                            .setSubtitle("Fingerprint, face ya phone PIN se kholo")
+                            .setAllowedAuthenticators(
+                                    android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_WEAK
+                                    | android.hardware.biometrics.BiometricManager.Authenticators.DEVICE_CREDENTIAL)
+                            .build();
+            prompt.authenticate(new android.os.CancellationSignal(), getMainExecutor(),
+                    new android.hardware.biometrics.BiometricPrompt.AuthenticationCallback() {
+                        @Override public void onAuthenticationSucceeded(
+                                android.hardware.biometrics.BiometricPrompt.AuthenticationResult result) {
+                            runUi(onOk);
+                        }
+                        @Override public void onAuthenticationError(int errorCode, CharSequence errString) {
+                            runUi(onFail);
+                        }
+                    });
+        } catch (Exception e) { onFail.run(); }
+    }
+    private void showBiometricLock() {
+        tab = "Lock"; currentScreen = "Lock";
+        root = new FrameLayout(this);
+        root.setBackgroundColor(BG);
+        setContentView(root);
+        applySystemInsets(root);
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setGravity(Gravity.CENTER);
+        col.setPadding(dp(32), 0, dp(32), 0);
+        ImageView logo = new ImageView(this);
+        logo.setImageResource(R.drawable.stock_scorcher_logo);
+        logo.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(110), dp(110));
+        lp.gravity = Gravity.CENTER_HORIZONTAL;
+        col.addView(logo, lp); col.addView(space(18));
+        TextView h = bold("🔒 App Locked Hai", 24, TEXT); h.setGravity(Gravity.CENTER);
+        col.addView(h); col.addView(space(8));
+        TextView s = txt("Namaste, " + firstName() + ". Fingerprint, face ya phone PIN se unlock karo.", 14, MUTED);
+        s.setGravity(Gravity.CENTER); col.addView(s); col.addView(space(24));
+        Button unlock = primaryBtn("Unlock Karo  →");
+        unlock.setOnClickListener(v -> promptBiometric(
+                () -> navigate("Home", false),
+                () -> toast("Unlock nahi hua — phir try karo")));
+        col.addView(unlock, new LinearLayout.LayoutParams(-1, dp(56))); col.addView(space(12));
+        Button logout = ghostBtn("Logout karke login karo");
+        logout.setOnClickListener(v -> { api.logout(); authSignup = false; backStack.clear(); currentScreen = ""; showAuth(); });
+        col.addView(logout, new LinearLayout.LayoutParams(-1, dp(48)));
+        root.addView(col, new FrameLayout.LayoutParams(-1, -1));
+        col.postDelayed(() -> promptBiometric(
+                () -> navigate("Home", false),
+                () -> { }), 400);
+    }
+
     // ---------- GLOSSARY ----------
     private static final String[][] GLOSSARY = {
         {"Share", "Company me chhoti hissedari. Share kharidna matlab company ka chhota hissa lena."},
@@ -2551,6 +3129,136 @@ private void showCourses() {
         });
         pc.addView(pcBtn, new LinearLayout.LayoutParams(-1, dp(50))); pc.addView(space(10)); pc.addView(pcOut);
         p.addView(pc); p.addView(space(16));
+                // Brokerage + charges (andaz)
+        LinearLayout brk = card(); brk.addView(bold("Brokerage + Charges (Andaz)", 19, TEXT));
+        brk.addView(txt("Buy price, sell price, quantity aur ek order ki brokerage — delivery aur intraday dono ka andaz kharcha aur net P&L.", 13, MUTED)); brk.addView(space(12));
+        EditText brkBuy = input("Buy price ₹"); brkBuy.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        EditText brkSell = input("Sell price ₹"); brkSell.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        EditText brkQty = input("Quantity"); brkQty.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        EditText brkFee = input("Brokerage per order ₹ (jaise 20, delivery me 0 bhi ho sakta hai)"); brkFee.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        for (EditText e : new EditText[]{brkBuy, brkSell, brkQty, brkFee}) { brk.addView(e, new LinearLayout.LayoutParams(-1, dp(52))); brk.addView(space(8)); }
+        TextView brkOut = bold("", 14, TEXT);
+        Button brkBtn = primaryBtn("Kharcha Nikalo");
+        brkBtn.setOnClickListener(v -> {
+            double bp = num(brkBuy), sp = num(brkSell), q = num(brkQty), fee = num(brkFee);
+            if (bp <= 0 || sp <= 0 || q <= 0) { brkOut.setText("Buy, sell aur quantity sahi likho."); return; }
+            double buyVal = bp * q, sellVal = sp * q, gross = sellVal - buyVal;
+            // Delivery andaz: STT 0.1% dono taraf, stamp 0.015% buy, DP ~15
+            double dBrok = fee * 2, dStt = 0.001 * (buyVal + sellVal);
+            double dExch = 0.0000297 * (buyVal + sellVal), dSebi = 0.000001 * (buyVal + sellVal);
+            double dStamp = 0.00015 * buyVal, dGst = 0.18 * (dBrok + dExch + dSebi), dDp = 15;
+            double dTotal = dBrok + dStt + dExch + dSebi + dStamp + dGst + dDp;
+            // Intraday andaz: STT 0.025% sirf sell, stamp 0.003% buy, DP nahi
+            double iBrok = fee * 2, iStt = 0.00025 * sellVal;
+            double iExch = 0.0000297 * (buyVal + sellVal), iSebi = 0.000001 * (buyVal + sellVal);
+            double iStamp = 0.00003 * buyVal, iGst = 0.18 * (iBrok + iExch + iSebi);
+            double iTotal = iBrok + iStt + iExch + iSebi + iStamp + iGst;
+            brkOut.setText("Gross P&L: " + (gross >= 0 ? "+" : "") + money(gross)
+                + "\n\nDelivery — kul kharcha andaz: " + money(dTotal)
+                + "\n  Brokerage " + money(dBrok) + " • STT " + money(dStt) + " • GST " + money(dGst) + " • baaki " + money(dExch + dSebi + dStamp + dDp)
+                + "\n  Net P&L: " + ((gross - dTotal) >= 0 ? "+" : "") + money(gross - dTotal)
+                + "\n\nIntraday — kul kharcha andaz: " + money(iTotal)
+                + "\n  Brokerage " + money(iBrok) + " • STT " + money(iStt) + " • GST " + money(iGst) + " • baaki " + money(iExch + iSebi + iStamp)
+                + "\n  Net P&L: " + ((gross - iTotal) >= 0 ? "+" : "") + money(gross - iTotal)
+                + "\n\nYe andaz hai — asli kharcha broker ke contract note me hota hai, rates badal sakte hain.");
+        });
+        brk.addView(brkBtn, new LinearLayout.LayoutParams(-1, dp(50))); brk.addView(space(10)); brk.addView(brkOut);
+        p.addView(brk); p.addView(space(16));
+        // Risk : Reward
+        LinearLayout rr = card(); rr.addView(bold("Risk : Reward Calculator", 19, TEXT));
+        rr.addView(txt("Entry, stop loss aur target — ek rupaye risk par kitna reward ka plan hai.", 13, MUTED)); rr.addView(space(12));
+        EditText rrEntry = input("Entry price ₹"); rrEntry.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        EditText rrStop = input("Stop loss price ₹"); rrStop.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        EditText rrTarget = input("Target price ₹"); rrTarget.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        for (EditText e : new EditText[]{rrEntry, rrStop, rrTarget}) { rr.addView(e, new LinearLayout.LayoutParams(-1, dp(52))); rr.addView(space(8)); }
+        TextView rrOut = bold("", 15, TEXT);
+        Button rrBtn = primaryBtn("Ratio Nikalo");
+        rrBtn.setOnClickListener(v -> {
+            double en = num(rrEntry), st = num(rrStop), tg = num(rrTarget);
+            double risk = Math.abs(en - st), reward = Math.abs(tg - en);
+            if (en <= 0 || risk <= 0 || reward <= 0) { rrOut.setText("Entry, stop loss aur target sahi likho."); return; }
+            double ratio = reward / risk;
+            rrOut.setText("Risk per share: " + money(risk) + "\nReward per share: " + money(reward)
+                + "\nRisk : Reward = 1 : " + String.format(Locale.ENGLISH, "%.2f", ratio)
+                + (ratio >= 2 ? "\nPlan ka ratio theek disha me hai — phir bhi guarantee kuch nahi."
+                   : ratio >= 1 ? "\nRatio kam hai — plan dobara socho, jaldi mat karo."
+                   : "\nReward risk se kam hai — aisa plan aam taur par theek nahi mana jata."));
+        });
+        rr.addView(rrBtn, new LinearLayout.LayoutParams(-1, dp(50))); rr.addView(space(10)); rr.addView(rrOut);
+        p.addView(rr); p.addView(space(16));
+        // Average price
+        LinearLayout avg = card(); avg.addView(bold("Average Price Calculator", 19, TEXT));
+        avg.addView(txt("Do baar kharida ho to kul average price kya bani.", 13, MUTED)); avg.addView(space(12));
+        EditText avgQ1 = input("Pehli quantity"); avgQ1.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        EditText avgP1 = input("Pehli price ₹"); avgP1.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        EditText avgQ2 = input("Doosri quantity"); avgQ2.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        EditText avgP2 = input("Doosri price ₹"); avgP2.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        for (EditText e : new EditText[]{avgQ1, avgP1, avgQ2, avgP2}) { avg.addView(e, new LinearLayout.LayoutParams(-1, dp(52))); avg.addView(space(8)); }
+        TextView avgOut = bold("", 15, TEXT);
+        Button avgBtn = primaryBtn("Average Nikalo");
+        avgBtn.setOnClickListener(v -> {
+            double q1 = num(avgQ1), p1 = num(avgP1), q2 = num(avgQ2), p2 = num(avgP2);
+            if (q1 <= 0 || p1 <= 0 || q2 < 0 || (q2 > 0 && p2 <= 0)) { avgOut.setText("Quantity aur price sahi likho."); return; }
+            double totalQ = q1 + q2, totalVal = q1 * p1 + q2 * p2;
+            avgOut.setText("Kul quantity: " + (totalQ == Math.floor(totalQ) ? String.valueOf((long) totalQ) : String.valueOf(totalQ))
+                + "\nKul paisa: " + money(totalVal)
+                + "\nAverage price: ₹" + String.format(Locale.ENGLISH, "%.2f", totalVal / totalQ));
+        });
+        avg.addView(avgBtn, new LinearLayout.LayoutParams(-1, dp(50))); avg.addView(space(10)); avg.addView(avgOut);
+        p.addView(avg); p.addView(space(16));
+        // CAGR + Lumpsum
+        LinearLayout cagr = card(); cagr.addView(bold("CAGR Calculator", 19, TEXT));
+        cagr.addView(txt("Shuru ka paisa, aakhir ka paisa aur saal — har saal average kitna % badha.", 13, MUTED)); cagr.addView(space(12));
+        EditText cgStart = input("Shuru ka amount ₹"); cgStart.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        EditText cgEnd = input("Aakhir ka amount ₹"); cgEnd.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        EditText cgYrs = input("Kitne saal"); cgYrs.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        for (EditText e : new EditText[]{cgStart, cgEnd, cgYrs}) { cagr.addView(e, new LinearLayout.LayoutParams(-1, dp(52))); cagr.addView(space(8)); }
+        TextView cgOut = bold("", 15, TEXT);
+        Button cgBtn = primaryBtn("CAGR Nikalo");
+        cgBtn.setOnClickListener(v -> {
+            double s = num(cgStart), e2 = num(cgEnd), y = num(cgYrs);
+            if (s <= 0 || e2 <= 0 || y <= 0) { cgOut.setText("Amount aur saal sahi likho."); return; }
+            double c = (Math.pow(e2 / s, 1.0 / y) - 1) * 100.0;
+            cgOut.setText("CAGR: " + String.format(Locale.ENGLISH, "%.2f", c) + "% per saal"
+                + "\nKul badhat: " + ((e2 - s) >= 0 ? "+" : "") + money(e2 - s)
+                + " (" + String.format(Locale.ENGLISH, "%.1f", (e2 - s) * 100.0 / s) + "%)"
+                + "\nPichhla return aage ka vaada nahi hota.");
+        });
+        cagr.addView(cgBtn, new LinearLayout.LayoutParams(-1, dp(50))); cagr.addView(space(10)); cagr.addView(cgOut);
+        p.addView(cagr); p.addView(space(16));
+        LinearLayout lump = card(); lump.addView(bold("Lumpsum / Compound Calculator", 19, TEXT));
+        lump.addView(txt("Ek baar paisa lagao to andaz return par kitna ban sakta hai.", 13, MUTED)); lump.addView(space(12));
+        EditText luAmt = input("Amount ₹"); luAmt.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        EditText luRet = input("Andaz return % saal ka"); luRet.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        EditText luYrs = input("Kitne saal"); luYrs.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        for (EditText e : new EditText[]{luAmt, luRet, luYrs}) { lump.addView(e, new LinearLayout.LayoutParams(-1, dp(52))); lump.addView(space(8)); }
+        TextView luOut = bold("", 15, TEXT);
+        Button luBtn = primaryBtn("Andaz Nikalo");
+        luBtn.setOnClickListener(v -> {
+            double a = num(luAmt), r = num(luRet), y = num(luYrs);
+            if (a <= 0 || y <= 0) { luOut.setText("Amount aur saal sahi likho."); return; }
+            double fv = a * Math.pow(1 + r / 100.0, y);
+            luOut.setText("Andaz value: " + money(fv) + "\nAndaz badhat: " + money(fv - a) + " (guarantee nahi)");
+        });
+        lump.addView(luBtn, new LinearLayout.LayoutParams(-1, dp(50))); lump.addView(space(10)); lump.addView(luOut);
+        p.addView(lump); p.addView(space(16));
+        // Dividend yield
+        LinearLayout div = card(); div.addView(bold("Dividend Yield Calculator", 19, TEXT));
+        div.addView(txt("Share price aur saal bhar ka dividend per share — yield kitna % hai.", 13, MUTED)); div.addView(space(12));
+        EditText divPrice = input("Share price ₹"); divPrice.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        EditText divAmt = input("Saal ka dividend per share ₹"); divAmt.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        div.addView(divPrice, new LinearLayout.LayoutParams(-1, dp(52))); div.addView(space(8));
+        div.addView(divAmt, new LinearLayout.LayoutParams(-1, dp(52))); div.addView(space(12));
+        TextView divOut = bold("", 15, TEXT);
+        Button divBtn = primaryBtn("Yield Nikalo");
+        divBtn.setOnClickListener(v -> {
+            double pr = num(divPrice), d = num(divAmt);
+            if (pr <= 0 || d < 0) { divOut.setText("Price sahi likho."); return; }
+            divOut.setText("Dividend Yield: " + String.format(Locale.ENGLISH, "%.2f", d * 100.0 / pr) + "%"
+                + "\nDividend har saal milega, iski guarantee nahi hoti.");
+        });
+        div.addView(divBtn, new LinearLayout.LayoutParams(-1, dp(50))); div.addView(space(10)); div.addView(divOut);
+        p.addView(div); p.addView(space(16));
         p.addView(txt("Educational tools only, not financial advice.", 11, MUTED));
         content.addView(scroll(p)); animatePage(p);
     }
@@ -2817,7 +3525,7 @@ private void showCourses() {
         run(() -> {
             try {
                 if (authSignup) api.register(n, e, pw); else api.login(e, pw);
-                runUi(() -> { backStack.clear(); navigate("Home", false); });
+                runUi(() -> { backStack.clear(); navigate(authSignup && !onboardingDone() ? "Welcome" : "Home", false); });
             } catch (Exception ex) {
                 runUi(() -> {
                     main.setEnabled(true);
@@ -2887,7 +3595,9 @@ private void showCourses() {
         col.setScaleY(0.96f);
         col.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(550).start();
         root.postDelayed(() -> {
-            if (api.isLoggedIn()) navigate("Home", false); else showAuth();
+            if (!api.isLoggedIn()) showAuth();
+            else if (biometricEnabled() && Build.VERSION.SDK_INT >= 30) showBiometricLock();
+            else navigate("Home", false);
         }, 800);
     }
 
@@ -3164,7 +3874,7 @@ private void showCourses() {
     private TextView txt(String t, float size, int color) {
         TextView v = new TextView(this);
         v.setText(t);
-        v.setTextSize(size);
+        v.setTextSize(size * fontScale);
         v.setTextColor(color);
         return v;
     }
