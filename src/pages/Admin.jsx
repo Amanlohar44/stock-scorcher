@@ -179,27 +179,6 @@ export default function Admin() {
       setBlogs(sortedBlogs);
 
       try {
-        const freeClassSnapshot = await getDocs(collection(db, "freeClassRequests"));
-        const freeClassData = freeClassSnapshot.docs
-          .map((doc) => ({ id: doc.id, ...doc.data() }))
-          .sort((a, b) => {
-            const timeOf = (r) => {
-              const t = r.requestedAt;
-              if (!t) return 0;
-              if (typeof t.toMillis === "function") return t.toMillis();
-              const parsed = new Date(t).getTime();
-              return Number.isNaN(parsed) ? 0 : parsed;
-            };
-            return timeOf(b) - timeOf(a);
-          });
-        setFreeClassRequests(freeClassData);
-        setFreeClassError("");
-      } catch (fcErr) {
-        console.error(fcErr);
-        setFreeClassError("Free class requests load nahi ho payi. Firestore rules/connection check karke page refresh karein.");
-      }
-
-      try {
         const token = await auth.currentUser.getIdToken();
         const res = await axios.get(`${API_BASE_URL}/api/admin/partners`, {
           headers: { Authorization: `Bearer ${token}` }
@@ -215,6 +194,16 @@ export default function Admin() {
         } catch (wErr) {
           console.error(wErr);
           setWithdrawalsError("Withdrawal requests load nahi ho payi. Backend connection check karein aur page refresh karein.");
+        }
+        try {
+          const fcRes = await axios.get(`${API_BASE_URL}/api/admin/free-class-requests`, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          setFreeClassRequests(Array.isArray(fcRes.data) ? fcRes.data : []);
+          setFreeClassError("");
+        } catch (fcErr) {
+          console.error(fcErr);
+          setFreeClassError("Free class requests load nahi ho payi. Backend connection check karein aur page refresh karein.");
         }
       } catch (e) {
         console.error(e);
@@ -277,17 +266,16 @@ export default function Admin() {
     if (!window.confirm(confirmText)) return;
     setFreeClassActionId(request.id);
     try {
-      await updateDoc(doc(db, "freeClassRequests", request.id), {
-        status: action,
-        ...(action === "approved"
-          ? { approvedAt: serverTimestamp() }
-          : { rejectedAt: serverTimestamp() }),
-      });
+      const token = await auth.currentUser.getIdToken();
+      await axios.post(`${API_BASE_URL}/api/admin/free-class-action`, {
+        requestId: request.id,
+        action,
+      }, { headers: { Authorization: `Bearer ${token}` } });
       setFreeClassRequests(prev => prev.map(r => r.id === request.id ? { ...r, status: action } : r));
       alert(action === "approved" ? "Free class access approve ho gaya." : "Free class request reject ho gayi.");
     } catch (err) {
       console.error(err);
-      alert("Action fail ho gaya. Dobara try karein.");
+      alert(err.response?.data?.error || "Action fail ho gaya. Dobara try karein.");
     } finally {
       setFreeClassActionId(null);
     }

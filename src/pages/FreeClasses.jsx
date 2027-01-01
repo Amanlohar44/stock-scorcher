@@ -16,28 +16,26 @@ import {
   XCircle,
 } from "lucide-react";
 import { onAuthStateChanged } from "firebase/auth";
-import {
-  addDoc,
-  collection,
-  getDocs,
-  query,
-  serverTimestamp,
-  where,
-} from "firebase/firestore";
-import { auth, db } from "../firebase";
+import axios from "axios";
+import { auth } from "../firebase";
+import { PARTNER_API_BASE_URL } from "../utils/partner";
+
+const API_BASE_URL = PARTNER_API_BASE_URL;
+
+async function authHeaders(user) {
+  const token = await user.getIdToken();
+  return { Authorization: `Bearer ${token}` };
+}
 
 // Free Classes access flow (Aman ki requirement):
 // 1. User pehle website me login kare.
-// 2. Email daal kar free class access ki request bheje
-//    (Firestore: freeClassRequests, status = pending).
+// 2. Email daal kar free class access ki request bheje (status = pending).
 // 3. Admin approve kare to Day 1-3 ki free class videos khul jati hain.
 //
-// Security note: `modules` collection tabhi fetch hoti hai jab user ki
-// request approved ho, isliye logged-out / pending / rejected user ke
-// browser tak video links nahi aate. Lekin asal suraksha Firestore Rules
-// se aati hai — agar rules `modules` par public read allow karte hain to
-// koi bhi direct query se links nikaal sakta hai. Rules me modules read
-// sirf enrolled/approved users tak seemit karna zaroori hai (report dekho).
+// Data backend API se aata hai (backend/server.js, Firebase Admin SDK),
+// kyunki client-side Firestore reads/writes freeClassRequests par rules
+// se block ho rahe the. Video links bhi sirf approved user ko backend
+// se milte hain — client modules collection ko is flow me padhta hi nahi.
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -78,14 +76,6 @@ function toEmbedUrl(video) {
   return url;
 }
 
-function requestTime(req) {
-  const t = req?.requestedAt;
-  if (!t) return 0;
-  if (typeof t.toMillis === "function") return t.toMillis();
-  const parsed = new Date(t).getTime();
-  return Number.isNaN(parsed) ? 0 : parsed;
-}
-
 export default function FreeClasses() {
   const [user, setUser] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
@@ -113,13 +103,10 @@ export default function FreeClasses() {
       setName(currentUser.displayName || "");
       setRequestLoading(true);
       try {
-        const snap = await getDocs(
-          query(collection(db, "freeClassRequests"), where("uid", "==", currentUser.uid))
-        );
-        const mine = snap.docs
-          .map((d) => ({ id: d.id, ...d.data() }))
-          .sort((a, b) => requestTime(b) - requestTime(a));
-        setRequest(mine[0] || null);
+        const res = await axios.get(`${API_BASE_URL}/api/free-classes/my-status`, {
+          headers: await authHeaders(currentUser),
+        });
+        setRequest(res.data?.request || null);
       } catch (err) {
         console.error("Free class request status load failed:", err);
         setMessageType("error");
@@ -139,11 +126,10 @@ export default function FreeClasses() {
       setClassesLoading(true);
       setClassesError("");
       try {
-        const snap = await getDocs(
-          query(collection(db, "modules"), where("day", "in", [1, 2, 3]))
-        );
-        const data = snap.docs
-          .map((d) => ({ id: d.id, ...d.data() }))
+        const res = await axios.get(`${API_BASE_URL}/api/free-classes/videos`, {
+          headers: await authHeaders(user),
+        });
+        const data = (Array.isArray(res.data?.videos) ? res.data.videos : [])
           .filter((m) => [1, 2, 3].includes(Number(m.day)))
           .sort((a, b) => Number(a.day) - Number(b.day));
         if (!cancelled) {
@@ -177,55 +163,25 @@ export default function FreeClasses() {
     setSubmitting(true);
     setMessage("");
     try {
-      // Duplicate pending/approved request rokna — submit se pehle dobara check
-      const snap = await getDocs(
-        query(collection(db, "freeClassRequests"), where("uid", "==", user.uid))
+      const res = await axios.post(
+        `${API_BASE_URL}/api/free-classes/request`,
+        { name: cleanName, email: cleanEmail },
+        { headers: await authHeaders(user) }
       );
-      const mine = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      const existing = mine
-        .filter((r) => r.status === "pending" || r.status === "approved")
-        .sort((a, b) => requestTime(b) - requestTime(a))[0];
-      if (existing) {
-        setRequest(existing);
-        setMessageType("success");
-        setMessage(
-          existing.status === "approved"
-            ? "Aapki free class access pehle se approved hai."
-            : "Aapki request pehle se pending hai. Approval ke baad free classes khul jayengi."
-        );
-        return;
-      }
-      const docRef = await addDoc(collection(db, "freeClassRequests"), {
-        uid: user.uid,
-        email: cleanEmail,
-        name: cleanName,
-        status: "pending",
-        requestedAt: serverTimestamp(),
-      });
-      setRequest({
-        id: docRef.id,
-        uid: user.uid,
-        email: cleanEmail,
-        name: cleanName,
-        status: "pending",
-        requestedAt: new Date(),
-      });
+      const saved = res.data?.request || null;
+      if (saved) setRequest(saved);
       setMessageType("success");
-      setMessage("Request bhej di gayi hai! Approval milte hi Day 1–3 ki free classes yahi khul jayengi.");
-      // Weekly free lesson list me bhi jodo (best effort — request isse fail nahi hogi)
-      try {
-        await addDoc(collection(db, "subscribers"), {
-          email: cleanEmail,
-          subscribedAt: serverTimestamp(),
-          source: "Free Classes Request",
-        });
-      } catch (subErr) {
-        console.warn("Subscriber add failed (request saved):", subErr);
-      }
+      setMessage(
+        saved?.status === "approved"
+          ? "Aapki free class access pehle se approved hai."
+          : res.data?.alreadyExists
+            ? "Aapki request pehle se pending hai. Approval ke baad free classes khul jayengi."
+            : "Request bhej di gayi hai! Approval milte hi Day 1–3 ki free classes yahi khul jayengi."
+      );
     } catch (err) {
       console.error("Free class request failed:", err);
       setMessageType("error");
-      setMessage("Request nahi bhej payi. Thodi der me dobara try karein.");
+      setMessage(err.response?.data?.error || "Request nahi bhej payi. Thodi der me dobara try karein.");
     } finally {
       setSubmitting(false);
     }
