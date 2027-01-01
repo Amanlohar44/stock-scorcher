@@ -1,16 +1,10 @@
 import React from "react";
-import { Helmet } from "react-helmet-async";
 import { FileText, AlertTriangle, ShieldAlert, CheckCircle, Scale } from "lucide-react";
 import { motion } from "framer-motion";
 
 export default function TermsAndConditions() {
   return (
     <>
-      <Helmet>
-        <title>Terms & Conditions | Stock Scorcher</title>
-        <meta name="description" content="Read the Terms and Conditions of Stock Scorcher. Review our educational disclaimers, membership rules, and usage policies." />
-              <link rel="canonical" href="https://stockscorcher.com/terms-conditions" />
-      </Helmet>
 
       <div className="relative min-h-screen bg-black text-white pt-28 pb-20 px-6 selection:bg-yellow-400 selection:text-black">
         

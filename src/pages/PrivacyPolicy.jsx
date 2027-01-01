@@ -1,16 +1,10 @@
 import React from "react";
-import { Helmet } from "react-helmet-async";
 import { ShieldCheck, Lock, Eye, Database, Mail } from "lucide-react";
 import { motion } from "framer-motion";
 
 export default function PrivacyPolicy() {
   return (
     <>
-      <Helmet>
-        <title>Privacy Policy | Stock Scorcher</title>
-        <meta name="description" content="Read the Privacy Policy of Stock Scorcher to understand how we collect, use, and protect your personal and financial data." />
-              <link rel="canonical" href="https://stockscorcher.com/privacy-policy" />
-      </Helmet>
 
       <div className="relative min-h-screen bg-black text-white pt-32 pb-20 px-6 selection:bg-yellow-400 selection:text-black">
         

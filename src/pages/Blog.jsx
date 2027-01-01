@@ -415,20 +415,20 @@ export default function Blog() {
           name="description"
           content={activeArticle?.metaDescription || 'Practical stock-market learning guides: price action, support-resistance, risk management, and trading psychology by Aman Lohar. Educational content only.'}
         />
-        <meta name="keywords" content="Stock Scorcher Blog, Stock Market Learning, Crypto Trading, Price Action, Aman Lohar, Trading Strategies, Risk Management" />
-        <link rel="canonical" href="https://stockscorcher.com/blog" />
+        <meta name="keywords" content="stock market blog Hindi, share market seekhein, price action, risk management, support resistance, Stock Scorcher blog" />
+        <link rel="canonical" href={activeArticle ? `https://stockscorcher.com/blog?article=${activeArticle.id}` : "https://stockscorcher.com/blog"} />
         
         <meta property="og:type" content={activeArticle ? "article" : "website"} />
         <meta property="og:title" content={activeArticle ? activeArticle.title : "Stock Market Learning Blog | Stock Scorcher"} />
         <meta property="og:description" content={activeArticle?.metaDescription || "Practical price-action and risk-management learning guides by Aman Lohar. Educational content only."} />
-        <meta property="og:image" content="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&q=80&w=1200" />
-        <meta property="og:url" content="https://stockscorcher.com/blog" />
+        <meta property="og:image" content={activeArticle?.bannerImage || activeArticle?.image || "https://stockscorcher.com/logo.png"} />
+        <meta property="og:url" content={activeArticle ? `https://stockscorcher.com/blog?article=${activeArticle.id}` : "https://stockscorcher.com/blog"} />
         <meta property="og:site_name" content="Stock Scorcher" />
 
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Stock Scorcher Blog | Aman Lohar" />
         <meta name="twitter:description" content={activeArticle?.metaDescription || "Practical price-action and risk-management learning guides by Aman Lohar."} />
-        <meta name="twitter:image" content="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&q=80&w=1200" />
+        <meta name="twitter:image" content={activeArticle?.bannerImage || activeArticle?.image || "https://stockscorcher.com/logo.png"} />
 
         <script type="application/ld+json">{JSON.stringify(schemaMarkup)}</script>
       </Helmet>

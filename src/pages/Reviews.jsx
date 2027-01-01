@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-import { Helmet } from "react-helmet-async";
 import { Star, MessageSquareQuote, CheckCircle2, User, Send, ShieldCheck, Sparkles } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -67,11 +66,6 @@ export default function Reviews() {
 
   return (
     <>
-      <Helmet>
-        <title>Learner Reviews | Stock Scorcher</title>
-        <meta name="description" content="Read learner feedback on Stock Scorcher stock-market education, price action lessons, and risk management modules. Submit your own review." />
-              <link rel="canonical" href="https://stockscorcher.com/reviews" />
-      </Helmet>
 
       <div className="relative min-h-screen bg-black text-white pt-28 pb-20 px-6 selection:bg-yellow-400 selection:text-black">
         

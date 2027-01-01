@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { getStoredReferralCode, PARTNER_API_BASE_URL } from "../utils/partner";
 import axios from "axios";
-import { Helmet } from "react-helmet-async";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { 
@@ -273,11 +272,6 @@ handler: async function (response) {
 
   return (
     <>
-      <Helmet>
-        <title>Stock Market & Price Action Courses India | Stock Scorcher</title>
-        <meta name="description" content="Structured stock market education by Aman Lohar: price action, chart patterns, risk management, PDF notes and live doubt sessions. Education only, no tips or return promises." />
-        <link rel="canonical" href="https://stockscorcher.com/courses" />
-      </Helmet>
 
       <div className="min-h-screen bg-black text-[#ededed] font-sans selection:bg-[#EAB308] selection:text-black flex flex-col antialiased">
         

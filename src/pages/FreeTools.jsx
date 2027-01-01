@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Helmet } from "react-helmet-async";
 import { motion } from "framer-motion";
 import {
   Calculator,
@@ -748,16 +747,6 @@ export default function FreeTools() {
 
   return (
     <>
-      <Helmet>
-        <title>
-          All-in-One Free Trading Toolkit &amp; Calculators | Stock Scorcher
-        </title>
-        <meta
-          name="description"
-          content="12 Free Indian & Global Trading Tools by Stock Scorcher: Position Size, NSE Brokerage & F&O Charges, Stock Average, Pivot & Fibonacci, Compounding, Trade Journal, Live Market Sessions, Candlestick Cheat Sheet & Trading Glossary."
-        />
-        <link rel="canonical" href="https://stockscorcher.com/free-tools" />
-      </Helmet>
 
       <div className="min-h-screen bg-[#000000] text-white pt-28 pb-20 px-4 sm:px-6 selection:bg-yellow-500/30 selection:text-yellow-200 antialiased">
         <div className="max-w-6xl mx-auto">

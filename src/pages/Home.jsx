@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Helmet } from "react-helmet-async";
 import { getAuth } from "firebase/auth";
 import axios from "axios";
 import { motion } from "framer-motion";
@@ -125,34 +124,6 @@ export default function Home() {
 
   return (
     <>
-      <Helmet>
-        <title>
-          Stock Scorcher | Practical Trading Education, AI Scanners &amp; Free Risk Tools
-        </title>
-
-        <meta
-          name="description"
-          content="Learn Stock Market, Swing Trading, Price Action, and Risk Management with Stock Scorcher by Aman Lohar. Use our free trading calculators, AI market scanners, and structured courses."
-        />
-
-        <meta
-          name="keywords"
-          content="Stock Scorcher, Aman Lohar, Stock Market Course India, Position Size Calculator, Swing Trading Course, Price Action Trading, Risk Management, AI Stock Scanner"
-        />
-
-        <meta
-          property="og:title"
-          content="Stock Scorcher | Practical Trading Education & AI Tools"
-        />
-        <meta
-          property="og:description"
-          content="Learn Price Action, Risk Management, and AI-assisted market analysis with practical courses and free trading tools."
-        />
-        <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://stockscorcher.com/" />
-
-        <link rel="canonical" href="https://stockscorcher.com/" />
-      </Helmet>
 
       {/* Main Page */}
       <div className="min-h-screen bg-[#000000] text-white overflow-x-hidden selection:bg-yellow-500/30 selection:text-yellow-200 antialiased">

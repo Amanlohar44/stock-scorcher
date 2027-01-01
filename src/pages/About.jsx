@@ -1,5 +1,4 @@
 import React from "react";
-import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
@@ -38,15 +37,6 @@ const staggerContainer = {
 export default function About() {
   return (
     <>
-      <Helmet>
-        <title>About Stock Scorcher | Founded by Aman Lohar</title>
-        <meta
-          name="description"
-          content="Stock Scorcher is an elite AI-powered trading ecosystem founded by Aman Lohar. Engineering edge for retail traders through institutional price action and AI."
-        />
-        <meta name="keywords" content="Stock Scorcher, Aman Lohar, Trading Ecosystem, Quant Trading, Institutional Price Action, AI Screener" />
-        <link rel="canonical" href="https://stockscorcher.com/about" />
-      </Helmet>
 
       {/* Pure Black Background with crisp text rendering */}
       <div className="min-h-screen bg-black text-[#ededed] font-sans selection:bg-[#EAB308] selection:text-black overflow-x-hidden antialiased">
