@@ -1,6 +1,6 @@
 import React from "react";
 import { motion } from "framer-motion";
-import hero from "../../assets/hero.png";
+import hero from "../../assets/hero.jpg";
 
 export default function HeroRight() {
   return (
