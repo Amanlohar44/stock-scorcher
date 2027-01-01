@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { Helmet } from "react-helmet-async";
 import { ChevronDown, HelpCircle, Bot, ArrowRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
@@ -47,11 +46,6 @@ export default function Faq() {
 
   return (
     <>
-      <Helmet>
-        <title>FAQ | Stock Scorcher — Frequently Asked Questions</title>
-        <meta name="description" content="Find answers to common questions about Stock Scorcher trading courses, memberships, live mentorship, and lifetime access." />
-              <link rel="canonical" href="https://stockscorcher.com/faq" />
-      </Helmet>
 
       <section className="relative overflow-hidden bg-black text-white py-28 selection:bg-yellow-400 selection:text-black">
         

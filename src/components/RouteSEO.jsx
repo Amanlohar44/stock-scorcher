@@ -3,15 +3,15 @@ import { Helmet } from "react-helmet-async";
 import { useLocation } from "react-router-dom";
 
 const SITE_URL = "https://stockscorcher.com";
-const DEFAULT_IMAGE = "https://stockscorcher.com/founder.png";
+const DEFAULT_IMAGE = "https://stockscorcher.com/logo.png";
 
 const ROUTE_META = {
   "/": {
-    title: "Stock Scorcher | Practical Trading Education, AI Scanners & Free Risk Tools",
+    title: "Stock Market Course in Hindi — Free Classes & Tools | Stock Scorcher",
     description:
-      "Learn Stock Market, Price Action, Swing Trading, and Risk Management with Stock Scorcher by Aman Lohar. Access 12 free trading calculators, AI market scanners, and structured courses.",
+      "Share market seekhein asaan Hindi me: Stock Scorcher by Aman Lohar — 21-day structured course, Day 1-3 free classes, price action, risk management aur 12 free calculators. No tips, no return promises.",
     keywords:
-      "Stock Scorcher, Aman Lohar, Stock Market Course India, Position Size Calculator, NSE Brokerage Calculator, Price Action Course, Swing Trading India, AI Stock Scanner",
+      "stock market course Hindi, share market seekhein, free stock market classes, trading course India, price action course, risk management, Stock Scorcher, Aman Lohar",
   },
   "/free-tools": {
     title: "12 Free Trading Tools & Calculators (NSE, F&O, Crypto) | Stock Scorcher",
@@ -20,10 +20,17 @@ const ROUTE_META = {
     keywords:
       "Position Size Calculator India, NSE Brokerage Calculator, F&O Charges Calculator, Stock Average Calculator, Pivot Point Calculator, Fibonacci Retracement Calculator, Free Trade Journal, Candlestick Cheat Sheet",
   },
-  "/courses": {
-    title: "Stock Market & Price Action Courses India | Stock Scorcher",
+  "/calculators": {
+    title: "Free Trading Calculators — Position Size, SIP, Brokerage | Stock Scorcher",
     description:
-      "Enroll in practical Price Action, Chart Pattern, Swing Trading, and Risk Management courses by Aman Lohar. Structured video modules, PDF study notes, and live doubt sessions.",
+      "Free calculators bina login: position size, SIP, lumpsum, brokerage aur risk calculators. Share market seekhne walo ke liye asaan tools. Education only.",
+    keywords:
+      "position size calculator, SIP calculator, brokerage calculator India, trading calculator free, Stock Scorcher calculators",
+  },
+  "/courses": {
+    title: "21-Day Stock Market Course in Hindi | Stock Scorcher",
+    description:
+      "21 din ka structured stock market course Hindi+English me: charts, candlesticks, support-resistance, price action, risk management. Video modules, PDF notes, live doubt sessions. Education only.",
     keywords:
       "Stock Market Course India, Price Action Mastery, Swing Trading Course, Technical Analysis Course Hindi English, Aman Lohar Course",
   },
@@ -42,37 +49,37 @@ const ROUTE_META = {
       "Free Stock Market Classes, Free Trading Course Hindi, Stock Market Basics Free, Candlestick Class Free, Stock Scorcher Free Classes",
   },
   "/membership": {
-    title: "Pro Membership — AI Market Scanners & Paper Trading | Stock Scorcher",
+    title: "Membership — Course Access, Tools & Paper Trading | Stock Scorcher",
     description:
-      "Unlock AI-assisted market scanners, ₹10,00,000 virtual paper trading terminal, portfolio analytics, custom watchlists, and the Stock Scorcher Pro learner community.",
+      "Stock Scorcher membership: course access, member dashboard, paper trading practice, watchlist aur learning tools. Education only — no tips, no return promises.",
     keywords:
-      "Stock Scorcher Pro Membership, AI Stock Scanner India, Paper Trading Platform India, Trading Community India",
+      "stock market membership India, paper trading practice, trading tools, Stock Scorcher membership",
   },
   "/blog": {
-    title: "Free Stock Market & Trading Guides Blog | Stock Scorcher",
+    title: "Stock Market Blog in Hindi — Beginners Guides | Stock Scorcher",
     description:
-      "Read actionable trading guides on the 1% risk rule, support & resistance, false breakouts, swing trading checklists, and market psychology.",
+      "Hindi me stock market seekhein: beginners guide, support-resistance, stop loss, position size, risk management aur trading psychology par asaan articles. Education only.",
     keywords:
       "Trading Blog India, Price Action Articles, Risk Management Rules, Swing Trading Guide India",
   },
   "/about": {
-    title: "About Aman Lohar & Stock Scorcher | Practical Trading Education",
+    title: "About Aman Lohar — Stock Scorcher Founder | Stock Market Education",
     description:
-      "Meet Aman Lohar, Founder of Stock Scorcher. Discover our mission to bring zero-hype, rule-based price action education, risk management, and AI scanners to Indian traders.",
+      "Aman Lohar, Stock Scorcher ke founder. Mission: bina hype ke asaan Hindi me stock market education — price action, risk management aur discipline. No tips, no return promises.",
     keywords:
       "Aman Lohar, Stock Scorcher Founder, About Stock Scorcher, Indian Trading Educator",
   },
   "/reviews": {
     title: "Student Reviews & Learner Feedback | Stock Scorcher",
     description:
-      "Read learner reviews and student feedback on Stock Scorcher's Price Action courses, risk management modules, and AI market scanners.",
+      "Stock Scorcher ke students ke asal reviews padho aur apna honest review likho. Koi nakli rating nahi.",
     keywords:
       "Stock Scorcher Reviews, Aman Lohar Course Review, Trading Course Feedback India",
   },
   "/faq": {
     title: "Frequently Asked Questions (FAQ) | Stock Scorcher",
     description:
-      "Find clear answers about Stock Scorcher courses, Pro Membership, lifetime access, PDF notes, live doubt sessions, and educational policies.",
+      "Stock Scorcher course, free classes, membership, PDF notes aur live doubt sessions ke aam sawalo ke jawab. Tips ya guaranteed return nahi milta — sirf education.",
     keywords:
       "Stock Scorcher FAQ, Trading Course Questions, Pro Membership Help",
   },
@@ -163,6 +170,7 @@ const WEBSITE_SCHEMA = {
   "@type": "WebSite",
   name: "Stock Scorcher",
   url: SITE_URL,
+  inLanguage: ["hi-IN", "en-IN"],
 };
 
 const FREE_TOOLS_SCHEMA = {
@@ -183,28 +191,28 @@ const FREE_TOOLS_SCHEMA = {
 const COURSES_SCHEMA = {
   "@context": "https://schema.org",
   "@type": "ItemList",
-  name: "Stock Scorcher Trading Courses",
+  name: "Stock Scorcher Stock Market Courses",
   itemListElement: [
     {
       "@type": "Course",
       position: 1,
-      name: "Trading PDF & Cheat Sheets",
-      description: "Price action cheat sheets, chart patterns, and risk management templates.",
-      provider: { "@type": "Organization", name: "Stock Scorcher", sameAs: SITE_URL },
+      name: "21-Day Stock Market Course (Hindi + English)",
+      description:
+        "Structured 21-module stock market education: basics, charts, candlesticks, support-resistance, price action, risk management and trading discipline. Education only, no tips or return promises.",
+      inLanguage: ["hi", "en"],
+      provider: { "@type": "EducationalOrganization", name: "Stock Scorcher", sameAs: SITE_URL },
+      hasCourseInstance: { "@type": "CourseInstance", courseMode: "online", courseWorkload: "P21D" },
     },
     {
       "@type": "Course",
       position: 2,
-      name: "Stock Scorcher Masterclass",
-      description: "Complete recorded price action, chart structure, swing trading, and risk management course.",
-      provider: { "@type": "Organization", name: "Stock Scorcher", sameAs: SITE_URL },
-    },
-    {
-      "@type": "Course",
-      position: 3,
-      name: "Pro Mentorship & Execution",
-      description: "Complete masterclass plus weekly live Q&A sessions and structured chart reviews with Aman Lohar.",
-      provider: { "@type": "Organization", name: "Stock Scorcher", sameAs: SITE_URL },
+      name: "Free Day 1-3 Stock Market Classes",
+      description:
+        "Free introductory classes: stock market basics, charts and candlesticks, support-resistance and risk basics. Login karke request bhejo, approval ke baad dekho.",
+      inLanguage: ["hi", "en"],
+      isAccessibleForFree: true,
+      provider: { "@type": "EducationalOrganization", name: "Stock Scorcher", sameAs: SITE_URL },
+      hasCourseInstance: { "@type": "CourseInstance", courseMode: "online" },
     },
   ],
 };
@@ -213,31 +221,16 @@ const FAQ_SCHEMA = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
   mainEntity: [
-    {
-      "@type": "Question",
-      name: "Is Stock Scorcher suitable for beginners?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Yes. Our courses start from market fundamentals and step-by-step cover chart patterns, price action, and strict risk management.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "Is Stock Scorcher a SEBI-registered investment advisor?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "No. Stock Scorcher is strictly an educational and technical analysis learning platform. We do not provide buy/sell tips or guaranteed returns.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "Are the calculators on Stock Scorcher free to use?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Yes. All 12 tools on our Free Trading Tools page — including Position Size, NSE & F&O Brokerage, Pivot & Fibonacci, and Trade Journal — are 100% free with no login required.",
-      },
-    },
-  ],
+    ["Is this course suitable for beginners?", "Yes. Our course starts from the absolute basics and gradually covers chart patterns, risk management, and market analysis."],
+    ["Free classes kaise milti hain?", "Website par login karke Free Classes page se email request bhejo. Approval ke baad Day 1-3 ki free video classes khul jati hain — koi payment nahi lagta."],
+    ["Kya aap buy/sell tips ya guaranteed returns dete hain?", "Nahi. Stock Scorcher sirf education hai — hum SEBI-registered investment advisor nahi hain, koi tip, call ya profit ki guarantee nahi dete. Market me risk hota hai."],
+    ["Course kis language me hai?", "Lessons simple Hindi + English (Hinglish) me hain, taaki beginners ko concepts aasani se samajh aayein."],
+    ["Will I receive PDF notes?", "Yes. Every student gets PDF notes, cheat sheets, and trading resources."],
+  ].map(([name, text]) => ({
+    "@type": "Question",
+    name,
+    acceptedAnswer: { "@type": "Answer", text },
+  })),
 };
 
 export default function RouteSEO() {
@@ -258,7 +251,7 @@ export default function RouteSEO() {
 
   return (
     <Helmet>
-      <html lang="en" />
+      <html lang="en-IN" />
       <title>{meta.title}</title>
       <meta name="description" content={meta.description} />
       <meta name="keywords" content={meta.keywords} />
@@ -276,6 +269,9 @@ export default function RouteSEO() {
       <meta property="og:description" content={meta.description} />
       <meta property="og:url" content={canonicalUrl} />
       <meta property="og:image" content={DEFAULT_IMAGE} />
+      <meta property="og:image:alt" content="Stock Scorcher — Stock Market Education by Aman Lohar" />
+      <link rel="alternate" hrefLang="en-IN" href={canonicalUrl} />
+      <link rel="alternate" hrefLang="x-default" href={canonicalUrl} />
 
       {/* Twitter / X Card */}
       <meta name="twitter:card" content="summary_large_image" />

@@ -1,5 +1,4 @@
 import React, { useRef, useState } from "react";
-import { Helmet } from "react-helmet-async";
 import emailjs from "@emailjs/browser";
 import {
   FaEnvelope,
@@ -43,11 +42,6 @@ export default function Contact() {
 
   return (
     <>
-      <Helmet>
-        <title>Contact Us | Stock Scorcher — Get Support</title>
-        <meta name="description" content="Reach out to the Stock Scorcher team for support regarding our trading courses, AI scanners, and memberships." />
-              <link rel="canonical" href="https://stockscorcher.com/contact" />
-      </Helmet>
 
       <section
         id="contact"
