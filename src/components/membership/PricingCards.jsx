@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { getStoredReferralCode } from "../../utils/partner";
 import { Crown, Check, ArrowRight, Tag, ShieldCheck, Zap } from "lucide-react";
 import axios from "axios";
 import { auth, db } from "../../firebase";
@@ -143,6 +144,7 @@ export default function PricingCards() {
         "https://stock-scorcher-backend.onrender.com/create-order",
         {
           amount: finalAmount,
+          partnerId: getStoredReferralCode(),
         }
       );
 
@@ -175,6 +177,7 @@ export default function PricingCards() {
                 razorpay_signature: response.razorpay_signature,
                 email: auth.currentUser?.email,
                 amount: finalAmount,
+                partnerId: getStoredReferralCode(),
                 originalPrice: originalPrice,
               }
             );
@@ -200,6 +203,7 @@ export default function PricingCards() {
                     originalPrice: originalPrice,
                     paidAmount: finalAmount,
                     appliedCoupon: appliedCoupons[planTitle]?.code || null,
+                    referredBy: getStoredReferralCode(),
                     status: "active",
                     purchasedAt: new Date().toISOString(),
                     expiryDate: expiry.toISOString(),
