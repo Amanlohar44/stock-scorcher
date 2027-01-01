@@ -88,7 +88,7 @@ export default function MarketTerminal() {
                 All Market Terminal 📈
               </h1>
               <p className="text-gray-300 text-xs sm:text-sm max-w-2xl">
-                Real-time institutional liquidity tracking across Indian equities, cryptocurrencies, forex pairs, global indices, and commodities.
+                Market charts via TradingView widgets — data may be delayed. Educational use only, no signals or tips.
               </p>
             </div>
           </div>

@@ -127,7 +127,7 @@ export default function PaperTrading() {
             Paper Trading
           </h1>
           <p className="text-zinc-500 dark:text-zinc-400 mt-2 text-sm sm:text-base">
-            Practice strategies with ₹10,00,000 virtual money in real-time market conditions.
+            Practice strategies with ₹10,00,000 virtual money using sample prices — real market execution nahi hota.
           </p>
         </div>
 

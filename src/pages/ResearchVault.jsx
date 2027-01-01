@@ -68,8 +68,26 @@ export default function ResearchVault() {
         item.description.toLowerCase().includes(searchQuery.toLowerCase()))
   );
 
-  const handleDownload = (title) => {
-    alert(`📥 Downloading secured secure report: "${title}". Thank you for being an Elite Member!`);
+  const handleDownload = (report) => {
+    const text = [
+      "Stock Scorcher — Educational Study Summary",
+      "==========================================",
+      "",
+      report.title,
+      "",
+      report.description,
+      "",
+      "Note: Ye sirf seekhne ke liye summary hai. Koi buy/sell salah, target ya return ka vaada nahi hai.",
+      "Educational content only, not financial advice.",
+    ].join("\n");
+    const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = report.title.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-summary.txt";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   return (
@@ -79,7 +97,7 @@ export default function ResearchVault() {
       <div className="flex-1 min-w-0 w-full">
         <MemberTopbar toggleSidebar={() => setOpenSidebar(true)} />
 
-        <main className="p-4 sm:p-6 md:p-8 max-w-[1600px] mx-auto space-y-8">
+        <main className="p-4 sm:p-6 md:p-8 max-w-[1600px] mx-auto space-y-8 min-w-0 overflow-x-clip">
 
           {/* HEADER BANNER */}
           <div className="bg-gradient-to-r from-yellow-400/10 via-zinc-900 to-black p-6 md:p-8 rounded-3xl border border-yellow-500/30 shadow-2xl relative overflow-hidden">
@@ -92,7 +110,7 @@ export default function ResearchVault() {
                 Research Vault & Reports 📁
               </h1>
               <p className="text-gray-300 text-xs sm:text-sm max-w-2xl">
-                Access exclusive weekly reports, deep sector analysis, and proprietary fundamental research papers compiled by our quantitative desk.
+                Educational study notes and sample report summaries — download par summary text file milegi. Ye investment research ya recommendation nahi hai.
               </p>
             </div>
           </div>
@@ -167,10 +185,10 @@ export default function ResearchVault() {
                   </span>
 
                   <button
-                    onClick={() => handleDownload(report.title)}
+                    onClick={() => handleDownload(report)}
                     className="flex items-center gap-2 bg-yellow-400 text-black px-5 py-2.5 rounded-xl font-black text-xs hover:bg-yellow-300 transition cursor-pointer shadow-lg shrink-0"
                   >
-                    <FaDownload /> Download PDF
+                    <FaDownload /> Download Summary
                   </button>
                 </div>
               </div>

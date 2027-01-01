@@ -120,7 +120,7 @@ export default function Community() {
           Trader's Community
         </h1>
         <p className="text-zinc-500 dark:text-zinc-400 mt-2 text-sm sm:text-base">
-          Connect with top traders, share your analysis, and climb the leaderboard.
+          Demo community feed with sample posts for learning — posts abhi sirf is browser me rehte hain, dusre students ko nahi dikhte.
         </p>
       </div>
 
@@ -197,10 +197,10 @@ export default function Community() {
               </div>
               <div className="flex items-center justify-between mt-4 pt-4 border-t border-zinc-100 dark:border-zinc-800">
                 <div className="flex gap-2">
-                  <button type="button" className="p-2 text-zinc-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors">
+                  <button type="button" title="Chart note template" onClick={()=>setNewPostText((newPostText?newPostText+'\n':'')+'Chart note: Trend ___, Support ___, Resistance ___, Risk plan ___')} className="p-2 text-zinc-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors">
                     <ImageIcon size={20} />
                   </button>
-                  <button type="button" className="p-2 text-zinc-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors">
+                  <button type="button" title="Analysis template" onClick={()=>setNewPostText((newPostText?newPostText+'\n':'')+'Meri seekh: Aaj maine ___ samjha. Galti jo avoid karni hai: ___')} className="p-2 text-zinc-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors">
                     <BarChart2 size={20} />
                   </button>
                 </div>

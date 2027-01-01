@@ -117,7 +117,7 @@ export default function CompareStocks() {
             Stock Comparison
           </h1>
           <p className="text-zinc-500 dark:text-zinc-400 mt-2 text-sm sm:text-base">
-            Compare up to 5 stocks side-by-side on 20+ parameters with AI verdicts.
+            Demo comparison with sample data for learning ratios — live data ya AI verdict nahi hai.
           </p>
         </div>
 
