@@ -3,17 +3,26 @@ import { Helmet } from "react-helmet-async";
 import { Star, MessageSquareQuote, CheckCircle2, User, Send, ShieldCheck, Sparkles } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
+// v2 key: the old "stock_scorcher_reviews" key held seeded/fake reviews
+// (e.g. Manish Patel, Amit Verma, Pooja Rathore) that returning visitors
+// kept seeing. Ignore and delete the old key entirely; only reviews
+// written under v2 are shown.
+const REVIEWS_STORAGE_KEY = "stock_scorcher_reviews_v2";
+const LEGACY_REVIEWS_STORAGE_KEY = "stock_scorcher_reviews";
+
 export default function Reviews() {
   const defaultReviews = [];
 
   const [reviews, setReviews] = useState(() => {
-    const saved = localStorage.getItem("stock_scorcher_reviews");
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) {
-        return defaultReviews;
+    try {
+      localStorage.removeItem(LEGACY_REVIEWS_STORAGE_KEY);
+      const saved = localStorage.getItem(REVIEWS_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        return Array.isArray(parsed) ? parsed : defaultReviews;
       }
+    } catch (e) {
+      return defaultReviews;
     }
     return defaultReviews;
   });
@@ -28,7 +37,7 @@ export default function Reviews() {
   const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
-    localStorage.setItem("stock_scorcher_reviews", JSON.stringify(reviews));
+    localStorage.setItem(REVIEWS_STORAGE_KEY, JSON.stringify(reviews));
   }, [reviews]);
 
   const handleSubmit = (e) => {
