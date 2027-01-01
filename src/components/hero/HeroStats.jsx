@@ -9,8 +9,8 @@ import {
 const stats = [
   {
     icon: <FaUsers className="text-3xl text-yellow-400" />,
-    number: "100+",
-    title: "Active Traders",
+    number: "21",
+    title: "Structured Course Modules",
   },
   {
     icon: <FaRobot className="text-3xl text-cyan-400" />,
@@ -19,13 +19,13 @@ const stats = [
   },
   {
     icon: <FaChartLine className="text-3xl text-green-400" />,
-    number: "24/7",
-    title: "Market Scanner",
+    number: "Live",
+    title: "Doubt-Clearing Sessions",
   },
   {
     icon: <FaShieldAlt className="text-3xl text-purple-400" />,
-    number: "100%",
-    title: "Secure Platform",
+    number: "0",
+    title: "Buy/Sell Tips or Return Promises",
   },
 ];
 

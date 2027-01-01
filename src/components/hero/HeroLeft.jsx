@@ -15,7 +15,7 @@ export default function HeroLeft() {
     >
       <Badge color="gold">
         <Sparkles size={15} className="mr-2 text-yellow-400 animate-pulse shrink-0" />
-        Practical Trading Education &amp; AI Scanners
+        Stock Market Education • No Tips, No Return Promises
       </Badge>
 
       <h1 className="mt-5 text-4xl sm:text-5xl xl:text-6xl font-black tracking-tight leading-[1.08]">
@@ -26,12 +26,12 @@ export default function HeroLeft() {
         </span>
 
         <span className="mt-2 block text-zinc-300 text-2xl sm:text-4xl font-extrabold">
-          Backed by Smart AI Scanners.
+          Learn Charts, Risk & Discipline.
         </span>
       </h1>
 
       <p className="mt-4 max-w-2xl text-sm sm:text-lg leading-relaxed text-zinc-400 font-light">
-        Combine structured price action mastery with real-time AI chart scanners and strict risk management. Build a repeatable trading process without the hype.
+        Structured price-action lessons, AI-assisted chart study tools, and strict risk management — so you learn to analyze charts yourself. Educational content only, not financial advice.
       </p>
 
       <div className="mt-7 flex flex-wrap items-center justify-center gap-4">
@@ -39,7 +39,7 @@ export default function HeroLeft() {
           to="/courses"
           className="inline-flex items-center justify-center gap-2 rounded-2xl bg-yellow-400 px-7 py-3.5 text-sm font-extrabold text-black transition-all duration-300 hover:scale-105 hover:bg-yellow-300 shadow-[0_0_25px_rgba(250,204,21,0.3)]"
         >
-          Explore Masterclass
+          View Courses & Syllabus
           <ArrowRight size={18} />
         </Link>
 
@@ -58,7 +58,7 @@ export default function HeroLeft() {
       <div className="mt-7 flex flex-wrap items-center justify-center gap-3 px-4">
         <Badge color="green">
           <Zap size={14} className="mr-1.5 text-green-400 shrink-0" />
-          Live AI Scanners
+          AI-Assisted Study Tools
         </Badge>
 
         <Badge color="blue">
@@ -68,7 +68,7 @@ export default function HeroLeft() {
 
         <Badge>
           <GraduationCap size={14} className="mr-1.5 text-yellow-400 shrink-0" />
-          Pro Mentorship
+          Live Doubt Sessions
         </Badge>
       </div>
     </motion.div>
