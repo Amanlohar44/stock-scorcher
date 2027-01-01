@@ -13,6 +13,7 @@ import {
   LayoutDashboard, 
   LogOut,
   HelpCircle,
+  Calculator,
   Crown,
   GraduationCap,
   ArrowRight
