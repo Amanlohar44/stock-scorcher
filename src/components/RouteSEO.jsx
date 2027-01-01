@@ -27,6 +27,13 @@ const ROUTE_META = {
     keywords:
       "Stock Market Course India, Price Action Mastery, Swing Trading Course, Technical Analysis Course Hindi English, Aman Lohar Course",
   },
+  "/free-preview": {
+    title: "Free Preview — Day 1-3 Stock Market Course Syllabus | Stock Scorcher",
+    description:
+      "Course join karne se pehle Day 1-3 ka free preview dekho: stock market basics, charts & candlesticks, support-resistance aur risk rules. Email se free intro lesson unlock karo. Education only, no tips.",
+    keywords:
+      "Free Stock Market Course Preview, Stock Market Basics Hindi, Candlestick Basics, Support Resistance Basics, Stock Scorcher Free Preview",
+  },
   "/membership": {
     title: "Pro Membership — AI Market Scanners & Paper Trading | Stock Scorcher",
     description:
