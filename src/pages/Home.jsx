@@ -850,7 +850,7 @@ export default function Home() {
               <div className="space-y-3 max-w-2xl">
                 <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-yellow-500/10 border border-yellow-500/20 text-yellow-400 text-[11px] font-black uppercase tracking-widest">
                   <BookOpen size={14} />
-                  Free Preview • Day 1–3
+                  Free Classes • Day 1–3
                 </span>
                 <h2 className="text-2xl sm:text-3xl font-black tracking-tight">
                   Course se pehle{" "}
@@ -861,15 +861,15 @@ export default function Home() {
                 </h2>
                 <p className="text-zinc-400 text-sm sm:text-base font-medium leading-relaxed">
                   Market basics, charts &amp; candlesticks, support-resistance
-                  aur risk rules — Day 1–3 ka syllabus preview aur free intro
-                  lesson, bina paisa lagaye.
+                  aur risk rules — login karke email se request bhejo, approval
+                  ke baad Day 1–3 ki free video classes dekho.
                 </p>
               </div>
               <Link
-                to="/free-preview"
+                to="/free-classes"
                 className="group inline-flex items-center justify-center gap-2.5 rounded-2xl bg-yellow-400 hover:bg-yellow-300 px-7 py-4 text-xs sm:text-sm font-black text-black uppercase tracking-widest transition-all shadow-[0_0_25px_rgba(250,204,21,0.2)] active:scale-95 shrink-0"
               >
-                Free Preview Dekho
+                Free Classes ke liye Request Karo
                 <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
               </Link>
             </motion.div>

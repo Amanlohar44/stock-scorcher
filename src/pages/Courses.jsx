@@ -365,18 +365,18 @@ handler: async function (response) {
                   Sure nahi ho? Pehle free dekho
                 </p>
                 <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white">
-                  Day 1–3 Free Preview
+                  Day 1–3 Free Classes
                 </h2>
                 <p className="text-zinc-400 text-sm font-medium leading-relaxed">
-                  Market basics, charts aur risk rules ka syllabus preview +
-                  free intro lesson — enroll karne se pehle.
+                  Login karke email se request bhejo — approval ke baad market
+                  basics, charts aur risk rules ki free video classes dekho.
                 </p>
               </div>
               <Link
-                to="/free-preview"
+                to="/free-classes"
                 className="inline-flex items-center justify-center gap-2 rounded-2xl bg-yellow-400 hover:bg-yellow-300 px-7 py-4 text-xs sm:text-sm font-black text-black uppercase tracking-widest transition-all active:scale-95 shrink-0"
               >
-                Free Preview Dekho
+                Free Classes Request Karo
               </Link>
             </div>
           </section>

@@ -10,6 +10,7 @@ import {
   deleteDoc,
   doc,
   getDocs,
+  serverTimestamp,
   updateDoc,
 } from "firebase/firestore";
 
@@ -51,6 +52,9 @@ export default function Admin() {
   const [withdrawals, setWithdrawals] = useState([]);
   const [withdrawalsError, setWithdrawalsError] = useState("");
   const [withdrawalActionId, setWithdrawalActionId] = useState(null);
+  const [freeClassRequests, setFreeClassRequests] = useState([]);
+  const [freeClassError, setFreeClassError] = useState("");
+  const [freeClassActionId, setFreeClassActionId] = useState(null);
   const [totalRevenue, setTotalRevenue] = useState(0);
   const [search, setSearch] = useState("");
 
@@ -175,6 +179,27 @@ export default function Admin() {
       setBlogs(sortedBlogs);
 
       try {
+        const freeClassSnapshot = await getDocs(collection(db, "freeClassRequests"));
+        const freeClassData = freeClassSnapshot.docs
+          .map((doc) => ({ id: doc.id, ...doc.data() }))
+          .sort((a, b) => {
+            const timeOf = (r) => {
+              const t = r.requestedAt;
+              if (!t) return 0;
+              if (typeof t.toMillis === "function") return t.toMillis();
+              const parsed = new Date(t).getTime();
+              return Number.isNaN(parsed) ? 0 : parsed;
+            };
+            return timeOf(b) - timeOf(a);
+          });
+        setFreeClassRequests(freeClassData);
+        setFreeClassError("");
+      } catch (fcErr) {
+        console.error(fcErr);
+        setFreeClassError("Free class requests load nahi ho payi. Firestore rules/connection check karke page refresh karein.");
+      }
+
+      try {
         const token = await auth.currentUser.getIdToken();
         const res = await axios.get(`${API_BASE_URL}/api/admin/partners`, {
           headers: { Authorization: `Bearer ${token}` }
@@ -241,6 +266,30 @@ export default function Admin() {
       alert(err.response?.data?.error || "Withdrawal action fail ho gaya. Dobara try karein.");
     } finally {
       setWithdrawalActionId(null);
+    }
+  };
+
+  const handleFreeClassAction = async (request, action) => {
+    const who = request.name || request.email || "student";
+    const confirmText = action === "approved"
+      ? `${who} (${request.email || ""}) ko Day 1–3 free classes ka access dein?`
+      : `${who} (${request.email || ""}) ki free class request reject karein?`;
+    if (!window.confirm(confirmText)) return;
+    setFreeClassActionId(request.id);
+    try {
+      await updateDoc(doc(db, "freeClassRequests", request.id), {
+        status: action,
+        ...(action === "approved"
+          ? { approvedAt: serverTimestamp() }
+          : { rejectedAt: serverTimestamp() }),
+      });
+      setFreeClassRequests(prev => prev.map(r => r.id === request.id ? { ...r, status: action } : r));
+      alert(action === "approved" ? "Free class access approve ho gaya." : "Free class request reject ho gayi.");
+    } catch (err) {
+      console.error(err);
+      alert("Action fail ho gaya. Dobara try karein.");
+    } finally {
+      setFreeClassActionId(null);
     }
   };
 
@@ -512,7 +561,7 @@ export default function Admin() {
       )}
 
       <div className={`fixed lg:static top-0 left-0 z-50 h-screen transform transition-transform duration-300 ${mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}>
-        <AdminSidebar active={active} setActive={(value) => { setActive(value); setMobileOpen(false); }} handleLogout={handleLogout} />
+        <AdminSidebar active={active} setActive={(value) => { setActive(value); setMobileOpen(false); }} handleLogout={handleLogout} badges={{ freeClasses: freeClassRequests.filter(r => r.status === "pending").length }} />
       </div>
 
       <div className="flex-1 min-w-0">
@@ -866,6 +915,90 @@ export default function Admin() {
                     ))}
                   </div>
                 )}
+              </div>
+            </div>
+          )}
+
+          {active === "freeClasses" && (
+            <div className="bg-zinc-950 border border-yellow-500/30 rounded-[2rem] p-6 shadow-2xl min-h-screen">
+              <div className="flex flex-wrap justify-between items-center gap-3 mb-2 border-b border-white/10 pb-6">
+                <div>
+                  <h1 className="text-3xl font-bold">Free Class <span className="text-yellow-400">Requests</span></h1>
+                  <p className="text-zinc-400 mt-1">Approve karne par student ko Day 1–3 ki free video classes khul jayengi.</p>
+                </div>
+                <div className="bg-black border border-white/10 px-4 py-2 rounded-xl flex gap-4 text-xs font-bold">
+                  <div>Total: <span className="text-yellow-400">{freeClassRequests.length}</span></div>
+                  <div>Pending: <span className="text-orange-400">{freeClassRequests.filter(r => r.status === "pending").length}</span></div>
+                  <div>Approved: <span className="text-green-400">{freeClassRequests.filter(r => r.status === "approved").length}</span></div>
+                </div>
+              </div>
+
+              {freeClassError && <div className="mb-4 bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-bold rounded-xl p-4">{freeClassError}</div>}
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="bg-black text-zinc-400 text-xs uppercase tracking-wider border-b border-white/10">
+                      <th className="p-4 font-semibold">Student</th>
+                      <th className="p-4 font-semibold">Email</th>
+                      <th className="p-4 font-semibold">Request Date</th>
+                      <th className="p-4 font-semibold">Status</th>
+                      <th className="p-4 font-semibold text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/10 text-sm">
+                    {freeClassRequests.length === 0 ? (
+                      <tr>
+                        <td colSpan="5" className="p-8 text-center text-zinc-500">Abhi tak koi free class request nahi hai.</td>
+                      </tr>
+                    ) : (
+                      freeClassRequests.map((r) => {
+                        const status = String(r.status || "pending").toLowerCase();
+                        const reqDate = r.requestedAt?.toDate
+                          ? r.requestedAt.toDate()
+                          : r.requestedAt
+                            ? new Date(r.requestedAt)
+                            : null;
+                        const dateText = reqDate && !Number.isNaN(reqDate.getTime())
+                          ? reqDate.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })
+                          : "—";
+                        return (
+                          <tr key={r.id} className="hover:bg-black/40 transition-colors">
+                            <td className="p-4 font-bold text-white">{r.name || "Student"}</td>
+                            <td className="p-4 text-xs text-zinc-300 break-all">{r.email || "—"}</td>
+                            <td className="p-4 text-xs text-zinc-400">{dateText}</td>
+                            <td className="p-4">
+                              <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${status === "approved" ? "bg-green-500/20 text-green-400 border border-green-500/30" : status === "rejected" ? "bg-red-500/20 text-red-400 border border-red-500/30" : "bg-orange-500/20 text-orange-400 border border-orange-500/30"}`}>
+                                {status}
+                              </span>
+                            </td>
+                            <td className="p-4 text-right">
+                              <div className="flex flex-col gap-2 items-end">
+                                {status !== "approved" && (
+                                  <button
+                                    disabled={freeClassActionId === r.id}
+                                    onClick={() => handleFreeClassAction(r, "approved")}
+                                    className="bg-green-500/10 text-green-400 hover:bg-green-500 hover:text-black disabled:opacity-50 border border-green-500/30 text-xs font-bold px-3 py-1.5 rounded-lg transition-all cursor-pointer"
+                                  >
+                                    {freeClassActionId === r.id ? "Working..." : "Approve"}
+                                  </button>
+                                )}
+                                {status !== "rejected" && (
+                                  <button
+                                    disabled={freeClassActionId === r.id}
+                                    onClick={() => handleFreeClassAction(r, "rejected")}
+                                    className="bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white disabled:opacity-50 border border-red-500/30 text-xs font-bold px-3 py-1.5 rounded-lg transition-all cursor-pointer"
+                                  >
+                                    Reject
+                                  </button>
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
+                  </tbody>
+                </table>
               </div>
             </div>
           )}
