@@ -74,61 +74,308 @@ const verifyToken = async (req, res, next) => {
   }
 };
 
-app.post("/create-order", async (req, res) => {
-  try {
-    const { amount, partnerId } = req.body;
-    const finalAmount = Number(amount);
-    if (!finalAmount || finalAmount < 1) return res.status(400).json({ success: false, message: "Invalid amount" });
+// ---------- Checkout plans (server-side price authority) ----------
+// Prices mirror the frontend plan cards. The client sends only
+// purchaseType + planId + optional couponCode; the amount is computed
+// here so a tampered client cannot buy a plan for ₹1. Entitlement
+// (purchases/memberships) is written here via Admin SDK after Razorpay
+// verification — Firestore rules deny client paid/active writes.
+const COURSE_PLANS = {
+  "basic": { planName: "Trading PDF & Cheat Sheets", price: 999 },
+  "premium": { planName: "Stock Scorcher Masterclass", price: 6999 },
+  "pro-mentorship": {
+    planName: "Pro Mentorship & Execution",
+    price: 9999,
+    membershipPlan: "1 Year VIP Membership",
+    membershipMonths: 12,
+  },
+};
+const MEMBERSHIP_PLANS = {
+  "monthly": { planName: "Monthly", price: 999, membershipMonths: 1 },
+  "yearly": { planName: "Yearly", price: 9999, membershipMonths: 12 },
+  // Frontend plan titles, accepted as aliases.
+  "Monthly": { planName: "Monthly", price: 999, membershipMonths: 1 },
+  "Yearly": { planName: "Yearly", price: 9999, membershipMonths: 12 },
+};
 
+function resolvePlan(purchaseType, planId) {
+  if (purchaseType === "course" && COURSE_PLANS[planId]) {
+    return { purchaseType, planId, ...COURSE_PLANS[planId] };
+  }
+  if (purchaseType === "membership" && MEMBERSHIP_PLANS[planId]) {
+    const plan = MEMBERSHIP_PLANS[planId];
+    return {
+      purchaseType,
+      planId: plan.planName.toLowerCase(),
+      planName: plan.planName,
+      price: plan.price,
+      membershipPlan: plan.planName,
+      membershipMonths: plan.membershipMonths,
+    };
+  }
+  return null;
+}
+
+function couponExpiryDate(coupon) {
+  const raw = coupon?.expiryDate;
+  if (!raw) return null;
+  if (typeof raw?.toDate === "function") return raw.toDate();
+  const text = String(raw).trim();
+  const dateOnly = text.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (dateOnly) {
+    return new Date(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3]), 23, 59, 59, 999);
+  }
+  const parsed = new Date(text);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
+// Returns { finalAmount, couponRef, couponCode } or throws with a
+// user-facing message. Mirrors frontend validateCoupon + discount math
+// (flat coupons subtract rupees, percentage coupons subtract percent).
+async function priceWithCoupon(plan, couponCode) {
+  const code = String(couponCode || "").trim().toUpperCase();
+  if (!code) return { finalAmount: plan.price, couponRef: null, couponCode: null };
+  let snapshot = await firestore.collection("coupons").where("code", "==", code).limit(1).get();
+  let couponDoc = snapshot.empty ? null : snapshot.docs[0];
+  if (!couponDoc) {
+    const byId = await firestore.collection("coupons").doc(code).get();
+    if (byId.exists) couponDoc = byId;
+  }
+  if (!couponDoc) throw new Error("Invalid coupon code");
+  const coupon = couponDoc.data();
+  if (coupon.active === false) throw new Error("This coupon is no longer active");
+  const expiry = couponExpiryDate(coupon);
+  if (expiry && expiry < new Date()) throw new Error("This coupon has expired");
+  const maxUses = Number(coupon.maxUses || 0);
+  if (maxUses > 0 && Number(coupon.usedCount || 0) >= maxUses) {
+    throw new Error("This coupon has reached its usage limit");
+  }
+  const minAmount = Number(coupon.minAmount || 0);
+  if (minAmount > 0 && plan.price < minAmount) {
+    throw new Error(`This coupon needs a minimum purchase of ₹${minAmount}`);
+  }
+  let finalAmount;
+  if (coupon.type === "flat") {
+    finalAmount = plan.price - Number(coupon.discount || coupon.discountAmount || coupon.amount || 0);
+  } else {
+    const percent = Number(coupon.discountPercent || coupon.discount || coupon.percentage || 0);
+    const flat = Number(coupon.discountAmount || coupon.amount || 0);
+    finalAmount = percent > 0 ? plan.price - (plan.price * percent) / 100 : plan.price - flat;
+  }
+  finalAmount = Math.max(0, Math.round(finalAmount));
+  return { finalAmount, couponRef: couponDoc.ref, couponCode: code };
+}
+
+app.post("/create-order", verifyToken, async (req, res) => {
+  try {
+    const { purchaseType, planId, couponCode, partnerId } = req.body;
+    const plan = resolvePlan(purchaseType, planId);
+    if (!plan) {
+      return res.status(400).json({ success: false, message: "Invalid plan. Page refresh karke dobara try karein." });
+    }
+    const { finalAmount, couponCode: appliedCoupon } = await priceWithCoupon(plan, couponCode);
+    if (!finalAmount || finalAmount < 1) {
+      return res.status(400).json({ success: false, message: "Invalid amount" });
+    }
     const order = await razorpay.orders.create({
       amount: Math.round(finalAmount * 100),
       currency: "INR",
       receipt: "receipt_" + Date.now(),
-      notes: { partnerId: partnerId || "" }
+      notes: {
+        uid: req.user.uid,
+        purchaseType: plan.purchaseType,
+        planId: plan.planId,
+        couponCode: appliedCoupon || "",
+        partnerId: partnerId || "",
+      },
     });
-    res.json({ ...order, finalAmount });
-  } catch (error) { res.status(500).json({ success: false, error: error.message }); }
+    res.json({ ...order, finalAmount, originalPrice: plan.price });
+  } catch (error) { res.status(400).json({ success: false, message: error.message }); }
 });
 
-app.post("/verify-payment", async (req, res) => {
+app.post("/verify-payment", verifyToken, async (req, res) => {
   try {
-    const { razorpay_order_id, razorpay_payment_id, razorpay_signature, email, amount, partnerId } = req.body;
+    const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
+    if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+      return res.status(400).json({ success: false, message: "Missing payment details" });
+    }
     const expectedSignature = crypto.createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
       .update(razorpay_order_id + "|" + razorpay_payment_id).digest("hex");
+    const sigOk = expectedSignature.length === String(razorpay_signature).length
+      && crypto.timingSafeEqual(Buffer.from(expectedSignature), Buffer.from(String(razorpay_signature)));
+    if (!sigOk) return res.status(400).json({ success: false, message: "Invalid Signature" });
 
-    if (expectedSignature !== razorpay_signature) return res.status(400).json({ success: false, message: "Invalid Signature" });
-
-    if (partnerId) {
-      try {
-        // Referral links carry the public SSC code (partnerId field);
-        // the partners doc id is the partner's uid. Resolve code -> doc.
-        let partnerRef = firestore.collection("partners").doc(partnerId);
-        const byCode = await firestore.collection("partners")
-          .where("partnerId", "==", partnerId).limit(1).get();
-        if (!byCode.empty) partnerRef = byCode.docs[0].ref;
-        const saleRef = firestore.collection("sales").doc(razorpay_order_id);
-
-        await firestore.runTransaction(async (transaction) => {
-          const partnerDoc = await transaction.get(partnerRef);
-          const saleDoc = await transaction.get(saleRef);
-
-          if (partnerDoc.exists && partnerDoc.data().status === "approved" && !saleDoc.exists) {
-            const commissionPercentage = partnerDoc.data().commissionPercentage || 20; 
-            const commissionAmount = (amount * commissionPercentage) / 100; 
-
-            transaction.set(saleRef, { orderId: razorpay_order_id, partnerId, partnerUid: partnerRef.id, amountPaid: amount, commissionAmount, commissionPercentage, timestamp: FieldValue.serverTimestamp(), status: "successful" });
-            transaction.update(partnerRef, {
-              walletBalance: (partnerDoc.data().walletBalance || 0) + commissionAmount,
-              totalEarned: (partnerDoc.data().totalEarned || 0) + commissionAmount,
-              totalSalesCount: (partnerDoc.data().totalSalesCount || 0) + 1,
-              updatedAt: FieldValue.serverTimestamp()
-            });
-          }
-        });
-      } catch (e) { console.error("Commission Error:", e); }
+    // Trust Razorpay's records, not the client's amount/plan claims.
+    const [order, payment] = await Promise.all([
+      razorpay.orders.fetch(razorpay_order_id),
+      razorpay.payments.fetch(razorpay_payment_id),
+    ]);
+    const paidAmount = Number(order.amount) / 100;
+    if (payment.order_id !== razorpay_order_id
+        || Number(payment.amount) !== Number(order.amount)
+        || !["captured", "authorized"].includes(payment.status)) {
+      return res.status(400).json({ success: false, message: "Payment not captured" });
     }
-    if (email) await sendPaymentEmail(email, amount, razorpay_payment_id);
-    return res.json({ success: true, paidAmount: amount, message: "Verified" });
+    const notes = order.notes || {};
+    if (notes.uid && notes.uid !== req.user.uid) {
+      return res.status(403).json({ success: false, message: "Payment belongs to another account" });
+    }
+    let plan = resolvePlan(notes.purchaseType, notes.planId);
+    if (!plan) {
+      // Order created before this backend deploy (notes carry no plan).
+      // Infer only from exact catalog amounts; anything else needs support.
+      const legacy = { 999: ["course", "basic"], 6999: ["course", "premium"], 9999: ["course", "pro-mentorship"] }[paidAmount];
+      if (legacy) plan = resolvePlan(legacy[0], legacy[1]);
+    }
+    if (!plan) {
+      return res.status(400).json({ success: false, message: "Plan pehchana nahi gaya. Payment ID ke saath support se sampark karein." });
+    }
+    const partnerId = notes.partnerId || req.body.partnerId || "";
+    const couponCode = notes.couponCode || "";
+    const uid = req.user.uid;
+    const email = req.user.email || "";
+    const nowIso = new Date().toISOString();
+
+    // Resolve partner + coupon refs before the transaction.
+    let partnerRef = null;
+    if (partnerId) {
+      partnerRef = firestore.collection("partners").doc(partnerId);
+      const byCode = await firestore.collection("partners")
+        .where("partnerId", "==", partnerId).limit(1).get();
+      if (!byCode.empty) partnerRef = byCode.docs[0].ref;
+    }
+    let couponRef = null;
+    if (couponCode) {
+      const byCode = await firestore.collection("coupons")
+        .where("code", "==", couponCode).limit(1).get();
+      if (!byCode.empty) couponRef = byCode.docs[0].ref;
+      else {
+        const byId = await firestore.collection("coupons").doc(couponCode).get();
+        if (byId.exists) couponRef = byId.ref;
+      }
+    }
+
+    const paymentRef = firestore.collection("paymentRecords").doc(razorpay_payment_id);
+    const purchaseRef = firestore.collection("purchases").doc(uid);
+    const membershipRef = firestore.collection("memberships").doc(uid);
+    const saleRef = firestore.collection("sales").doc(razorpay_order_id);
+
+    const result = await firestore.runTransaction(async (transaction) => {
+      const paymentDoc = await transaction.get(paymentRef);
+      if (paymentDoc.exists) {
+        if (paymentDoc.data().uid !== uid) throw new Error("Payment belongs to another account");
+        return { alreadyProcessed: true };
+      }
+      const membershipDoc = plan.membershipMonths ? await transaction.get(membershipRef) : null;
+      const partnerDoc = partnerRef ? await transaction.get(partnerRef) : null;
+      const saleDoc = partnerRef ? await transaction.get(saleRef) : null;
+      const couponDoc = couponRef ? await transaction.get(couponRef) : null;
+
+      transaction.set(paymentRef, {
+        uid, email,
+        orderId: razorpay_order_id,
+        paymentId: razorpay_payment_id,
+        purchaseType: plan.purchaseType,
+        planId: plan.planId,
+        paidAmount,
+        appliedCoupon: couponCode || null,
+        referredBy: partnerId || null,
+        status: "paid",
+        verifiedAt: FieldValue.serverTimestamp(),
+      });
+
+      if (plan.purchaseType === "course") {
+        transaction.set(purchaseRef, {
+          uid,
+          email,
+          planId: plan.planId,
+          planName: plan.planName,
+          originalPrice: plan.price,
+          paidAmount,
+          course: paidAmount,
+          appliedCoupon: couponCode || null,
+          referredBy: partnerId || null,
+          paymentId: razorpay_payment_id,
+          orderId: razorpay_order_id,
+          purchased: true,
+          paymentStatus: "paid",
+          purchasedAt: nowIso,
+        }, { merge: true });
+      }
+
+      if (plan.membershipMonths) {
+        // Extend from current expiry if still active, else from now.
+        let base = new Date();
+        const existing = membershipDoc?.exists ? membershipDoc.data() : null;
+        const existingExpiry = existing?.expiryDate || existing?.expiresAt;
+        if (existing && String(existing.status || "").toLowerCase() === "active" && existingExpiry) {
+          const parsed = new Date(existingExpiry);
+          if (!Number.isNaN(parsed.getTime()) && parsed > base) base = parsed;
+        }
+        const expiry = new Date(base);
+        expiry.setMonth(expiry.getMonth() + plan.membershipMonths);
+        const membership = {
+          uid,
+          email,
+          plan: plan.membershipPlan,
+          status: "active",
+          expiresAt: expiry.toISOString(),
+          expiryDate: expiry.toISOString(),
+          purchasedAt: nowIso,
+          paymentId: razorpay_payment_id,
+          orderId: razorpay_order_id,
+        };
+        if (plan.purchaseType === "membership") {
+          membership.originalPrice = plan.price;
+          membership.paidAmount = paidAmount;
+          membership.appliedCoupon = couponCode || null;
+          membership.referredBy = partnerId || null;
+        }
+        transaction.set(membershipRef, membership, { merge: true });
+      }
+
+      if (couponDoc?.exists) {
+        transaction.update(couponRef, {
+          usedCount: Number(couponDoc.data().usedCount || 0) + 1,
+        });
+      }
+
+      if (partnerDoc?.exists && partnerDoc.data().status === "approved" && !saleDoc.exists) {
+        const commissionPercentage = partnerDoc.data().commissionPercentage || 20;
+        const commissionAmount = (paidAmount * commissionPercentage) / 100;
+        transaction.set(saleRef, {
+          orderId: razorpay_order_id,
+          paymentId: razorpay_payment_id,
+          buyerUid: uid,
+          partnerId,
+          partnerUid: partnerRef.id,
+          amountPaid: paidAmount,
+          commissionAmount,
+          commissionPercentage,
+          timestamp: FieldValue.serverTimestamp(),
+          status: "successful",
+        });
+        transaction.update(partnerRef, {
+          walletBalance: (partnerDoc.data().walletBalance || 0) + commissionAmount,
+          totalEarned: (partnerDoc.data().totalEarned || 0) + commissionAmount,
+          totalSalesCount: (partnerDoc.data().totalSalesCount || 0) + 1,
+          updatedAt: FieldValue.serverTimestamp(),
+        });
+      }
+      return { alreadyProcessed: false };
+    });
+
+    if (!result.alreadyProcessed && email) {
+      await sendPaymentEmail(email, paidAmount, razorpay_payment_id);
+    }
+    return res.json({
+      success: true,
+      paidAmount,
+      alreadyProcessed: result.alreadyProcessed,
+      purchaseType: plan.purchaseType,
+      planId: plan.planId,
+      message: "Verified",
+    });
   } catch (err) { res.status(500).json({ success: false, message: err.message }); }
 });
 
@@ -202,6 +449,91 @@ app.get("/api/partners/analytics/:partnerId", verifyToken, async (req, res) => {
     if (!partnerDoc.exists) return res.status(404).json({ error: "Not found" });
     res.status(200).json(partnerDoc.data());
   } catch (error) { res.status(500).json({ error: "Failed" }); }
+});
+
+// Legacy MemberDashboard affiliate withdrawal. Client Firestore writes to
+// withdrawals/affiliates are denied by rules, so this runs server-side in
+// one transaction (decrement pendingPayout + create pending request).
+app.post("/api/affiliates/withdraw", verifyToken, async (req, res) => {
+  try {
+    const amount = Number(req.body.amount);
+    const upiId = String(req.body.upiId || "").trim();
+    if (!amount || amount <= 0) return res.status(400).json({ error: "Invalid amount" });
+    if (amount < MIN_WITHDRAWAL_AMOUNT) {
+      return res.status(400).json({ error: `Minimum withdrawal amount is ₹${MIN_WITHDRAWAL_AMOUNT}` });
+    }
+    if (!/^[\w.\-]{2,}@[a-zA-Z][a-zA-Z0-9.\-]{1,}$/.test(upiId)) {
+      return res.status(400).json({ error: "Sahi UPI ID daalein (jaise naam@okhdfcbank)." });
+    }
+    const uid = req.user.uid;
+    const affiliateRef = firestore.collection("affiliates").doc(uid);
+    const userRef = firestore.collection("users").doc(uid);
+    const withdrawalRef = firestore.collection("withdrawals").doc();
+    await firestore.runTransaction(async (transaction) => {
+      const affiliateDoc = await transaction.get(affiliateRef);
+      const userDoc = await transaction.get(userRef);
+      if (!affiliateDoc.exists) throw new Error("Affiliate balance nahi mila.");
+      const pendingPayout = Number(affiliateDoc.data().pendingPayout || 0);
+      if (amount > pendingPayout) throw new Error("Amount exceeds your pending balance!");
+      const name = userDoc.exists
+        ? (userDoc.data().fullName || userDoc.data().displayName || "Partner")
+        : (req.user.name || "Partner");
+      transaction.update(affiliateRef, { pendingPayout: pendingPayout - amount });
+      transaction.set(withdrawalRef, {
+        uid,
+        partnerId: uid,
+        partnerName: name,
+        partnerEmail: req.user.email || "",
+        email: req.user.email || "",
+        name,
+        amount,
+        status: "pending",
+        source: "affiliate",
+        refundTarget: "affiliates.pendingPayout",
+        requestedAt: FieldValue.serverTimestamp(),
+        paymentMethod: "UPI",
+        payoutDetails: { upiId },
+      });
+    });
+    res.status(200).json({ message: "Requested", withdrawalId: withdrawalRef.id, status: "pending" });
+  } catch (error) { res.status(400).json({ error: error.message }); }
+});
+
+// Public-safe partner views. Full partner docs contain wallet/UPI/email/
+// phone/commission and Firestore rules cannot redact fields, so leaderboard
+// and profile read only these display-safe fields from the backend.
+function publicPartner(doc) {
+  const data = doc.data();
+  return {
+    partnerId: data.partnerId || "",
+    name: data.personalInfo?.name || "Partner",
+    totalSalesCount: Number(data.totalSalesCount || 0),
+  };
+}
+
+app.get("/api/partners/leaderboard", async (req, res) => {
+  try {
+    const snapshot = await firestore.collection("partners")
+      .where("status", "==", "approved").get();
+    const leaders = snapshot.docs
+      .map(publicPartner)
+      .filter((p) => p.partnerId && p.totalSalesCount > 0)
+      .sort((a, b) => b.totalSalesCount - a.totalSalesCount)
+      .slice(0, 10)
+      .map((p, index) => ({ ...p, rank: index + 1 }));
+    res.status(200).json(leaders);
+  } catch (error) { res.status(500).json({ error: "Failed to load leaderboard" }); }
+});
+
+app.get("/api/partners/public/:partnerId", async (req, res) => {
+  try {
+    const snapshot = await firestore.collection("partners")
+      .where("partnerId", "==", req.params.partnerId).limit(1).get();
+    if (snapshot.empty || snapshot.docs[0].data().status !== "approved") {
+      return res.status(404).json({ error: "Partner not found" });
+    }
+    res.status(200).json(publicPartner(snapshot.docs[0]));
+  } catch (error) { res.status(500).json({ error: "Failed to load partner" }); }
 });
 
 app.post("/api/partners/withdraw", verifyToken, async (req, res) => {
