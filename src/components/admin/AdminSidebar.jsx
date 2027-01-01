@@ -18,6 +18,7 @@ export default function AdminSidebar({
   active,
   setActive,
   handleLogout,
+  badges = {},
 }) {
   const navigate = useNavigate(); // Hook for navigating to the new page
 
@@ -46,6 +47,11 @@ export default function AdminSidebar({
       id: "students",
       icon: <FaUsers />,
       title: "Students",
+    },
+    {
+      id: "freeClasses",
+      icon: <FaVideo />,
+      title: "Free Classes",
     },
     {
       id: "analytics",
@@ -95,6 +101,11 @@ export default function AdminSidebar({
             >
               {item.icon}
               {item.title}
+              {badges[item.id] > 0 && (
+                <span className="ml-auto px-2 py-0.5 rounded-full bg-orange-500 text-white text-[10px] font-black">
+                  {badges[item.id]}
+                </span>
+              )}
             </button>
           ))}
 
