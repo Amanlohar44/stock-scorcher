@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { collection, query, where, getDocs } from 'firebase/firestore';
-import { db } from '../../firebase';
+import axios from 'axios';
+import { PARTNER_API_BASE_URL } from '../../utils/partner';
 
 export default function VerifiedProfile() {
   const { partnerId } = useParams();
@@ -12,15 +12,11 @@ export default function VerifiedProfile() {
   useEffect(() => {
     const fetchPartner = async () => {
       try {
-        const q = query(collection(db, "partners"), where("partnerId", "==", partnerId));
-        const snapshot = await getDocs(q);
-        
-        if (!snapshot.empty) {
-          const data = snapshot.docs[0].data();
-          if(data.status === 'approved') {
-            setPartner(data);
-          }
-        }
+        // Public-safe backend endpoint (approved partners only).
+        const { data } = await axios.get(
+          `${PARTNER_API_BASE_URL}/api/partners/public/${encodeURIComponent(partnerId)}`
+        );
+        if (data?.partnerId) setPartner(data);
       } catch (err) {
         console.error(err);
       } finally {
@@ -58,7 +54,7 @@ export default function VerifiedProfile() {
           <span className="text-4xl">🏆</span>
         </div>
 
-        <h1 className="text-2xl font-black text-white uppercase tracking-wider mb-1">{partner.personalInfo?.name}</h1>
+        <h1 className="text-2xl font-black text-white uppercase tracking-wider mb-1">{partner.name}</h1>
         <p className="text-zinc-400 text-xs font-mono mb-6">ID: {partner.partnerId}</p>
 
         <div className="bg-black border border-white/10 rounded-xl p-4 mb-8">
@@ -71,7 +67,7 @@ export default function VerifiedProfile() {
           onClick={handleBuyCourse}
           className="w-full bg-yellow-400 hover:bg-yellow-300 text-black font-black uppercase tracking-widest py-4 rounded-xl shadow-[0_0_20px_rgba(250,204,21,0.4)] transition-all transform hover:scale-105 active:scale-95"
         >
-          Enroll Now via {(partner.personalInfo?.name || "Partner").split(" ")[0]}
+          Enroll Now via {(partner.name || "Partner").split(" ")[0]}
         </button>
       </div>
     </div>

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { collection, query, orderBy, limit, getDocs } from 'firebase/firestore';
-import { db } from '../../firebase';
+import axios from 'axios';
+import { PARTNER_API_BASE_URL } from '../../utils/partner';
 import { useNavigate } from 'react-router-dom';
 
 export default function PartnerLeaderboard() {
@@ -11,11 +11,10 @@ export default function PartnerLeaderboard() {
   useEffect(() => {
     const fetchLeaderboard = async () => {
       try {
-        const q = query(collection(db, "partners"), orderBy("totalSalesCount", "desc"), limit(10));
-        const snapshot = await getDocs(q);
-        const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-        // Filter out pending or 0 sales
-        setLeaders(data.filter(p => p.status === 'approved' && p.totalSalesCount > 0));
+        // Public-safe backend endpoint: name/code/sales only, never
+        // wallet/UPI/email/commission (rules deny full partner doc reads).
+        const { data } = await axios.get(`${PARTNER_API_BASE_URL}/api/partners/leaderboard`);
+        setLeaders(Array.isArray(data) ? data : []);
       } catch (err) {
         console.error(err);
       } finally {
@@ -42,7 +41,7 @@ export default function PartnerLeaderboard() {
             <div className="space-y-4">
               {leaders.map((leader, index) => (
                 <div 
-                  key={leader.id} 
+                  key={leader.partnerId} 
                   onClick={() => navigate(`/partner/${leader.partnerId}`)}
                   className={`flex items-center justify-between p-4 md:p-6 rounded-2xl border transition-all cursor-pointer
                     ${index === 0 ? 'bg-yellow-400/10 border-yellow-400 shadow-[0_0_15px_rgba(250,204,21,0.2)]' : 
@@ -56,9 +55,9 @@ export default function PartnerLeaderboard() {
                       #{index + 1}
                     </div>
                     <div>
-                      <h3 className="font-bold text-lg md:text-xl text-white">{leader.personalInfo?.name}</h3>
+                      <h3 className="font-bold text-lg md:text-xl text-white">{leader.name}</h3>
                       <div className="flex items-center gap-2 mt-1">
-                        <span className="text-[10px] md:text-xs font-black uppercase text-yellow-400 tracking-wider">Commission: {leader.commissionPercentage || 20}%</span>
+                        <span className="text-[10px] md:text-xs font-black uppercase text-yellow-400 tracking-wider">Verified Growth Partner</span>
                       </div>
                     </div>
                   </div>
