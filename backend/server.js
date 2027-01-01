@@ -100,18 +100,23 @@ app.post("/verify-payment", async (req, res) => {
 
     if (partnerId) {
       try {
-        const partnerRef = firestore.collection("partners").doc(partnerId);
+        // Referral links carry the public SSC code (partnerId field);
+        // the partners doc id is the partner's uid. Resolve code -> doc.
+        let partnerRef = firestore.collection("partners").doc(partnerId);
+        const byCode = await firestore.collection("partners")
+          .where("partnerId", "==", partnerId).limit(1).get();
+        if (!byCode.empty) partnerRef = byCode.docs[0].ref;
         const saleRef = firestore.collection("sales").doc(razorpay_order_id);
 
         await firestore.runTransaction(async (transaction) => {
           const partnerDoc = await transaction.get(partnerRef);
           const saleDoc = await transaction.get(saleRef);
-          
-          if (partnerDoc.exists && !saleDoc.exists) {
+
+          if (partnerDoc.exists && partnerDoc.data().status === "approved" && !saleDoc.exists) {
             const commissionPercentage = partnerDoc.data().commissionPercentage || 20; 
             const commissionAmount = (amount * commissionPercentage) / 100; 
 
-            transaction.set(saleRef, { orderId: razorpay_order_id, partnerId, amountPaid: amount, commissionAmount, timestamp: FieldValue.serverTimestamp(), status: "successful" });
+            transaction.set(saleRef, { orderId: razorpay_order_id, partnerId, partnerUid: partnerRef.id, amountPaid: amount, commissionAmount, commissionPercentage, timestamp: FieldValue.serverTimestamp(), status: "successful" });
             transaction.update(partnerRef, {
               walletBalance: (partnerDoc.data().walletBalance || 0) + commissionAmount,
               totalEarned: (partnerDoc.data().totalEarned || 0) + commissionAmount,
@@ -133,6 +138,10 @@ app.post("/api/partners/apply", verifyToken, async (req, res) => {
     const { uid, email, fullName, phone, promotionMethod, payoutDetails } = req.body;
     if (req.user.uid !== uid) return res.status(403).json({ error: "Forbidden" });
     const partnerRef = firestore.collection("partners").doc(uid);
+    const existing = await partnerRef.get();
+    if (existing.exists) {
+      return res.status(200).json({ message: "Already applied", status: existing.data().status });
+    }
     const shortUid = uid.substring(0, 6).toUpperCase();
     await partnerRef.set({
       uid, email, personalInfo: { name: fullName }, phone, promotionMethod, payoutDetails,
@@ -162,7 +171,15 @@ app.get("/api/partners/status/:uid", verifyToken, async (req, res) => {
 
 app.get("/api/partners/analytics/:partnerId", verifyToken, async (req, res) => {
   try {
-    const partnerDoc = await firestore.collection("partners").doc(req.params.partnerId).get();
+    let partnerDoc = await firestore.collection("partners").doc(req.params.partnerId).get();
+    if (!partnerDoc.exists) {
+      const byCode = await firestore.collection("partners")
+        .where("partnerId", "==", req.params.partnerId).limit(1).get();
+      if (!byCode.empty) partnerDoc = byCode.docs[0];
+    }
+    if (partnerDoc.exists && req.user.uid !== partnerDoc.id && req.user.email !== "stockscorcher@gmail.com") {
+      return res.status(403).json({ error: "Forbidden" });
+    }
     if (!partnerDoc.exists) return res.status(404).json({ error: "Not found" });
     res.status(200).json(partnerDoc.data());
   } catch (error) { res.status(500).json({ error: "Failed" }); }
@@ -172,6 +189,7 @@ app.post("/api/partners/withdraw", verifyToken, async (req, res) => {
   try {
     const partnerId = req.user.uid;
     const amount = Number(req.body.amount);
+    if (!amount || amount <= 0) return res.status(400).json({ error: "Invalid amount" });
     const partnerRef = firestore.collection("partners").doc(partnerId);
     
     await firestore.runTransaction(async (transaction) => {
