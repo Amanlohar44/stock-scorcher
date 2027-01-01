@@ -24,6 +24,7 @@ import { useNavigate } from "react-router-dom";
 
 import MemberSidebar from "../components/member/MemberSidebar";
 import MemberTopbar from "../components/member/MemberTopbar";
+import { compressImageToDataUrl } from "../utils/compressImage";
 
 export default function MemberProfile() {
   const navigate = useNavigate();
@@ -102,21 +103,16 @@ export default function MemberProfile() {
     }
   };
 
-  const handleImageUpload = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      if (file.size > 2 * 1024 * 1024) {
-        alert("Image size should be less than 2MB");
-        return;
-      }
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setProfile((prev) => ({
-          ...prev,
-          photoURL: reader.result,
-        }));
-      };
-      reader.readAsDataURL(file);
+  const handleImageUpload = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      // Firestore rules cap photoURL size, so compress/resize before save.
+      const photoURL = await compressImageToDataUrl(file);
+      setProfile((prev) => ({ ...prev, photoURL }));
+    } catch (err) {
+      alert(err.message || "Photo could not be processed. Please try another image.");
     }
   };
 
@@ -186,13 +182,20 @@ export default function MemberProfile() {
       <div className="min-h-screen bg-black text-white flex items-center justify-center">
         <div className="flex flex-col items-center space-y-4">
           <div className="h-10 w-10 animate-spin rounded-full border-2 border-yellow-400 border-t-transparent"></div>
-          <p className="text-yellow-400 text-xs font-bold tracking-wider uppercase animate-pulse">Loading Elite Profile...</p>
+          <p className="text-yellow-400 text-xs font-bold tracking-wider uppercase animate-pulse">Loading Profile...</p>
         </div>
       </div>
     );
   }
 
   const avatarImage = profile.photoURL || user?.photoURL;
+  const membershipExpiryRaw = membership?.expiryDate || membership?.expiresAt;
+  const membershipExpiry = membershipExpiryRaw
+    ? new Date(membershipExpiryRaw?.toDate ? membershipExpiryRaw.toDate() : membershipExpiryRaw)
+    : null;
+  const membershipActive =
+    ["active", "ACTIVE", "Active"].includes(membership?.status) &&
+    (!membershipExpiry || Number.isNaN(membershipExpiry.getTime()) || membershipExpiry > new Date());
 
   return (
     <div className="min-h-screen bg-black text-white flex overflow-x-hidden selection:bg-yellow-400 selection:text-black">
@@ -264,10 +267,10 @@ export default function MemberProfile() {
 
                     <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 pt-2">
                       <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-yellow-400/10 border border-yellow-400/20 text-yellow-400 text-xs font-bold uppercase tracking-wider">
-                        <FaCrown /> Pro Elite Member
+                        <FaCrown /> {membershipActive ? "Elite Member" : membership ? "Membership Expired" : "Free Account"}
                       </span>
                       <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-green-500/10 border border-green-500/20 text-green-400 text-xs font-bold uppercase tracking-wider">
-                        <FaShieldAlt /> Verified Account
+                        <FaShieldAlt /> {user?.emailVerified ? "Email Verified" : "Email Not Verified"}
                       </span>
                     </div>
                   </div>
@@ -426,20 +429,20 @@ export default function MemberProfile() {
                     <h3 className="text-lg font-black text-white flex items-center gap-2">
                       <FaShieldAlt className="text-yellow-400" /> Membership & Billing
                     </h3>
-                    <span className="text-xs font-bold text-green-400 bg-green-500/10 border border-green-500/20 px-3 py-1 rounded-full flex items-center gap-1">
-                      <FaCheckCircle /> Active Status
+                    <span className={`text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1 border ${membershipActive ? "text-green-400 bg-green-500/10 border-green-500/20" : "text-zinc-400 bg-zinc-500/10 border-zinc-500/20"}`}>
+                      <FaCheckCircle /> {membershipActive ? "Active" : membership ? "Expired" : "No Membership"}
                     </span>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                     <div className="bg-black/60 p-4 rounded-2xl border border-white/5 space-y-1">
                       <p className="text-zinc-500 font-semibold uppercase">Current Tier</p>
-                      <p className="font-black text-yellow-400">{membership?.plan || "StockScorcher Elite (₹9,999)"}</p>
+                      <p className="font-black text-yellow-400">{membership?.plan || "Free Account"}</p>
                     </div>
 
                     <div className="bg-black/60 p-4 rounded-2xl border border-white/5 space-y-1">
                       <p className="text-zinc-500 font-semibold uppercase">Payment ID / Hash</p>
-                      <p className="font-mono text-white truncate">{membership?.paymentId || "Gateway Provisioned"}</p>
+                      <p className="font-mono text-white truncate">{membership?.paymentId || "—"}</p>
                     </div>
                   </div>
                 </div>

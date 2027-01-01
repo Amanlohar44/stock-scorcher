@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { 
@@ -8,7 +8,8 @@ import {
   sendPasswordResetEmail,
   updateProfile,
   GoogleAuthProvider,
-  signInWithPopup
+  signInWithPopup,
+  onAuthStateChanged
 } from "firebase/auth";
 import { doc, setDoc, getDoc, serverTimestamp } from "firebase/firestore";
 import { auth, db } from "../firebase";
@@ -16,10 +17,10 @@ import { Loader2, KeyRound, CheckCircle2, Crown, GraduationCap, ArrowRight, X } 
 import "./Auth.css";
 import { motion, AnimatePresence } from "framer-motion";
 
-export default function Auth() {
+export default function Auth({ mode = "login" }) {
   const navigate = useNavigate();
-  const [isRightPanelActive, setIsRightPanelActive] = useState(false);
-  const [showForgot, setShowForgot] = useState(false);
+  const [isRightPanelActive, setIsRightPanelActive] = useState(mode === "signup");
+  const [showForgot, setShowForgot] = useState(mode === "forgot");
 
   // Login States
   const [loginEmail, setLoginEmail] = useState("");
@@ -50,16 +51,18 @@ export default function Auth() {
     ]);
 
     const courseData = courseSnap.exists() ? courseSnap.data() : null;
-    const hasCourse = courseData?.purchased === true && courseData?.paymentStatus === "paid";
+    const hasCourse =
+      courseData?.purchased === true &&
+      ["paid", "PAID", "Paid"].includes(courseData?.paymentStatus);
 
     const membershipData = membershipSnap.exists() ? membershipSnap.data() : null;
     let hasMembership = false;
 
-    if (membershipData?.status === "active") {
-      if (membershipData?.expiryDate) {
-        const expiryDate = new Date(membershipData.expiryDate);
-        const now = new Date();
-        hasMembership = expiryDate > now;
+    if (["active", "ACTIVE", "Active"].includes(membershipData?.status)) {
+      const expiryRaw = membershipData?.expiryDate || membershipData?.expiresAt;
+      if (expiryRaw) {
+        const expiryDate = new Date(expiryRaw?.toDate ? expiryRaw.toDate() : expiryRaw);
+        hasMembership = Number.isNaN(expiryDate.getTime()) || expiryDate > new Date();
       } else {
         hasMembership = true;
       }
@@ -89,6 +92,20 @@ export default function Auth() {
     // 4. NOTHING PURCHASED (Go to Home Page)
     navigate("/", { replace: true });
   };
+
+  // Already signed in? /login and /register should not show the form again.
+  const redirectChecked = useRef(false);
+  useEffect(() => {
+    if (mode === "forgot") return undefined;
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      if (user && !redirectChecked.current) {
+        redirectChecked.current = true;
+        verifyAndRedirectUser(user).catch(() => navigate("/", { replace: true }));
+      }
+    });
+    return () => unsubscribe();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode]);
 
   // --------------------------------
   // GOOGLE AUTH HANDLER
@@ -135,7 +152,7 @@ export default function Auth() {
     }
     try {
       setLoading(true);
-      const userCredential = await signInWithEmailAndPassword(auth, loginEmail, loginPassword);
+      const userCredential = await signInWithEmailAndPassword(auth, loginEmail.trim(), loginPassword);
       const user = userCredential.user;
 
       if (!user.emailVerified) {
@@ -163,6 +180,10 @@ export default function Auth() {
     e.preventDefault();
     if (!name.trim() || !signupEmail.trim() || !signupPassword || !confirmPassword) {
       alert("Please fill in all fields.");
+      return;
+    }
+    if (signupPassword.length < 6) {
+      alert("❌ Password kam se kam 6 characters ka hona chahiye.");
       return;
     }
     if (signupPassword !== confirmPassword) {
@@ -200,7 +221,7 @@ export default function Auth() {
     if (!forgotEmail) { alert("Please enter your email."); return; }
     try {
       setLoading(true);
-      await sendPasswordResetEmail(auth, forgotEmail);
+      await sendPasswordResetEmail(auth, forgotEmail.trim());
       setResetSubmitted(true);
     } catch (error) {
       alert(error.message);

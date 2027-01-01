@@ -759,7 +759,7 @@ export default function Home() {
               </span>
 
               <h2 className="text-4xl sm:text-5xl font-black tracking-tight mt-6">
-                What Our Students Are Saying
+                Course me kya seekhoge
               </h2>
             </motion.div>
 
@@ -772,19 +772,19 @@ export default function Home() {
             >
               {[
                 {
-                  name: "Manish Patel",
-                  course: "Price Action Mastery",
-                  text: "Aman sir explains support, resistance, and stop-loss placement very clearly. I finally stopped taking random emotional entries.",
+                  name: "Chart Reading",
+                  course: "Price Action Basics",
+                  text: "Support, resistance aur stop-loss placement saaf shabdon me — random emotional entries ki jagah samajhkar analysis.",
                 },
                 {
-                  name: "Priya Verma",
-                  course: "AI Scanner & Swing Track",
-                  text: "The risk management formulas and scanner workflow save me a lot of time after office hours. Everything is structured and easy to follow.",
+                  name: "Risk Management",
+                  course: "Position Sizing & Rules",
+                  text: "Trade se pehle quantity aur risk tay karna seekho, taaki ek galat setup account ko nuksan na pahunchaye.",
                 },
                 {
-                  name: "Vikram Rathore",
-                  course: "Swing & Intraday Masterclass",
-                  text: "Clean platform, practical chart examples, and honest mentorship without unrealistic profit promises. Worth it for serious learners.",
+                  name: "Honest Education",
+                  course: "No Tips, No Return Promises",
+                  text: "Koi buy/sell call ya profit ka vaada nahi — sirf structured seekh, practice aur discipline.",
                 },
               ].map((review, i) => (
                 <motion.div
@@ -827,7 +827,7 @@ export default function Home() {
                 to="/reviews"
                 className="group inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-zinc-400 hover:text-yellow-500 uppercase tracking-widest transition-colors"
               >
-                Read All Student Reviews
+                Apna Honest Review Likho
                 <ArrowRight
                   size={16}
                   className="group-hover:translate-x-1 transition-transform text-yellow-500"

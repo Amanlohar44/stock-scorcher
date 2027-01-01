@@ -230,7 +230,14 @@ export default function Blog() {
   }, [blogPosts]);
 
   const filteredPosts = useMemo(() => {
-    return gridPosts?.filter((post) => {
+    // With a single published article it is both featured and the only
+    // grid item; excluding it left "Latest Articles 0". Search/category
+    // views also search all posts, not just the non-featured ones.
+    const sourcePosts =
+      selectedCategory === 'All' && !searchQuery && blogPosts.length > 1
+        ? gridPosts
+        : blogPosts;
+    return sourcePosts?.filter((post) => {
       const matchesCategory = selectedCategory === 'All' || post?.category === selectedCategory;
       const matchesSearch =
         post?.title?.toLowerCase()?.includes(searchQuery?.toLowerCase()) ||
@@ -238,7 +245,7 @@ export default function Blog() {
         post?.category?.toLowerCase()?.includes(searchQuery?.toLowerCase());
       return matchesCategory && matchesSearch;
     });
-  }, [gridPosts, selectedCategory, searchQuery]);
+  }, [blogPosts, gridPosts, selectedCategory, searchQuery]);
 
   // Slice for Load More Pagination
   const displayedPosts = useMemo(() => {
@@ -359,23 +366,25 @@ export default function Blog() {
     if (!newsletterEmail) return;
     setSubscribeStatus('loading');
 
-    try {
-      if (db) {
-        await addDoc(collection(db, 'subscribers'), {
-          email: newsletterEmail.trim().toLowerCase(),
-          subscribedAt: serverTimestamp(),
-          source: 'Stock Scorcher Blog'
-        });
-      }
-    } catch (err) {
-      console.log('Firebase store fallback', err);
+    const cleanEmail = newsletterEmail.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanEmail)) {
+      setSubscribeStatus('error');
+      setTimeout(() => setSubscribeStatus('idle'), 4000);
+      return;
     }
-
-    setTimeout(() => {
+    try {
+      await addDoc(collection(db, 'subscribers'), {
+        email: cleanEmail,
+        subscribedAt: serverTimestamp(),
+        source: 'Stock Scorcher Blog'
+      });
       setSubscribeStatus('success');
       setNewsletterEmail('');
-      setTimeout(() => setSubscribeStatus('idle'), 4000);
-    }, 800);
+    } catch (err) {
+      console.error('Blog subscribe failed', err);
+      setSubscribeStatus('error');
+    }
+    setTimeout(() => setSubscribeStatus('idle'), 4000);
   };
 
   const schemaMarkup = {
@@ -842,10 +851,10 @@ export default function Blog() {
               <div className="absolute top-0 right-0 w-72 h-72 bg-[#EAB308]/10 rounded-full blur-3xl pointer-events-none" />
               
               <h3 className="text-2xl sm:text-4xl font-black text-white tracking-tight mb-4">
-                Never Miss a Market Setup with <span className="text-[#EAB308]">Stock Scorcher</span>
+                Weekly Learning Email from <span className="text-[#EAB308]">Stock Scorcher</span>
               </h3>
               <p className="text-neutral-400 text-sm sm:text-base max-w-xl mx-auto font-light leading-relaxed mb-8">
-                Join thousands of traders receiving exclusive weekly market breakdowns, risk strategies, and price action trade setups directly from Aman Lohar.
+                Har hafte ek practical market lesson email par pao — risk rules aur price action concepts, simple Hinglish me. No tips, no return promises.
               </p>
 
               {subscribeStatus === 'success' ? (
@@ -878,6 +887,9 @@ export default function Blog() {
                     )}
                   </button>
                 </form>
+              )}
+              {subscribeStatus === 'error' && (
+                <p role="alert" className="mt-4 text-sm font-semibold text-red-400">Subscribe nahi ho paya — sahi email daalkar dobara try karo.</p>
               )}
             </div>
           </section>

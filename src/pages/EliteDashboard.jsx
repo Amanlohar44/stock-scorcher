@@ -47,10 +47,15 @@ export default function EliteDashboard() {
           setMembership(memberSnap.data());
         }
 
-        // 2. Fetch Watchlist Count
-        const watchlistRef = collection(db, "users", currentUser.uid, "watchlist");
-        const watchlistSnap = await getDocs(watchlistRef);
-        setWatchlistCount(watchlistSnap.size);
+        // 2. Watchlist count from users/{uid}.watchlist field
+        const userSnap = await getDoc(doc(db, "users", currentUser.uid));
+        const fieldWatchlist = userSnap.exists() ? userSnap.data().watchlist : null;
+        if (Array.isArray(fieldWatchlist)) {
+          setWatchlistCount(fieldWatchlist.length);
+        } else {
+          const watchlistSnap = await getDocs(collection(db, "users", currentUser.uid, "watchlist"));
+          setWatchlistCount(watchlistSnap.size);
+        }
 
         // 3. Fetch Paper Trading Portfolio Balance
         const paperRef = doc(db, "paperTrading", currentUser.uid);
@@ -103,13 +108,13 @@ export default function EliteDashboard() {
             
             <div className="space-y-2 relative z-10">
               <div className="inline-flex items-center gap-2 rounded-full border border-yellow-400/30 bg-yellow-400/20 px-4 py-1 text-yellow-400 text-xs font-black uppercase tracking-wider">
-                <FaBolt className="text-yellow-400" /> StockScorcher Elite Terminal
+                <FaBolt className="text-yellow-400" /> Stock Scorcher Member Tools
               </div>
               <h1 className="text-2xl md:text-4xl font-black tracking-tight">
-                Elite Command Center 🚀
+                Member Command Center 🚀
               </h1>
               <p className="text-gray-300 text-xs sm:text-sm">
-                Your dedicated workspace for real-time market terminals, algorithmic scanners, and AI insights.
+                Market tools, scanners aur paper trading ke liye aapka workspace. Educational content only, not financial advice.
               </p>
             </div>
 
@@ -130,15 +135,13 @@ export default function EliteDashboard() {
               <h2 className="text-2xl md:text-3xl font-black text-yellow-400">
                 ₹{portfolioValue.toLocaleString("en-IN", { maximumFractionDigits: 2 })}
               </h2>
-              <p className="text-[10px] text-green-400 font-bold">Synced with active positions</p>
+              <p className="text-[10px] text-zinc-500 font-bold">Paper trading (virtual paisa)</p>
             </div>
 
             <div className="rounded-3xl border border-yellow-500/20 bg-zinc-950 p-6 shadow-xl space-y-2">
-              <p className="text-zinc-400 text-xs font-semibold uppercase tracking-wider">AI Scanner Engine</p>
-              <h2 className="text-2xl md:text-3xl font-black text-green-400 flex items-center gap-2">
-                <span className="h-3 w-3 rounded-full bg-green-400 animate-pulse" /> ONLINE
-              </h2>
-              <p className="text-[10px] text-zinc-500">Neural models operational</p>
+              <p className="text-zinc-400 text-xs font-semibold uppercase tracking-wider">Stock Scanner</p>
+              <h2 className="text-2xl md:text-3xl font-black text-white">Tools</h2>
+              <button onClick={() => navigate("/stock-scanner")} className="text-[11px] text-yellow-400 font-bold cursor-pointer">Scanner Kholo →</button>
             </div>
 
             <div className="rounded-3xl border border-yellow-500/20 bg-zinc-950 p-6 shadow-xl space-y-2">
@@ -146,23 +149,23 @@ export default function EliteDashboard() {
               <h2 className="text-2xl md:text-3xl font-black text-white">
                 {watchlistCount} Assets
               </h2>
-              <p className="text-[10px] text-yellow-400 font-semibold">Live price alerts active</p>
+              <button onClick={() => navigate("/watchlist")} className="text-[11px] text-yellow-400 font-bold cursor-pointer">Watchlist Dekho →</button>
             </div>
 
             <div className="rounded-3xl border border-yellow-500/20 bg-zinc-950 p-6 shadow-xl space-y-2">
               <p className="text-zinc-400 text-xs font-semibold uppercase tracking-wider">Membership Status</p>
               <h2 className="text-2xl md:text-3xl font-black text-green-400">
-                Pro Elite
+                {["active", "ACTIVE", "Active"].includes(membership?.status) ? (membership.plan || "Active") : membership ? "Expired" : "Free"}
               </h2>
-              <p className="text-[10px] text-zinc-500">Full institutional access</p>
+              <p className="text-[10px] text-zinc-500">{membership ? "Membership plan" : "Koi active membership nahi"}</p>
             </div>
           </div>
 
           {/* CORE TERMINAL SHORTCUT CARDS */}
           <div>
-            <h2 className="text-2xl font-black tracking-tight">Institutional Navigation Desks</h2>
+            <h2 className="text-2xl font-black tracking-tight">Tools & Desks</h2>
             <p className="text-gray-400 text-xs sm:text-sm mt-1">
-              Select any core module below to open its dedicated workspace.
+              Neeche koi bhi tool chunein.
             </p>
           </div>
 
@@ -179,9 +182,9 @@ export default function EliteDashboard() {
                   Open Page <FaArrowRight />
                 </span>
               </div>
-              <h3 className="text-xl font-black text-white">Live Market Terminal</h3>
+              <h3 className="text-xl font-black text-white">Market Terminal</h3>
               <p className="text-xs sm:text-sm text-zinc-400">
-                Advanced live candlestick charts, multi-timeframe indicators, and volume analytics.
+                Candlestick charts aur technical indicators ke saath market samjhein.
               </p>
             </div>
 
@@ -197,9 +200,9 @@ export default function EliteDashboard() {
                   Open Page <FaArrowRight />
                 </span>
               </div>
-              <h3 className="text-xl font-black text-white">Elite Stock Scanner</h3>
+              <h3 className="text-xl font-black text-white">Stock Scanner</h3>
               <p className="text-xs sm:text-sm text-zinc-400">
-                Filter high-probability breakouts, momentum, and value stocks instantly.
+                Price aur volume ke hisaab se stocks filter karke seekhein.
               </p>
             </div>
 
@@ -215,9 +218,9 @@ export default function EliteDashboard() {
                   Open Page <FaArrowRight />
                 </span>
               </div>
-              <h3 className="text-xl font-black text-white">AI Deep Analysis Engine</h3>
+              <h3 className="text-xl font-black text-white">AI Analysis</h3>
               <p className="text-xs sm:text-sm text-zinc-400">
-                Rule-based technical scanner alerts and risk parameters powered by neural network prediction.
+                Technical parameters par based analysis — seekhne ke liye, tips ke liye nahi.
               </p>
             </div>
           </div>

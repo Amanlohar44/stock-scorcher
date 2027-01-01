@@ -4,32 +4,7 @@ import { Star, MessageSquareQuote, CheckCircle2, User, Send, ShieldCheck, Sparkl
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function Reviews() {
-  const defaultReviews = [
-    {
-      id: 1,
-      name: "Manish Patel",
-      role: "Pro Member",
-      rating: 5,
-      comment: "Stock Scorcher ka course aur chart pattern module ekdam next-level hai! Meri trading accuracy ab kaafi improve ho gayi hai.",
-      date: "26 July 2026"
-    },
-    {
-      id: 2,
-      name: "Amit Verma",
-      role: "Pro Trader",
-      rating: 5,
-      comment: "Risk management aur swing trading ke concepts ne mera loss minimize kar diya. Best financial education platform!",
-      date: "24 July 2026"
-    },
-    {
-      id: 3,
-      name: "Pooja Rathore",
-      role: "Beginner Student",
-      rating: 5,
-      comment: "Maine zero se start kiya tha aur ab mai khud confidently chart analysis kar leti hoon. Thank you Stock Scorcher team!",
-      date: "20 July 2026"
-    }
-  ];
+  const defaultReviews = [];
 
   const [reviews, setReviews] = useState(() => {
     const saved = localStorage.getItem("stock_scorcher_reviews");
@@ -77,14 +52,14 @@ export default function Reviews() {
 
   // Calculate Average Rating
   const totalReviewsCount = reviews.length;
-  const averageRating = (
-    reviews.reduce((acc, curr) => acc + curr.rating, 0) / totalReviewsCount
-  ).toFixed(1);
+  const averageRating = totalReviewsCount
+    ? (reviews.reduce((acc, curr) => acc + Number(curr.rating || 0), 0) / totalReviewsCount).toFixed(1)
+    : "—";
 
   return (
     <>
       <Helmet>
-        <title>Student Reviews & Success Stories | Stock Scorcher</title>
+        <title>Learner Reviews | Stock Scorcher</title>
         <meta name="description" content="Read learner feedback on Stock Scorcher stock-market education, price action lessons, and risk management modules. Submit your own review." />
               <link rel="canonical" href="https://stockscorcher.com/reviews" />
       </Helmet>
@@ -112,13 +87,13 @@ export default function Reviews() {
               transition={{ delay: 0.1 }}
               className="mt-6 text-4xl sm:text-5xl md:text-6xl font-black tracking-tight text-white"
             >
-              Trusted by Traders,{" "}
+              Learner{" "}
               <span className="bg-gradient-to-r from-yellow-300 via-yellow-400 to-orange-400 bg-clip-text text-transparent">
-                Proven by Results
+                Feedback
               </span>
             </motion.h1>
             <p className="mt-4 max-w-2xl mx-auto text-base sm:text-lg text-zinc-400 font-light">
-              Read genuine experiences from our students or share your own success journey with Stock Scorcher.
+              Apna learning experience share karo. Reviews is device par save hote hain — hum nakli naam ya rating nahi dikhate.
             </p>
 
             {/* Stats Bar */}
@@ -138,7 +113,7 @@ export default function Reviews() {
               </div>
               <div className="h-4 w-[1px] bg-white/10 hidden sm:block" />
               <div className="text-xs text-zinc-400">
-                Based on <strong className="text-white font-bold">{totalReviewsCount} Verified Student Reviews</strong>
+                Based on <strong className="text-white font-bold">{totalReviewsCount} review{totalReviewsCount === 1 ? "" : "s"} is device par</strong>
               </div>
             </motion.div>
           </div>
@@ -161,7 +136,7 @@ export default function Reviews() {
                   <h3 className="text-lg font-extrabold text-white tracking-tight">
                     Add Your Review
                   </h3>
-                  <p className="text-xs text-zinc-400">Published instantly</p>
+                  <p className="text-xs text-zinc-400">Isi device par save hoga</p>
                 </div>
               </div>
 
@@ -171,7 +146,7 @@ export default function Reviews() {
                   animate={{ opacity: 1, scale: 1 }}
                   className="mt-6 p-4 rounded-2xl bg-yellow-400/10 border border-yellow-400/30 flex items-center gap-3 text-yellow-400 text-xs font-bold shadow-lg"
                 >
-                  <CheckCircle2 size={18} /> Review posted live successfully!
+                  <CheckCircle2 size={18} /> Review save ho gaya (is device par).
                 </motion.div>
               )}
 
@@ -211,7 +186,9 @@ export default function Reviews() {
                   >
                     <option value="5">⭐⭐⭐⭐⭐ (5/5 - Excellent)</option>
                     <option value="4">⭐⭐⭐⭐ (4/5 - Very Good)</option>
-                    <option value="3">⭐⭐⭐ (3/5 - Good)</option>
+                    <option value="3">⭐⭐⭐ (3/5 - Average)</option>
+                    <option value="2">⭐⭐ (2/5 - Below Average)</option>
+                    <option value="1">⭐ (1/5 - Poor)</option>
                   </select>
                 </div>
 
@@ -231,13 +208,19 @@ export default function Reviews() {
                   type="submit"
                   className="w-full py-3.5 rounded-2xl bg-yellow-400 hover:bg-yellow-300 text-black font-extrabold text-sm transition-all duration-300 shadow-[0_0_20px_rgba(250,204,21,0.25)] flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <Send size={16} /> Publish Review Live
+                  <Send size={16} /> Review Save Karo
                 </button>
               </form>
             </motion.div>
 
             {/* Right: Reviews List Grid */}
             <div className="lg:col-span-2 space-y-6">
+              {reviews.length === 0 && (
+                <div className="rounded-[2.5rem] border border-dashed border-white/15 bg-[#060606] p-10 text-center">
+                  <p className="text-lg font-extrabold text-white">Abhi koi review nahi hai</p>
+                  <p className="mt-2 text-sm text-zinc-400">Pehla honest review tum likho — course me kya accha laga, kya aur behtar ho sakta hai. Individual results alag hote hain; education profit ki guarantee nahi deti.</p>
+                </div>
+              )}
               <AnimatePresence>
                 {reviews.map((rev, index) => (
                   <motion.div
@@ -256,9 +239,6 @@ export default function Reviews() {
                         <div>
                           <h4 className="text-base font-extrabold text-white flex items-center gap-2">
                             {rev.name}
-                            <span className="text-[10px] text-green-400 bg-green-500/10 border border-green-500/30 px-2 py-0.5 rounded-full flex items-center gap-1 font-medium">
-                              <ShieldCheck size={12} /> Verified
-                            </span>
                           </h4>
                           <span className="text-xs font-medium text-yellow-400 bg-yellow-400/10 px-2.5 py-0.5 rounded-full border border-yellow-400/20 mt-1 inline-block">
                             {rev.role}

@@ -90,9 +90,16 @@ export default function MemberDashboard() {
         const memSnap = await getDoc(doc(db, "memberships", currentUser.uid));
         if (memSnap.exists()) setMembership(memSnap.data());
 
-        // 5. Fetch Watchlist Count
-        const watchSnap = await getDocs(collection(db, "users", currentUser.uid, "watchlist"));
-        setWatchlistCount(watchSnap.size);
+        // 5. Watchlist count: StockSearch saves to users/{uid}.watchlist
+        // field; older data may be in the watchlist subcollection.
+        const userSnap = await getDoc(doc(db, "users", currentUser.uid));
+        const fieldWatchlist = userSnap.exists() ? userSnap.data().watchlist : null;
+        if (Array.isArray(fieldWatchlist)) {
+          setWatchlistCount(fieldWatchlist.length);
+        } else {
+          const watchSnap = await getDocs(collection(db, "users", currentUser.uid, "watchlist"));
+          setWatchlistCount(watchSnap.size);
+        }
 
         // 6. Fetch Paper Trading Portfolio Value
         const paperSnap = await getDoc(doc(db, "paperTrading", currentUser.uid));
@@ -168,12 +175,36 @@ export default function MemberDashboard() {
     setTimeout(() => setToastMessage(''), 3000);
   };
 
-  const handleCopyLink = () => {
-    const link = `https://stockscorcher.com/?ref=ELITE_${user?.uid?.substring(0,6) || "USER"}`;
-    navigator.clipboard.writeText(link);
-    setCopiedLink(true);
-    showToast("Affiliate link copied!");
-    setTimeout(() => setCopiedLink(false), 2000);
+  const handleCopyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(userReferralLink);
+      setCopiedLink(true);
+      showToast("Link copied!");
+      setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      showToast("Copy nahi ho paya — link select karke manually copy karein.");
+    }
+  };
+
+  const downloadInvoice = (inv) => {
+    const lines = [
+      "Stock Scorcher — Payment Receipt",
+      "--------------------------------",
+      `Plan: ${inv.plan || "Membership"}`,
+      `Amount: Rs ${Number(inv.amount || 0).toLocaleString("en-IN")}`,
+      `Date: ${formatDate(inv.date)}`,
+      `Invoice ID: ${inv.id}`,
+      `Account: ${user?.email || ""}`,
+      "",
+      "Educational content only, not financial advice.",
+    ];
+    const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `stock-scorcher-invoice-${inv.id}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   const formatDate = (date) => {
@@ -184,8 +215,15 @@ export default function MemberDashboard() {
     } catch { return "N/A"; }
   };
 
-  const daysRemaining = membership?.expiryDate 
-    ? Math.ceil(( (membership.expiryDate.toDate ? membership.expiryDate.toDate() : new Date(membership.expiryDate)) - new Date()) / (1000 * 60 * 60 * 24)) 
+  const membershipExpiryRaw = membership?.expiryDate || membership?.expiresAt;
+  const membershipExpiry = membershipExpiryRaw
+    ? new Date(membershipExpiryRaw?.toDate ? membershipExpiryRaw.toDate() : membershipExpiryRaw)
+    : null;
+  const membershipActive =
+    ["active", "ACTIVE", "Active"].includes(membership?.status) &&
+    (!membershipExpiry || Number.isNaN(membershipExpiry.getTime()) || membershipExpiry > new Date());
+  const daysRemaining = membershipExpiry && !Number.isNaN(membershipExpiry.getTime())
+    ? Math.ceil((membershipExpiry - new Date()) / (1000 * 60 * 60 * 24))
     : null;
   const isExpiringSoon = daysRemaining !== null && daysRemaining <= 7 && daysRemaining >= 0;
 
@@ -198,10 +236,12 @@ export default function MemberDashboard() {
   }
 
   const currentDisplayName = userData?.fullName || user?.displayName || user?.email?.split("@")[0] || "Trader";
-  const userReferralLink = `https://stockscorcher.com/?ref=ELITE_${user?.uid?.substring(0,6) || "USER"}`;
+  // NOTE: commission only credits through the partner program link
+  // (SSC code from /partner/dashboard). This is just the site link.
+  const userReferralLink = "https://www.stockscorcher.com/";
 
   return (
-    <div className="flex h-screen bg-black text-white overflow-hidden selection:bg-red-500/30 relative">
+    <div className="flex h-screen max-w-full overflow-x-clip bg-black text-white overflow-hidden selection:bg-red-500/30 relative">
       
       <MemberSidebar open={openSidebar} setOpen={setOpenSidebar} />
 
@@ -214,7 +254,7 @@ export default function MemberDashboard() {
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-zinc-800/50">
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-1 bg-red-900/20 text-red-500 text-xs font-bold rounded-full uppercase tracking-widest mb-3 border border-red-900/30">
-                <Crown size={12} /> Elite Member
+                <Crown size={12} /> {membershipActive ? "Elite Member" : membership ? "Membership Expired" : "Free Account"}
               </div>
               <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
                 Hello, {currentDisplayName}
@@ -290,10 +330,13 @@ export default function MemberDashboard() {
                       <h3 className="text-2xl font-black text-white">{watchlistCount} Assets</h3>
                     </div>
                     <div className="bg-zinc-900/50 border border-zinc-800/50 rounded-2xl p-5">
-                      <p className="text-zinc-500 text-xs font-bold uppercase tracking-wider mb-1">AI Engine Status</p>
-                      <h3 className="text-2xl font-black text-green-500 flex items-center gap-2">
-                        <span className="w-2.5 h-2.5 bg-green-500 rounded-full animate-ping"></span> Active
+                      <p className="text-zinc-500 text-xs font-bold uppercase tracking-wider mb-1">Membership Status</p>
+                      <h3 className={`text-2xl font-black ${membershipActive ? "text-green-500" : "text-zinc-400"}`}>
+                        {membershipActive ? "Active" : membership ? "Expired" : "Free"}
                       </h3>
+                      {membershipActive && daysRemaining !== null && (
+                        <p className="text-[11px] text-zinc-500 mt-1">{daysRemaining} din baaki</p>
+                      )}
                     </div>
                   </div>
 
@@ -304,7 +347,7 @@ export default function MemberDashboard() {
                       <div>
                         <p className="text-red-500 text-sm font-bold uppercase tracking-wider mb-2">Current Plan</p>
                         <h2 className="text-3xl font-black text-white mb-6">
-                          {membership ? (membership.plan || "Scorcher Elite") : "Free Tier"}
+                          {membership ? `${membership.plan || "Scorcher Elite"}${membershipActive ? "" : " (Expired)"}` : "Free Tier"}
                         </h2>
                         <div className="grid grid-cols-2 gap-x-12 gap-y-4">
                           <div>
@@ -313,11 +356,11 @@ export default function MemberDashboard() {
                           </div>
                           <div>
                             <p className="text-zinc-500 text-xs font-medium mb-1">Valid Until</p>
-                            <p className="text-sm font-bold text-zinc-300">{membership?.expiryDate ? formatDate(membership.expiryDate) : "Lifetime"}</p>
+                            <p className="text-sm font-bold text-zinc-300">{membershipExpiry ? formatDate(membershipExpiry) : membership ? "—" : "N/A"}</p>
                           </div>
                         </div>
                       </div>
-                      <div className="flex flex-col gap-3 justify-center min-w-[200px]">
+                      <div className="flex flex-col gap-3 justify-center min-w-0 sm:min-w-[200px]">
                         <button onClick={() => navigate("/membership")} className="w-full py-3 bg-red-600 text-white rounded-xl font-bold text-sm hover:bg-red-700 transition-colors shadow-lg shadow-red-600/20">
                           {membership ? "Upgrade/Renew Plan" : "Unlock Elite Access"}
                         </button>
@@ -375,10 +418,13 @@ export default function MemberDashboard() {
                   {/* Link Generator */}
                   <div className="bg-zinc-900/30 border border-zinc-800/50 rounded-2xl p-6 sm:p-8">
                     <h3 className="text-lg font-bold text-white mb-2 flex items-center gap-2">
-                      <LinkIcon className="text-red-500" size={20} /> Your Affiliate Link
+                      <LinkIcon className="text-red-500" size={20} /> Website Link (Share Karne Ke Liye)
                     </h3>
-                    <p className="text-zinc-400 text-sm mb-6">Earn 30% recurring commission for every user who joins Elite through your link.</p>
+                    <p className="text-zinc-400 text-sm mb-6">Commission sirf partner program ke referral link (SSC code) se milta hai. Apna sahi link Partner Dashboard se lein — neeche wala sirf website ka link hai, isse commission credit nahi hoga.</p>
                     
+                    <button onClick={() => navigate("/partner/dashboard")} className="mb-4 px-5 py-2.5 bg-red-600 text-white rounded-xl font-bold text-sm hover:bg-red-700 transition-colors">
+                      Partner Dashboard — Mera Referral Link
+                    </button>
                     <div className="flex flex-col sm:flex-row gap-3">
                       <div className="flex-1 relative">
                         <input 
@@ -441,7 +487,7 @@ export default function MemberDashboard() {
                         </div>
                         <div className="flex items-center gap-6">
                           <span className="font-bold text-white">₹{Number(inv.amount).toLocaleString('en-IN')}</span>
-                          <button className="text-zinc-500 hover:text-white transition-colors p-2 bg-zinc-900 rounded-lg">
+                          <button onClick={() => downloadInvoice(inv)} title="Receipt download karo" className="text-zinc-500 hover:text-white transition-colors p-2 bg-zinc-900 rounded-lg cursor-pointer">
                             <Download size={18} />
                           </button>
                         </div>

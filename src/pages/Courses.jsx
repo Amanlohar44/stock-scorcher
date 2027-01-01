@@ -40,7 +40,7 @@ const plansList = [
     buttonClass: "bg-white text-black hover:bg-neutral-200",
     features: [
       "Instant PDF Download Access",
-      "High-Probability Setup Guides",
+      "Chart Setup Study Guides",
       "Risk Management Templates",
       "Lifetime Updates Included"
     ],
@@ -52,7 +52,7 @@ const plansList = [
     price: 6999,
     priceText: "₹6999",
     badge: "Most Popular",
-    description: "Complete institutional curriculum. Master naked charts, swing setups, and high-probability momentum execution.",
+    description: "Complete structured curriculum: charts, swing setups aur disciplined execution — education only, koi return promise nahi.",
     thumbnail: "https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?auto=format&fit=crop&q=80&w=600",
     theme: "text-white border-[#EAB308]/40 bg-[#050505] shadow-[0_0_50px_rgba(234,179,8,0.12)] hover:border-[#EAB308]/70",
     buttonClass: "bg-[#EAB308] text-black hover:bg-white",
@@ -87,6 +87,7 @@ const plansList = [
 export default function Courses() {
   const navigate = useNavigate();
   const [loadingPlanId, setLoadingPlanId] = useState(null);
+  const [openPhase, setOpenPhase] = useState(0);
 
   const [couponInputs, setCouponInputs] = useState({});
   const [appliedCoupons, setAppliedCoupons] = useState({});
@@ -312,7 +313,7 @@ handler: async function (response) {
               </motion.h1>
 
               <motion.p variants={fadeUp} className="text-base sm:text-xl text-neutral-400 max-w-2xl leading-relaxed font-light">
-                Choose your structured learning path, unlock professional PDF bundles, and gain institutional frameworks.
+                Choose your structured learning path, PDF notes aur structured learning frameworks ke saath seekho.
               </motion.p>
             </motion.div>
           </section>
@@ -487,6 +488,53 @@ handler: async function (response) {
                 );
               })}
             </motion.div>
+          </section>
+
+
+          {/* 21-day curriculum overview (static syllabus, no paid links) */}
+          <section className="pb-16 max-w-4xl mx-auto">
+            <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-white text-center">
+              21-Day Course me <span className="text-[#EAB308]">kya-kya hai?</span>
+            </h2>
+            <p className="mt-3 text-center text-sm sm:text-base text-neutral-400 font-light">
+              Structured modules, step-by-step. Day 1–3 pehle free classes me dekh sakte ho.
+            </p>
+            <div className="mt-10 space-y-3">
+              {[
+                { phase: "Phase 1 — Basics (Day 1–3, Free)", topics: ["Stock market basics aur market kaise kaam karta hai", "Charts aur candlesticks padhna", "Support, resistance aur risk ke basic rules"] },
+                { phase: "Phase 2 — Chart Skills", topics: ["Price action aur market structure", "Chart patterns aur trend samajhna", "Broker terminal ka practical use"] },
+                { phase: "Phase 3 — Risk & Discipline", topics: ["Risk management aur stop-loss planning", "Position sizing — kitni quantity leni hai", "Trading journal aur galtiyon se seekhna"] },
+                { phase: "Phase 4 — Analysis Practice", topics: ["Fundamental analysis ke basics (AI tools ke saath)", "Swing trading framework aur checklist", "Live doubt sessions me sawal-jawab"] },
+              ].map((item, i) => (
+                <div key={item.phase} className="rounded-2xl border border-white/10 bg-[#050505] overflow-hidden">
+                  <button
+                    onClick={() => setOpenPhase(openPhase === i ? null : i)}
+                    aria-expanded={openPhase === i}
+                    className="flex w-full items-center justify-between gap-4 p-5 sm:p-6 text-left cursor-pointer"
+                  >
+                    <span className="font-extrabold text-white text-sm sm:text-base">{item.phase}</span>
+                    <span className="text-[#EAB308] font-black text-lg leading-none">{openPhase === i ? "−" : "+"}</span>
+                  </button>
+                  {openPhase === i && (
+                    <ul className="px-5 sm:px-6 pb-6 space-y-2.5 border-t border-white/5 pt-4">
+                      {item.topics.map((topic) => (
+                        <li key={topic} className="flex items-start gap-3 text-sm text-neutral-300">
+                          <FaCheckCircle className="mt-0.5 shrink-0 text-[#EAB308]" />
+                          <span>{topic}</span>
+                        </li>
+                      ))}
+                      {i === 0 && (
+                        <li className="pt-2">
+                          <Link to="/free-classes" className="text-sm font-bold text-[#EAB308] hover:underline">
+                            Day 1–3 free classes ke liye request karo →
+                          </Link>
+                        </li>
+                      )}
+                    </ul>
+                  )}
+                </div>
+              ))}
+            </div>
           </section>
 
           <section className="mt-16 max-w-5xl mx-auto">

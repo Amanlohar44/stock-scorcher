@@ -24,6 +24,8 @@ export default function Dashboard() {
   const [hasPurchased, setHasPurchased] = useState(false);
   const [userTier, setUserTier] = useState(0); 
   const [hasMembership, setHasMembership] = useState(false);
+  const [entitlement, setEntitlement] = useState("none"); // paid | membership | pending | none | admin
+  const [modulesError, setModulesError] = useState("");
   const [loading, setLoading] = useState(true);
 
   const [progress, setProgress] = useState(0);
@@ -49,74 +51,108 @@ export default function Dashboard() {
       setUser(currentUser);
 
       try {
-        // 1. Check Purchase Status & Tier
-        const purchaseRef = doc(db, "purchases", currentUser.uid);
-        const purchaseSnap = await getDoc(purchaseRef);
+        const isAdmin = currentUser.email === "stockscorcher@gmail.com";
+        const [purchaseSnap, membershipSnap, progressSnap] = await Promise.all([
+          getDoc(doc(db, "purchases", currentUser.uid)),
+          getDoc(doc(db, "memberships", currentUser.uid)),
+          getDoc(doc(db, "progress", currentUser.uid)),
+        ]);
+
+        // Entitlement must match Firestore rules: paid course or active
+        // membership. A pending purchase doc alone unlocks nothing.
+        const purchaseData = purchaseSnap.exists() ? purchaseSnap.data() : null;
+        const paidCourse =
+          purchaseData?.purchased === true &&
+          ["paid", "PAID", "Paid"].includes(purchaseData?.paymentStatus);
+
+        const membershipData = membershipSnap.exists() ? membershipSnap.data() : null;
+        const expiryRaw = membershipData?.expiryDate || membershipData?.expiresAt;
+        const expiry = expiryRaw ? new Date(expiryRaw?.toDate ? expiryRaw.toDate() : expiryRaw) : null;
+        const activeMembership =
+          ["active", "ACTIVE", "Active"].includes(membershipData?.status) &&
+          (!expiry || Number.isNaN(expiry.getTime()) || expiry > new Date());
+        setHasMembership(activeMembership);
 
         let fetchedCompleted = [];
-        if (purchaseSnap.exists()) {
+        if (progressSnap.exists()) {
+          const data = progressSnap.data();
+          setLastLesson(Number.isInteger(data.currentLesson) ? data.currentLesson : 0);
+          fetchedCompleted = Array.isArray(data.completedLessons) ? data.completedLessons : [];
+        }
+
+        if (isAdmin) {
+          setEntitlement("admin");
           setHasPurchased(true);
-          const purchaseData = purchaseSnap.data();
-          
-          const tier = purchaseData.course || purchaseData.amount || purchaseData.planAmount || purchaseData.tier || 9999;
-          setUserTier(tier);
-
-          const progressRef = doc(db, "progress", currentUser.uid);
-          const progressSnap = await getDoc(progressRef);
-
-          if (progressSnap.exists()) {
-            const data = progressSnap.data();
-            const savedLesson = data.currentLesson || 0;
-            setLastLesson(savedLesson);
-            fetchedCompleted = data.completedLessons || [];
-            setCompletedLessons(fetchedCompleted);
-          }
+          setUserTier(9999);
+        } else if (paidCourse) {
+          setEntitlement("paid");
+          setHasPurchased(true);
+          const planTiers = { basic: 999, premium: 6999, "pro-mentorship": 9999 };
+          const numericTier = [purchaseData.originalPrice, purchaseData.course, purchaseData.amount, purchaseData.tier]
+            .map(Number)
+            .find((value) => Number.isFinite(value) && value >= 999);
+          setUserTier(planTiers[purchaseData.planId] || numericTier || 999);
+        } else if (activeMembership) {
+          setEntitlement("membership");
+          setHasPurchased(false);
+          setUserTier(0);
+        } else if (purchaseSnap.exists()) {
+          setEntitlement("pending");
+          setHasPurchased(false);
+          setUserTier(0);
         } else {
+          setEntitlement("none");
           setHasPurchased(false);
           setUserTier(0);
         }
 
-        // 2. Check Pro Membership Status
-        const membershipRef = doc(db, "memberships", currentUser.uid);
-        const membershipSnap = await getDoc(membershipRef);
-        if (membershipSnap.exists() && membershipSnap.data().status === "active") {
-          setHasMembership(true);
-        }
+        // Modules are entitled-only in Firestore rules; don't even query
+        // them for locked accounts (that only produced permission errors).
+        if (isAdmin || paidCourse || activeMembership) {
+          try {
+            const modulesSnapshot = await getDocs(collection(db, "modules"));
+            let fetchedModules = modulesSnapshot.docs.map((docItem) => ({
+              firebaseId: docItem.id,
+              ...docItem.data(),
+            }));
 
-        // 3. Fetch Admin Uploaded Modules
-        try {
-          const modulesSnapshot = await getDocs(collection(db, "modules"));
-          let fetchedModules = modulesSnapshot.docs.map((docItem, index) => ({
-            id: index,
-            firebaseId: docItem.id,
-            ...docItem.data(),
-          }));
+            fetchedModules.sort((a, b) => {
+              const dayA = Number(a.day);
+              const dayB = Number(b.day);
+              if (Number.isFinite(dayA) && Number.isFinite(dayB) && dayA !== dayB) return dayA - dayB;
+              return String(a.title || a.name || "").localeCompare(
+                String(b.title || b.name || ""),
+                undefined,
+                { numeric: true, sensitivity: "base" }
+              );
+            });
 
-          fetchedModules.sort((a, b) => {
-            const titleA = a.title || a.name || "";
-            const titleB = b.title || b.name || "";
-            return titleA.localeCompare(titleB, undefined, { numeric: true, sensitivity: 'base' });
-          });
-
-          fetchedModules = fetchedModules.map((mod, idx) => ({
-            ...mod,
-            id: idx,
-          }));
-
-          if (fetchedModules.length > 0) {
+            fetchedModules = fetchedModules.map((mod, idx) => ({ ...mod, id: idx }));
             setModulesList(fetchedModules);
-            setProgress(Math.round((fetchedCompleted.length / fetchedModules.length) * 100) || 0);
-          } else {
-            setModulesList([
-              { id: 0, title: "No Modules Uploaded Yet", videos: [], pdfs: [] }
-            ]);
-          }
-        } catch (err) {
-          console.error("Error fetching modules:", err);
-        }
 
+            const validCompleted = [...new Set(fetchedCompleted)]
+              .filter((idx) => Number.isInteger(idx) && idx >= 0 && idx < fetchedModules.length)
+              .sort((a, b) => a - b);
+            setCompletedLessons(validCompleted);
+            setProgress(
+              fetchedModules.length
+                ? Math.min(100, Math.round((validCompleted.length / fetchedModules.length) * 100))
+                : 0
+            );
+          } catch (err) {
+            console.error("Error fetching modules:", err);
+            setModulesError("Course modules load nahi ho paye. Page refresh karke dobara try karein.");
+            setCompletedLessons([]);
+            setProgress(0);
+          }
+        } else {
+          setModulesList([]);
+          setCompletedLessons([]);
+          setProgress(0);
+        }
       } catch (error) {
         console.error("Dashboard data fetch error:", error);
+        setModulesError("Dashboard data load nahi ho paya. Page refresh karke dobara try karein.");
       }
 
       setLoading(false);
@@ -147,13 +183,14 @@ export default function Dashboard() {
       setCompletedLessons(updatedCompleted);
       setLastLesson(nextLesson);
       
-      const newProgress = Math.round((updatedCompleted.length / modulesList.length) * 100);
+      const newProgress = Math.min(100, Math.round((updatedCompleted.length / modulesList.length) * 100));
       setProgress(newProgress);
 
       const progressRef = doc(db, "progress", user.uid);
       await setDoc(progressRef, {
         currentLesson: nextLesson,
         completedLessons: updatedCompleted,
+        lastWatchedAt: new Date(),
         updatedAt: new Date()
       }, { merge: true });
 
@@ -280,7 +317,7 @@ export default function Dashboard() {
                               <div>
                                 <div className="flex items-center justify-between mb-4">
                                   <span className="px-3 py-1 rounded-full bg-yellow-400/10 text-yellow-400 text-xs font-extrabold uppercase tracking-wider">
-                                    Day {idx + 1}
+                                    Day {Number(mod.day) || idx + 1}
                                   </span>
                                   {completedLessons.includes(idx) && (
                                     <span className="text-green-400 text-xs font-bold bg-green-500/10 px-2.5 py-1 rounded-full">
@@ -453,7 +490,7 @@ export default function Dashboard() {
                                   <div>
                                     <div className="flex items-center justify-between mb-4">
                                       <span className="px-3 py-1 rounded-full bg-yellow-400/10 text-yellow-400 text-xs font-extrabold uppercase tracking-wider">
-                                        Day {idx + 1}
+                                        Day {Number(mod.day) || idx + 1}
                                       </span>
                                       <span className="text-yellow-400 font-bold text-xs">🎥 {vids.length} Videos</span>
                                     </div>
@@ -613,6 +650,58 @@ export default function Dashboard() {
 
                     {active === "dashboard" && (
                       <div className="space-y-8">
+                        {modulesError && (
+                          <div className="bg-red-500/10 border border-red-500/30 rounded-3xl p-6 text-center space-y-3">
+                            <p className="text-red-300 text-sm font-semibold">{modulesError}</p>
+                            <button onClick={() => window.location.reload()} className="bg-yellow-400 text-black px-5 py-2 rounded-xl text-xs font-extrabold cursor-pointer">Refresh Karo</button>
+                          </div>
+                        )}
+                        {!modulesError && modulesList.length === 0 && (
+                          <div className="bg-[#060606] border border-yellow-500/20 rounded-3xl p-8 text-center space-y-2">
+                            <p className="text-3xl">📚</p>
+                            <h3 className="font-black text-white">Modules jald aa rahe hain</h3>
+                            <p className="text-zinc-400 text-xs">Abhi koi module upload nahi hai. Tab tak free classes dekh sakte ho.</p>
+                            <button onClick={() => navigate("/free-classes")} className="bg-yellow-400 text-black px-5 py-2 rounded-xl text-xs font-extrabold cursor-pointer">Free Classes Dekho</button>
+                          </div>
+                        )}
+                        {modulesList.length > 0 && (() => {
+                          const nextIdx = modulesList.findIndex((_, idx) => !completedLessons.includes(idx));
+                          const resumeIdx = nextIdx === -1 ? Math.min(lastLesson, modulesList.length - 1) : nextIdx;
+                          const resumeMod = modulesList[resumeIdx];
+                          const resumeVideos = getDayVideos(resumeMod);
+                          return (
+                            <div className="bg-gradient-to-r from-yellow-400/15 via-[#060606] to-[#060606] border border-yellow-500/40 rounded-3xl p-6 sm:p-8 shadow-xl">
+                              <p className="text-yellow-400 text-xs font-extrabold uppercase tracking-widest">
+                                {progress >= 100 ? "🎉 Course Complete" : completedLessons.length ? "▶ Continue Watching" : "▶ Start Learning"}
+                              </p>
+                              <h3 className="text-xl sm:text-2xl font-black text-white mt-2">
+                                Day {Number(resumeMod.day) || resumeIdx + 1}: {resumeMod.title || resumeMod.name || "Next Lesson"}
+                              </h3>
+                              <p className="text-zinc-400 text-xs mt-1">
+                                {completedLessons.length} of {modulesList.length} lessons complete
+                              </p>
+                              <div className="mt-4">
+                                <ProgressBar progress={progress} completedLessons={completedLessons} totalLessons={modulesList.length} />
+                              </div>
+                              <button
+                                onClick={() => {
+                                  setActive("courses");
+                                  setSelectedDay(resumeMod);
+                                  if (userTier >= 6999 && resumeVideos.length > 0) {
+                                    setCurrentVideo(resumeVideos[0].url || resumeVideos[0]);
+                                    setCurrentVideoTitle(resumeVideos[0].title || resumeMod.title || "Class Video");
+                                    setCurrentLessonIndex(resumeIdx);
+                                  } else {
+                                    setCurrentVideo(null);
+                                  }
+                                }}
+                                className="bg-yellow-400 text-black px-6 py-3 rounded-xl font-extrabold text-xs hover:bg-yellow-300 transition-all cursor-pointer"
+                              >
+                                {progress >= 100 ? "Dobara Dekho →" : completedLessons.length ? "Wahin Se Shuru Karo →" : "Pehla Lesson Shuru Karo →"}
+                              </button>
+                            </div>
+                          );
+                        })()}
                         {/* Live Statistics Cards */}
                         <DashboardStats 
                           modulesList={modulesList} 
@@ -630,22 +719,47 @@ export default function Dashboard() {
                     )}
                   </>
                 ) : (
-                  <div className="mt-8 max-w-2xl mx-auto bg-[#060606] border border-red-500/30 rounded-3xl p-8 sm:p-12 text-center shadow-2xl">
-                    <div className="h-16 w-16 mx-auto rounded-full bg-red-500/10 border border-red-500/20 flex items-center justify-center text-red-400 text-2xl font-bold mb-6">
-                      ❌
+                  <div className="mt-8 max-w-2xl mx-auto bg-[#060606] border border-yellow-500/30 rounded-3xl p-8 sm:p-12 text-center shadow-2xl">
+                    <div className="h-16 w-16 mx-auto rounded-full bg-yellow-400/10 border border-yellow-400/20 flex items-center justify-center text-2xl mb-6">
+                      {entitlement === "pending" ? "⏳" : entitlement === "membership" ? "👑" : "🔒"}
                     </div>
                     <h2 className="text-2xl sm:text-3xl font-black text-white">
-                      No Active Course Purchased
+                      {entitlement === "pending"
+                        ? "Payment Pending Hai"
+                        : entitlement === "membership"
+                        ? "Membership Active Hai"
+                        : "Course Abhi Unlock Nahi Hai"}
                     </h2>
                     <p className="text-zinc-400 text-sm sm:text-base mt-3 font-light leading-relaxed">
-                      Please enroll in a masterclass or membership plan to unlock your student dashboard features.
+                      {entitlement === "pending"
+                        ? "Aapka payment abhi confirm nahi hua hai. Payment complete hote hi course yahan khul jayega. Agar paisa kat gaya hai to kuch der baad page refresh karein."
+                        : entitlement === "membership"
+                        ? "Aapki membership active hai — member tools Member Dashboard me milenge. Course videos ke liye masterclass plan lein, ya pehle Day 1–3 free classes dekhein."
+                        : "Masterclass ya membership plan lekar course unlock karein. Pehle Day 1–3 free classes bhi dekh sakte hain."}
                     </p>
-                    <button
-                      onClick={() => navigate("/courses")}
-                      className="mt-8 inline-files items-center gap-2 bg-yellow-400 text-black px-8 py-3.5 rounded-xl font-extrabold text-sm hover:bg-yellow-300 transition-all shadow-[0_0_20px_rgba(250,204,21,0.25)] cursor-pointer"
-                    >
-                      💳 Explore & Buy Courses
-                    </button>
+                    {modulesError && <p className="text-red-300 text-xs mt-3">{modulesError}</p>}
+                    <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
+                      {(entitlement === "membership" || hasMembership) && (
+                        <button
+                          onClick={() => navigate("/member-dashboard")}
+                          className="bg-yellow-400 text-black px-8 py-3.5 rounded-xl font-extrabold text-sm hover:bg-yellow-300 transition-all cursor-pointer"
+                        >
+                          👑 Member Dashboard
+                        </button>
+                      )}
+                      <button
+                        onClick={() => navigate("/free-classes")}
+                        className="bg-zinc-800 text-white px-8 py-3.5 rounded-xl font-extrabold text-sm hover:bg-zinc-700 transition-all cursor-pointer"
+                      >
+                        🎓 Free Classes Dekho
+                      </button>
+                      <button
+                        onClick={() => navigate("/courses")}
+                        className="bg-yellow-400 text-black px-8 py-3.5 rounded-xl font-extrabold text-sm hover:bg-yellow-300 transition-all shadow-[0_0_20px_rgba(250,204,21,0.25)] cursor-pointer"
+                      >
+                        💳 Courses Dekho
+                      </button>
+                    </div>
                   </div>
                 )}
               </div>
