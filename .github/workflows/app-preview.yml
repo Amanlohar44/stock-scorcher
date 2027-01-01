@@ -93,34 +93,40 @@ jobs:
             adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml | grep -q "responding" && adb shell input tap 300 1355 || true; sleep 3
             adb shell screencap -p /sdcard/02-login.png; adb pull /sdcard/02-login.png screenshots/02-login.png
             # Tap Sign Up segment (right half of toggle), then fill name/email/password.
-            # Field centers measured from app-preview4/03-signup.png (1080x2400):
-            # Naam y=1150, Email y=1395, Password y=1640, Account Banao y=1845.
+            # Field centers: app-preview4/03-signup.png values shifted down
+            # ~135px for the system-bar insets fix (preview6 login toggle
+            # center y=1025 vs 890 before; 1080x2400):
+            # Toggle y=1025, Naam y=1280, Email y=1525, Password y=1770,
+            # Account Banao y=1975. Old taps missed the fields, so the
+            # keyevent 4 meant to dismiss the keyboard acted as BACK and
+            # exited the app to the launcher (preview6).
             # NOTE: do not use a shell variable for the email — the emulator
             # runner executes script lines separately, so $EMAIL was empty and
             # the email field stayed blank (validation dialog). Inline it.
-            adb shell input tap 810 890; sleep 3
-            adb shell input tap 540 1150; sleep 2; adb shell input text "TestStudent"; adb shell input keyevent 4; sleep 3
-            adb shell input tap 540 1395; sleep 2; adb shell input text "preview$(date +%s)@example.com"; adb shell input keyevent 4; sleep 3
-            adb shell input tap 540 1640; sleep 2; adb shell input text "test123456"; adb shell input keyevent 4; sleep 3
+            adb shell input tap 810 1025; sleep 3
+            adb shell input tap 540 1280; sleep 2; adb shell input text "TestStudent"; adb shell input keyevent 4; sleep 3
+            adb shell input tap 540 1525; sleep 2; adb shell input text "preview$(date +%s)@example.com"; adb shell input keyevent 4; sleep 3
+            adb shell input tap 540 1770; sleep 2; adb shell input text "test123456"; adb shell input keyevent 4; sleep 3
             # Verify fields via uiautomator; retry email once if still empty
-            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml | grep -q "example.com" || { echo "Email field empty, retrying"; adb shell input tap 540 1395; sleep 2; adb shell input text "preview$(date +%s)@example.com"; adb shell input keyevent 4; sleep 3; }
+            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml | grep -q "example.com" || { echo "Email field empty, retrying"; adb shell input tap 540 1525; sleep 2; adb shell input text "preview$(date +%s)@example.com"; adb shell input keyevent 4; sleep 3; }
             adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml | grep -o 'text="[^"]*"' | head -20 || true
             adb shell screencap -p /sdcard/03-signup.png; adb pull /sdcard/03-signup.png screenshots/03-signup.png
-            adb shell input tap 540 1845; sleep 15
+            adb shell input tap 540 1975; sleep 15
             adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml | grep -q "responding" && adb shell input tap 300 1355 || true; sleep 3
             adb shell screencap -p /sdcard/04-home.png; adb pull /sdcard/04-home.png screenshots/04-home.png
             adb shell input swipe 540 1800 540 700 400 || true; sleep 4
             adb shell screencap -p /sdcard/05-home-scroll.png; adb pull /sdcard/05-home-scroll.png screenshots/05-home-scroll.png
-            # Bottom nav (floating pill): Home 140, Courses 390, Free 640, Profile 890; y=2270
-            adb shell input tap 390 2270; sleep 5
+            # Bottom nav (floating pill): Home 140, Courses 390, Free 640, Profile 890;
+            # y=2220 (moved up ~50px by the system-bar insets fix, preview6)
+            adb shell input tap 390 2220; sleep 5
             adb shell screencap -p /sdcard/06-courses.png; adb pull /sdcard/06-courses.png screenshots/06-courses.png
             adb shell input swipe 540 1800 540 700 400 || true; sleep 4
             adb shell screencap -p /sdcard/07-courses-scroll.png; adb pull /sdcard/07-courses-scroll.png screenshots/07-courses-scroll.png
-            adb shell input tap 640 2270; sleep 5
+            adb shell input tap 640 2220; sleep 5
             adb shell screencap -p /sdcard/08-free.png; adb pull /sdcard/08-free.png screenshots/08-free.png
-            adb shell input tap 890 2270; sleep 5
+            adb shell input tap 890 2220; sleep 5
             adb shell screencap -p /sdcard/09-profile.png; adb pull /sdcard/09-profile.png screenshots/09-profile.png
-            adb shell input tap 140 2270; sleep 4
+            adb shell input tap 140 2220; sleep 4
             adb shell dumpsys activity activities | grep -m1 -i "topResumedActivity\|ResumedActivity" || true
             ls -lh screenshots/
 
