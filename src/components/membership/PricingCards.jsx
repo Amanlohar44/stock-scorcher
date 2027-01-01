@@ -2,7 +2,8 @@ import React, { useState } from "react";
 import { Crown, Check, ArrowRight, Tag, ShieldCheck, Zap } from "lucide-react";
 import axios from "axios";
 import { auth, db } from "../../firebase";
-import { getDoc, doc, collection, query, where, getDocs, setDoc } from "firebase/firestore";
+import { getDoc, doc, collection, query, where, getDocs, setDoc, updateDoc, increment } from "firebase/firestore";
+import { validateCoupon } from "../../utils/payments";
 import { useNavigate } from "react-router-dom";
 
 const plans = [
@@ -61,14 +62,17 @@ export default function PricingCards() {
       const querySnapshot = await getDocs(q);
 
       let couponData = null;
+      let couponId = null;
 
       if (!querySnapshot.empty) {
         couponData = querySnapshot.docs[0].data();
+        couponId = querySnapshot.docs[0].id;
       } else {
         const docRef = doc(db, "coupons", code);
         const docSnap = await getDoc(docRef);
         if (docSnap.exists()) {
           couponData = docSnap.data();
+          couponId = docSnap.id;
         }
       }
 
@@ -80,12 +84,22 @@ export default function PricingCards() {
         return;
       }
 
+      const planPrice = plans.find((p) => p.title === planTitle)?.price || 0;
+      const couponError = validateCoupon(couponData, planPrice);
+      if (couponError) {
+        setCouponMessages({
+          ...couponMessages,
+          [planTitle]: { text: couponError, type: "error" },
+        });
+        return;
+      }
+
       const discountPercent = couponData.discountPercent || couponData.discount || couponData.percentage || 0; 
       const discountAmount = couponData.discountAmount || couponData.amount || 0;
 
       setAppliedCoupons({
         ...appliedCoupons,
-        [planTitle]: { code, discountPercent, discountAmount },
+        [planTitle]: { code, couponId, discountPercent, discountAmount },
       });
       setCouponMessages({
         ...couponMessages,
@@ -194,6 +208,16 @@ export default function PricingCards() {
                   },
                   { merge: true }
                 );
+
+                if (appliedCoupons[planTitle]?.couponId) {
+                  try {
+                    await updateDoc(doc(db, "coupons", appliedCoupons[planTitle].couponId), {
+                      usedCount: increment(1),
+                    });
+                  } catch (couponErr) {
+                    console.error("Coupon usage update failed:", couponErr);
+                  }
+                }
 
                 await setDoc(
                   doc(db, "users", currentUser.uid),
