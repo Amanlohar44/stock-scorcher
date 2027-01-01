@@ -3175,10 +3175,10 @@ private void showCourses() {
         Button rrBtn = primaryBtn("Ratio Nikalo");
         rrBtn.setOnClickListener(v -> {
             double en = num(rrEntry), st = num(rrStop), tg = num(rrTarget);
-            double risk = Math.abs(en - st), reward = Math.abs(tg - en);
-            if (en <= 0 || risk <= 0 || reward <= 0) { rrOut.setText("Entry, stop loss aur target sahi likho."); return; }
-            double ratio = reward / risk;
-            rrOut.setText("Risk per share: " + money(risk) + "\nReward per share: " + money(reward)
+            double rrRisk = Math.abs(en - st), reward = Math.abs(tg - en);
+            if (en <= 0 || rrRisk <= 0 || reward <= 0) { rrOut.setText("Entry, stop loss aur target sahi likho."); return; }
+            double ratio = reward / rrRisk;
+            rrOut.setText("Risk per share: " + money(rrRisk) + "\nReward per share: " + money(reward)
                 + "\nRisk : Reward = 1 : " + String.format(Locale.ENGLISH, "%.2f", ratio)
                 + (ratio >= 2 ? "\nPlan ka ratio theek disha me hai — phir bhi guarantee kuch nahi."
                    : ratio >= 1 ? "\nRatio kam hai — plan dobara socho, jaldi mat karo."
