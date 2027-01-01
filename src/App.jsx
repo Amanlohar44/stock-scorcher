@@ -42,6 +42,8 @@ import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsAndConditions from "./pages/TermsAndConditions";
 import Reviews from "./pages/Reviews";
 
+import { captureReferralCode } from "./utils/partner";
+
 // Partner Network
 import PartnerDashboard from "./pages/partners/PartnerDashboard";
 import PartnerApply from "./pages/partners/PartnerApply";
@@ -58,18 +60,7 @@ function ReferralTracker() {
     const refCode = searchParams.get("ref");
 
     if (refCode) {
-      const expiryTime =
-        new Date().getTime() + 30 * 24 * 60 * 60 * 1000;
-
-      const referralData = {
-        code: refCode,
-        expiry: expiryTime,
-      };
-
-      localStorage.setItem(
-        "stock_scorcher_partner",
-        JSON.stringify(referralData)
-      );
+      captureReferralCode(refCode);
 
       console.log("✅ Partner Referral Tracked:", refCode);
     }
