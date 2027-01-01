@@ -1,8 +1,7 @@
 import axios from "axios";
-import { getStoredReferralCode } from "../utils/partner";
+import { getStoredReferralCode, PARTNER_API_BASE_URL } from "../utils/partner";
 
-import { auth, db } from "../firebase";
-import { doc, setDoc } from "firebase/firestore";
+import { auth } from "../firebase";
 import { useNavigate } from "react-router-dom";
 import {
   Crown,
@@ -15,7 +14,7 @@ import {
 export default function Pricing() {
   const navigate = useNavigate();
 
-  const handlePayment = async (amount) => {
+  const handlePayment = async (amount, planId, planName) => {
     try {
       const finalAmount = amount;
 
@@ -24,12 +23,24 @@ export default function Pricing() {
         finalAmount,
       });
 
+      const user = auth.currentUser;
+      if (!user) {
+        alert("Please login first to purchase.");
+        navigate("/login");
+        return;
+      }
+      const token = await user.getIdToken();
+      const authHeaders = { headers: { Authorization: `Bearer ${token}` } };
       const { data } = await axios.post(
-        "https://stock-scorcher-backend.onrender.com/create-order",
+        `${PARTNER_API_BASE_URL}/create-order`,
         {
+          purchaseType: "course",
+          planId,
+          planName,
           amount: finalAmount,
           partnerId: getStoredReferralCode(),
-        }
+        },
+        authHeaders
       );
 
       const options = {
@@ -59,65 +70,23 @@ export default function Pricing() {
               .querySelectorAll(".razorpay-container")
               .forEach((e) => e.remove());
 
+            // Backend verifies payment and writes entitlement itself.
             const verify = await axios.post(
-              "https://stock-scorcher-backend.onrender.com/verify-payment",
+              `${PARTNER_API_BASE_URL}/verify-payment`,
               {
                 razorpay_order_id: response.razorpay_order_id,
                 razorpay_payment_id: response.razorpay_payment_id,
                 razorpay_signature: response.razorpay_signature,
-                email: auth.currentUser?.email,
-                amount: finalAmount,
+                purchaseType: "course",
+                planId,
+                planName,
+                amount: data.finalAmount ?? finalAmount,
                 partnerId: getStoredReferralCode(),
-              }
+              },
+              authHeaders
             );
 
             if (verify.data.success) {
-              const user = auth.currentUser;
-
-              if (user) {
-                // 1. Save Course Purchase in 'purchases' collection with 'course' field set to amount
-                await setDoc(
-                  doc(db, "purchases", user.uid),
-                  {
-                    uid: user.uid,
-                    email: user.email,
-                    course: finalAmount,
-
-                    originalPrice: amount,
-                    paidAmount: finalAmount,
-
-                    referredBy: getStoredReferralCode(),
-                    purchased: true,
-                    paymentStatus: "paid",
-
-                    paymentId: response.razorpay_payment_id,
-                    orderId: response.razorpay_order_id,
-
-                    purchasedAt: new Date().toISOString(),
-                  },
-                  { merge: true }
-                );
-
-                // 2. BUNDLE OFFER: If user purchases the ₹9999 Pro Mentorship plan, grant 1-Year VIP Membership automatically
-                if (Number(finalAmount) === 9999) {
-                  const oneYearExpiry = new Date();
-                  oneYearExpiry.setFullYear(oneYearExpiry.getFullYear() + 1);
-
-                  await setDoc(
-                    doc(db, "memberships", user.uid),
-                    {
-                      uid: user.uid,
-                      email: user.email,
-                      plan: "1 Year VIP Membership",
-                      status: "active",
-                      expiresAt: oneYearExpiry.toISOString(),
-                      purchasedAt: new Date().toISOString(),
-                    },
-                    { merge: true }
-                  );
-                }
-              }
-
               alert("🎉 Payment Successful");
 
               navigate("/payment-success");
@@ -310,7 +279,7 @@ export default function Pricing() {
             </div>
 
             <button
-              onClick={() => handlePayment(6999)}
+              onClick={() => handlePayment(6999, "premium", "Stock Scorcher Masterclass")}
               className="mt-10 flex w-full items-center justify-center gap-2 rounded-2xl bg-yellow-400 py-4 text-lg font-bold text-black transition-all duration-300 hover:scale-[1.03] hover:bg-yellow-300 cursor-pointer"
             >
               Buy Now
@@ -380,7 +349,7 @@ export default function Pricing() {
             </div>
 
             <button
-              onClick={() => handlePayment(9999)}
+              onClick={() => handlePayment(9999, "pro-mentorship", "Pro Mentorship & Execution")}
               className="mt-10 flex w-full items-center justify-center gap-2 rounded-2xl bg-green-500 py-4 text-lg font-bold text-white transition-all duration-300 hover:scale-[1.03] hover:bg-green-400 cursor-pointer"
             >
               Buy Now
