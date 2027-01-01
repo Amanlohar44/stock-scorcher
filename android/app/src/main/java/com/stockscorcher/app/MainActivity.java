@@ -3,6 +3,9 @@ package com.stockscorcher.app;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.animation.ValueAnimator;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -81,6 +84,8 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
     private FrameLayout root;
     private FrameLayout content;
     private String tab = "Home";
+    private String selectedCategory = "Sab";
+    private String searchQuery = "";
     private boolean authSignup = false;
     private long lastBack = 0L;
 
@@ -88,9 +93,9 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
     private int pendingPrice;
 
     private static class Course {
-        final String id, name, desc, badge, meta; final int price, image;
-        Course(String id, String n, String d, int p, String b, String m, int im) {
-            this.id = id; name = n; desc = d; price = p; badge = b; meta = m; image = im;
+        final String id, name, desc, badge, meta, category, level; final int price, image, lessons;
+        Course(String id, String n, String d, int p, String b, String m, int im, String cat, String lvl, int les) {
+            this.id = id; name = n; desc = d; price = p; badge = b; meta = m; image = im; category = cat; level = lvl; lessons = les;
         }
     }
     private static class Plan {
@@ -103,13 +108,13 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
     private final Course[] courses = {
             new Course("basic", "Trading PDF & Cheat Sheets",
                     "Price-action notes, chart patterns aur risk-management guides — padhkar seekhne ke liye.",
-                    999, "NOTES", "PDF • Hindi + English", R.drawable.thumb_basic),
+                    999, "NOTES", "PDF • Hindi + English", R.drawable.thumb_basic, "Notes", "Beginner", 12),
             new Course("premium", "Stock Scorcher Masterclass",
                     "21-Day structured curriculum, recorded lessons ke saath. Basics se risk management tak, step by step.",
-                    6999, "MOST POPULAR", "21 Modules • Recorded Lessons", R.drawable.thumb_masterclass),
+                    6999, "MOST POPULAR", "21 Modules • Recorded Lessons", R.drawable.thumb_masterclass, "Chart", "Beginner to Intermediate", 21),
             new Course("pro-mentorship", "Pro Mentorship & Execution",
                     "Guided learning, live doubt sessions aur structured practice ke saath.",
-                    9999, "GUIDED", "Mentorship • Live Doubt Sessions", R.drawable.thumb_mentorship)
+                    9999, "GUIDED", "Mentorship • Live Doubt Sessions", R.drawable.thumb_mentorship, "Risk", "Intermediate", 21)
     };
     private final Plan[] plans = {
             new Plan("Monthly", "Learning tools, calculators aur practice features.", 999,
@@ -234,128 +239,197 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
     }
 
     // ---------- HOME ----------
-    private void showHome() {
+private void showHome() {
         shell("Home");
         LinearLayout p = page();
-        p.addView(eyebrow("NAMASTE 🙏"));
-        p.addView(bold("Hello, " + firstName(), 28, TEXT));
-        p.addView(txt("Aaj kya seekhna hai? Pehle seekho, phir samjho.", 14, MUTED));
+        LinearLayout greet = hRow(); greet.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout gt = new LinearLayout(this); gt.setOrientation(LinearLayout.VERTICAL);
+        gt.addView(eyebrow("NAMASTE 🙏  •  SEEKHNA SHURU KARO"));
+        gt.addView(bold("Hello, " + firstName(), 27, TEXT));
+        greet.addView(gt, new LinearLayout.LayoutParams(0,-2,1));
+        greet.addView(streakChip());
+        p.addView(greet);
+        p.addView(space(14));
+        p.addView(searchBar());
+        p.addView(space(14));
+        p.addView(categoryChips());
         p.addView(space(18));
-
-        // Hero: animated chart art + glass + gold glow
-        FrameLayout heroWrap = new FrameLayout(this);
-        LinearLayout hero = gradientCard();
-        hero.setPadding(dp(22), dp(22), dp(22), dp(20));
-        hero.addView(chip("✦  FREE • DAY 1-3", Color.BLACK, GOLD));
-        hero.addView(space(12));
-        hero.addView(bold("Stock Market\nshuru se seekho", 30, TEXT));
-        hero.addView(space(8));
-        hero.addView(txt("3 din ki free classes — basics, chart aur risk, asaan Hindi me. Koi tip nahi, sirf education.", 13.5f, Color.rgb(215, 219, 232)));
-        hero.addView(space(16));
-        Button heroBtn = primaryBtn("Free Classes Shuru Karo  →");
-        heroBtn.setOnClickListener(v -> showTab("Free"));
-        hero.addView(heroBtn, new LinearLayout.LayoutParams(-1, dp(54)));
-        heroWrap.addView(hero, new FrameLayout.LayoutParams(-1, -2));
-        ChartView chart = new ChartView(this);
-        chart.setAlpha(0.38f);
-        FrameLayout.LayoutParams chartLp = new FrameLayout.LayoutParams(-1, dp(150), Gravity.BOTTOM);
-        chartLp.setMargins(dp(6), 0, dp(6), dp(64));
-        heroWrap.addView(chart, chartLp);
-        p.addView(heroWrap);
-        p.addView(space(14));
-        p.addView(statsRow());
-        p.addView(space(14));
-        p.addView(dailyLessonCard());
+        p.addView(continueLearningCard());
         p.addView(space(22));
-
-        // Quick actions 2x2
-        p.addView(sectionHead("Quick Start", null, null));
-        p.addView(space(10));
-        LinearLayout row1 = hRow();
-        row1.addView(quickCard("▶", "Free Classes", "Day 1-3 free", () -> showTab("Free")), halfLp(false));
-        row1.addView(quickCard("✎", "Revision Quiz", "Har Day ke baad", () -> openUrl(DASH_URL)), halfLp(true));
-        p.addView(row1);
-        p.addView(space(10));
-        LinearLayout row2 = hRow();
-        row2.addView(quickCard("▤", "Beginner Notes", "Padhkar seekho", () -> openUrl(DASH_URL)), halfLp(false));
-        row2.addView(quickCard("☰", "Blog", "Roz ke articles", this::showBlog), halfLp(true));
-        p.addView(row2);
-        p.addView(space(24));
-
-        p.addView(sectionHead("Tumhara Learning Path", null, null));
-        p.addView(space(10));
-        p.addView(learningPath());
-        p.addView(space(24));
-
-        // Featured courses
-        p.addView(sectionHead("Featured Courses", "Sab dekho", () -> showTab("Courses")));
+        p.addView(sectionHead("My Learning", "Sab dekho", this::showMyLearning));
         p.addView(space(10));
         HorizontalScrollView slider = new HorizontalScrollView(this);
-        slider.setHorizontalScrollBarEnabled(false);
-        slider.setClipToPadding(false);
-        LinearLayout cards = new LinearLayout(this);
-        cards.setOrientation(LinearLayout.HORIZONTAL);
+        slider.setHorizontalScrollBarEnabled(false); slider.setClipToPadding(false);
+        LinearLayout cards = new LinearLayout(this); cards.setOrientation(LinearLayout.HORIZONTAL);
         cards.setPadding(0, dp(2), dp(16), dp(10));
+        LinearLayout.LayoutParams flp = new LinearLayout.LayoutParams(dp(300), -2); flp.setMargins(0,0,dp(12),0);
+        cards.addView(freeCourseCard(), flp);
         for (Course c : courses) {
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(272), -2);
-            lp.setMargins(0, 0, dp(12), 0);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(300), -2); lp.setMargins(0,0,dp(12),0);
             cards.addView(courseCard(c, true), lp);
         }
-        slider.addView(cards);
-        p.addView(slider);
-        p.addView(space(14));
-
-        // Access status
-        p.addView(sectionHead("Tumhara Access", null, null));
-        p.addView(space(10));
-        LinearLayout access = card();
-        TextView courseLine = statusLine("Course", "Check ho raha hai…");
-        TextView memberLine = statusLine("Membership", "Check ho raha hai…");
-        access.addView(courseLine);
-        access.addView(divider());
-        access.addView(memberLine);
-        p.addView(access);
-        p.addView(space(20));
-
-        // Membership banner
-        LinearLayout banner = card();
-        banner.addView(eyebrow("MEMBERSHIP"));
-        banner.addView(bold("Tools + Practice + Live Doubt", 19, TEXT));
-        banner.addView(txt("Calculators, paper-trading practice aur live doubt sessions — membership ke saath.", 13, MUTED));
-        banner.addView(space(12));
-        Button bannerBtn = secondaryBtn("Membership Plans Dekho");
-        bannerBtn.setOnClickListener(v -> showTab("Courses"));
-        banner.addView(bannerBtn, new LinearLayout.LayoutParams(-1, dp(50)));
-        p.addView(banner);
-        p.addView(space(22));
-
-        // Social
-        p.addView(sectionHead("Follow Karo", null, null));
-        p.addView(space(10));
-        LinearLayout social = hRow();
-        String[] names = {"Instagram", "YouTube", "Telegram"};
-        for (int i = 0; i < names.length; i++) {
-            final String s = names[i];
-            Button b = secondaryBtn(s);
-            b.setGravity(Gravity.CENTER);
-            b.setOnClickListener(v -> openSocial(s));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(48), 1);
-            if (i > 0) lp.setMargins(dp(8), 0, 0, 0);
-            social.addView(b, lp);
-        }
-        p.addView(social);
-        p.addView(space(18));
-        TextView foot = txt("Educational content only, not financial advice.\nNo tips • No return promises", 11, MUTED);
-        foot.setGravity(Gravity.CENTER);
-        foot.setLineSpacing(dp(3), 1f);
-        p.addView(foot);
-
-        content.addView(scroll(p));
-        animatePage(p);
-        loadAccess(courseLine, memberLine);
+        slider.addView(cards); p.addView(slider);
+        p.addView(space(16));
+        // Hero free banner
+        FrameLayout heroWrap = new FrameLayout(this);
+        LinearLayout hero = gradientCard(); hero.setPadding(dp(22),dp(22),dp(22),dp(20));
+        hero.addView(chip("✦  FREE • DAY 1-3 CLASSES", Color.BLACK, GOLD)); hero.addView(space(12));
+        hero.addView(bold("Stock Market\nshuru se seekho", 30, TEXT)); hero.addView(space(8));
+        hero.addView(txt("3 din ki free classes — basics, chart aur risk, asaan Hindi me. Koi tip nahi, sirf education.",13.5f,Color.rgb(215,219,232)));
+        hero.addView(space(16));
+        Button heroBtn = primaryBtn("Free Classes Shuru Karo  →"); heroBtn.setOnClickListener(v->showTab("Free"));
+        hero.addView(heroBtn,new LinearLayout.LayoutParams(-1,dp(54)));
+        heroWrap.addView(hero,new FrameLayout.LayoutParams(-1,-2));
+        ChartView chart=new ChartView(this); chart.setAlpha(0.32f);
+        FrameLayout.LayoutParams chartLp=new FrameLayout.LayoutParams(-1,dp(140),Gravity.BOTTOM);
+        chartLp.setMargins(dp(6),0,dp(6),dp(64)); heroWrap.addView(chart,chartLp);
+        p.addView(heroWrap); p.addView(space(14)); p.addView(statsRow()); p.addView(space(22));
+        p.addView(sectionHead("Popular Courses", "Sab dekho", ()->showTab("Courses"))); p.addView(space(10));
+        for (Course c: courses) { p.addView(courseCard(c,false)); p.addView(space(14)); }
+        p.addView(space(8)); p.addView(instructorCard()); p.addView(space(20));
+        p.addView(dailyLessonCard()); p.addView(space(22));
+        p.addView(sectionHead("Tumhara Learning Path", null, null)); p.addView(space(10)); p.addView(learningPath()); p.addView(space(22));
+        LinearLayout row1=hRow();
+        row1.addView(quickCard("✎","Revision Quiz","Har Day ke baad",()->openUrl(DASH_URL)),halfLp(false));
+        row1.addView(quickCard("☰","Blog","Roz ke articles",this::showBlog),halfLp(true));
+        p.addView(row1); p.addView(space(18));
+        TextView foot=txt("Educational content only, not financial advice.\nNo tips • No return promises",11,MUTED);
+        foot.setGravity(Gravity.CENTER); foot.setLineSpacing(dp(3),1f); p.addView(foot);
+        content.addView(scroll(p)); animatePage(p);
     }
 
-    private View quickCard(String icon, String title, String sub, Runnable click) {
+    private View searchBar() {
+        LinearLayout row=hRow(); row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(6),dp(6),dp(6),dp(6)); row.setBackground(roundStroke(CARD,20,STROKE)); row.setElevation(dp(6));
+        TextView icon=txt("⌕",22,GOLD); icon.setGravity(Gravity.CENTER); row.addView(icon,new LinearLayout.LayoutParams(dp(42),dp(46)));
+        EditText q=input("Course, topic ya Day search karo…"); q.setText(searchQuery); q.setBackground(round(Color.TRANSPARENT,14));
+        row.addView(q,new LinearLayout.LayoutParams(0,dp(46),1));
+        Button go=primaryBtn("Search"); row.addView(go,new LinearLayout.LayoutParams(dp(86),dp(46)));
+        go.setOnClickListener(v->{ searchQuery=q.getText().toString().trim(); showTab("Courses"); });
+        return row;
+    }
+    private View categoryChips() {
+        String[] cats={"Sab","Free","Basics","Chart","Risk","Notes","Mentorship"};
+        HorizontalScrollView hs=new HorizontalScrollView(this); hs.setHorizontalScrollBarEnabled(false); hs.setClipToPadding(false);
+        LinearLayout row=new LinearLayout(this); row.setOrientation(LinearLayout.HORIZONTAL); row.setPadding(0,dp(2),dp(16),dp(6));
+        for(String cat:cats){
+            boolean sel=cat.equals(selectedCategory);
+            TextView c=bold(cat,13,sel?Color.BLACK:TEXT); c.setGravity(Gravity.CENTER);
+            c.setPadding(dp(16),dp(10),dp(16),dp(10)); c.setBackground(sel?goldGradient(22):roundStroke(CARD_2,22,STROKE));
+            c.setOnClickListener(v->{ selectedCategory=cat; if("Free".equals(cat)) showTab("Free"); else showTab("Courses"); });
+            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,-2); lp.setMargins(0,0,dp(8),0); row.addView(c,lp);
+        }
+        hs.addView(row); return hs;
+    }
+    private SharedPreferences prefs(){ return getSharedPreferences("learning", MODE_PRIVATE); }
+    private int updateStreak(){
+        long today=System.currentTimeMillis()/86400000L; SharedPreferences sp=prefs();
+        long last=sp.getLong("last_day",0); int streak=sp.getInt("streak",0);
+        if(last!=today){ streak=(last==today-1)?streak+1:1; sp.edit().putLong("last_day",today).putInt("streak",streak).apply(); }
+        return Math.max(1,streak);
+    }
+    private View streakChip(){
+        LinearLayout c=new LinearLayout(this); c.setOrientation(LinearLayout.VERTICAL); c.setGravity(Gravity.CENTER);
+        c.setPadding(dp(14),dp(8),dp(14),dp(8)); c.setBackground(glassBg(18,Color.argb(230,36,28,10),GOLD_D));
+        TextView v=bold("🔥 "+updateStreak()+" din",15,GOLD); v.setGravity(Gravity.CENTER);
+        TextView l=txt("learning streak",10,MUTED); l.setGravity(Gravity.CENTER); c.addView(v); c.addView(l); return c;
+    }
+    private java.util.Set<String> completedDays(){ return new java.util.HashSet<>(prefs().getStringSet("completed_days",new java.util.HashSet<>())); }
+    private int nextDay(){ java.util.Set<String> done=completedDays(); for(int i=1;i<=21;i++) if(!done.contains(String.valueOf(i))) return i; return 21; }
+    private View progressBar(int percent){
+        FrameLayout track=new FrameLayout(this); track.setBackground(round(CARD_2,10));
+        View fill=new View(this); fill.setBackground(goldGradient(10));
+        track.post(()->{ int w=(int)(track.getWidth()*Math.max(0,Math.min(100,percent))/100f); fill.setLayoutParams(new FrameLayout.LayoutParams(Math.max(dp(10),w),dp(10))); });
+        track.addView(fill,new FrameLayout.LayoutParams(dp(10),dp(10))); track.setLayoutParams(new LinearLayout.LayoutParams(-1,dp(10))); return track;
+    }
+    private static final String[][] LESSONS={
+        {"Stock Market Basics","Market, share aur Demat ki neev"},{"Investment aur Stock Market","Dono ka farak samjho"},{"Reality of Stock Market","Risk aur beginners ki galtiyan"},
+        {"Demat aur Trading Account","Account kaise kaam karta hai"},{"Order Types","Market, limit aur stop order"},{"Candlestick Basics","Candle padhna seekho"},
+        {"Support aur Resistance","Chart ke important level"},{"Trend aur Chart Patterns","Direction pehchano"},{"Fundamental with AI","Company samajhne ki shuruaat"},
+        {"Technical Analysis","Indicator ka sahi istemal"},{"Price Action","Bina bheed ke chart padho"},{"Risk Management Stop Loss","Nuksaan control karo"},
+        {"Position Sizing","Kitna risk lena hai"},{"Trading Psychology","Emotion control karo"},{"Paper Trading Practice","Bina paisa practice"},
+        {"Broker Terminal","Terminal chalana seekho"},{"Watchlist aur Journal","Apni learning track karo"},{"Swing Trading Basics","Plan ke saath seekho"},
+        {"Intraday ki Samajh","Tezi aur risk dono samjho"},{"Review aur Galtiyan","Apni performance sudharo"},{"Final Revision","21 din ka poora recap"}};
+    private View continueLearningCard(){
+        int done=completedDays().size(); int pct=done*100/21; int nd=nextDay();
+        LinearLayout c=gradientCard();
+        LinearLayout top=hRow(); top.setGravity(Gravity.CENTER_VERTICAL);
+        top.addView(chip("▶ CONTINUE LEARNING",Color.BLACK,GOLD));
+        TextView streak=txt("🔥 "+updateStreak()+" din streak",12,GOLD); streak.setGravity(Gravity.END);
+        top.addView(streak,new LinearLayout.LayoutParams(0,-2,1)); c.addView(top); c.addView(space(12));
+        c.addView(bold("Day "+nd+" — "+LESSONS[nd-1][0],20,TEXT)); c.addView(space(4));
+        c.addView(txt(LESSONS[nd-1][1]+"  •  Stock Scorcher Masterclass",13,MUTED)); c.addView(space(14));
+        c.addView(progressBar(pct)); c.addView(space(8));
+        LinearLayout meta=hRow(); meta.addView(txt(done+" / 21 lessons complete",12,MUTED),new LinearLayout.LayoutParams(0,-2,1));
+        TextView pc=bold(pct+"%",13,GOLD); pc.setGravity(Gravity.END); meta.addView(pc); c.addView(meta); c.addView(space(14));
+        Button b=primaryBtn(done==0?"Seekhna Shuru Karo  →":"Wahi se Continue Karo  →");
+        b.setOnClickListener(v->showMyLearning()); c.addView(b,new LinearLayout.LayoutParams(-1,dp(52))); return c;
+    }
+    private View freeCourseCard(){
+        LinearLayout c=card(); c.setPadding(dp(12),dp(12),dp(12),dp(16)); c.setBackground(glassBg(24,Color.argb(245,24,22,16),GOLD_D));
+        FrameLayout wrap=new FrameLayout(this);
+        wrap.addView(roundedImage(R.drawable.thumb_masterclass,150),new FrameLayout.LayoutParams(-1,dp(150)));
+        TextView chip=chip("FREE COURSE",Color.BLACK,GREEN); FrameLayout.LayoutParams cl=new FrameLayout.LayoutParams(-2,-2,Gravity.TOP|Gravity.START); cl.setMargins(dp(12),dp(12),0,0); wrap.addView(chip,cl);
+        TextView play=bold("▶",24,Color.BLACK); play.setGravity(Gravity.CENTER); play.setBackground(ringOval());
+        FrameLayout.LayoutParams pl=new FrameLayout.LayoutParams(dp(56),dp(56),Gravity.CENTER); wrap.addView(play,pl);
+        c.addView(wrap,new LinearLayout.LayoutParams(-1,dp(150))); c.addView(space(12));
+        c.addView(bold("Free Day 1-3 Classes",18,TEXT)); c.addView(space(4));
+        c.addView(txt("Aman Lohar  •  Beginner  •  3 lessons",12,MUTED)); c.addView(space(6));
+        c.addView(txt("☆ New course • Abhi reviews nahi",12,GOLD)); c.addView(space(10));
+        c.addView(progressBar(Math.min(100,completedDays().size()*100/3))); c.addView(space(12));
+        Button b=primaryBtn("Free Seekho"); b.setOnClickListener(v->showTab("Free")); c.addView(b,new LinearLayout.LayoutParams(-1,dp(48))); return c;
+    }
+    private View instructorCard(){
+        LinearLayout c=card(); c.addView(eyebrow("TUMHARA INSTRUCTOR"));
+        LinearLayout row=hRow(); row.setGravity(Gravity.CENTER_VERTICAL);
+        ImageView logo=new ImageView(this); logo.setImageResource(R.drawable.stock_scorcher_logo); logo.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+        row.addView(logo,new LinearLayout.LayoutParams(dp(72),dp(72)));
+        LinearLayout t=new LinearLayout(this); t.setOrientation(LinearLayout.VERTICAL); t.setPadding(dp(16),0,0,0);
+        t.addView(bold("Aman Lohar",20,TEXT)); t.addView(txt("Founder, Stock Scorcher",13,GOLD)); t.addView(space(4));
+        t.addView(txt("Stock market education asaan Hindi me — basics, chart, risk aur discipline. No tips, no return promises.",13,MUTED));
+        row.addView(t,new LinearLayout.LayoutParams(0,-2,1)); c.addView(row); c.addView(space(14));
+        LinearLayout stats=hRow();
+        String[][] ss={{"21","Modules"},{"Day 1-3","Free Classes"},{"Hindi","Bhasha"}};
+        for(int i=0;i<ss.length;i++){ LinearLayout box=new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL); box.setGravity(Gravity.CENTER);
+            box.setPadding(dp(4),dp(10),dp(4),dp(10)); box.setBackground(round(CARD_2,14));
+            TextView v=bold(ss[i][0],15,GOLD); v.setGravity(Gravity.CENTER); TextView l=txt(ss[i][1],10,MUTED); l.setGravity(Gravity.CENTER);
+            box.addView(v); box.addView(l); LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1); if(i>0)lp.setMargins(dp(8),0,0,0); stats.addView(box,lp); }
+        c.addView(stats); return c;
+    }
+    private void showMyLearning(){
+        shell("Courses"); tab="My Learning"; LinearLayout p=page();
+        p.addView(eyebrow("MY LEARNING")); p.addView(bold("Meri Seekh",28,TEXT));
+        p.addView(txt("Day 1 se Day 21 tak — ek ek lesson complete karo, progress yahi dikhega.",14,MUTED)); p.addView(space(14));
+        p.addView(continueLearningCard()); p.addView(space(18));
+        p.addView(sectionHead("21-Day Curriculum",null,null)); p.addView(space(10));
+        java.util.Set<String> done=completedDays();
+        for(int i=1;i<=21;i++){
+            final int day=i; boolean isDone=done.contains(String.valueOf(i)); boolean isNext=i==nextDay();
+            LinearLayout c=card(); c.setPadding(dp(16),dp(14),dp(16),dp(14));
+            if(isNext) c.setBackground(glassBg(24,Color.argb(245,24,22,16),GOLD_D));
+            LinearLayout row=hRow(); row.setGravity(Gravity.CENTER_VERTICAL);
+            TextView num=bold(isDone?"✓":String.valueOf(i),16,isDone?Color.BLACK:GOLD); num.setGravity(Gravity.CENTER);
+            num.setBackground(isDone?ringOval():roundStroke(CARD_2,24,STROKE)); row.addView(num,new LinearLayout.LayoutParams(dp(46),dp(46)));
+            LinearLayout t=new LinearLayout(this); t.setOrientation(LinearLayout.VERTICAL); t.setPadding(dp(14),0,0,0);
+            t.addView(eyebrow("DAY "+i+(i<=3?"  •  FREE":isNext?"  •  NEXT LESSON":"")));
+            t.addView(bold(LESSONS[i-1][0],16,TEXT)); t.addView(txt(LESSONS[i-1][1],12.5f,MUTED));
+            row.addView(t,new LinearLayout.LayoutParams(0,-2,1));
+            TextView play=txt("▶",16,GOLD); play.setGravity(Gravity.CENTER); row.addView(play,new LinearLayout.LayoutParams(dp(36),dp(46)));
+            c.addView(row); c.addView(space(10));
+            Button toggle=secondaryBtn(isDone?"✓ Complete hai — undo karo":"Lesson Complete Mark Karo"); toggle.setGravity(Gravity.CENTER);
+            toggle.setOnClickListener(v->{ java.util.Set<String> d=completedDays(); if(d.contains(String.valueOf(day)))d.remove(String.valueOf(day)); else d.add(String.valueOf(day));
+                prefs().edit().putStringSet("completed_days",d).apply(); showMyLearning(); });
+            c.addView(toggle,new LinearLayout.LayoutParams(-1,dp(44)));
+            c.setOnClickListener(v->openUrl(day<=3?FREE_URL:DASH_URL));
+            p.addView(c); p.addView(space(10));
+        }
+        Button open=primaryBtn("Learning Area Kholo  →"); open.setOnClickListener(v->openUrl(DASH_URL));
+        p.addView(open,new LinearLayout.LayoutParams(-1,dp(52)));
+        content.addView(scroll(p)); animatePage(p);
+    }
+
+    
+        private View quickCard(String icon, String title, String sub, Runnable click) {
         LinearLayout c = card();
         TextView ic = txt(icon, 18, GOLD);
         ic.setGravity(Gravity.CENTER);
@@ -396,68 +470,45 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
     }
 
     // ---------- COURSES ----------
-    private void showCourses() {
-        shell("Courses");
-        LinearLayout p = page();
-        p.addView(eyebrow("SEEKHO STEP BY STEP"));
-        p.addView(bold("Courses", 28, TEXT));
-        p.addView(txt("Apna learning path chuno. Kharidne par access tumhare account me sync ho jata hai — app aur website dono par.", 14, MUTED));
-        p.addView(space(16));
-
-        LinearLayout mine = card();
-        mine.addView(eyebrow("MERA COURSE"));
-        TextView myStatus = bold("Check ho raha hai…", 18, TEXT);
-        mine.addView(myStatus);
-        mine.addView(space(10));
-        Button learn = primaryBtn("Learning Area Kholo");
-        learn.setOnClickListener(v -> openUrl(DASH_URL));
-        mine.addView(learn, new LinearLayout.LayoutParams(-1, dp(50)));
-        p.addView(mine);
-        p.addView(space(22));
-
-        p.addView(sectionHead("Sab Courses", null, null));
-        p.addView(space(10));
-        for (Course c : courses) {
-            p.addView(courseCard(c, false));
-            p.addView(space(14));
+private void showCourses() {
+        shell("Courses"); LinearLayout p=page();
+        p.addView(eyebrow("LEARNING PLATFORM")); p.addView(bold("Courses",28,TEXT));
+        p.addView(txt("Apna course chuno — bade thumbnail, saaf details, Hindi me seekho.",14,MUTED)); p.addView(space(14));
+        p.addView(searchBar()); p.addView(space(12)); p.addView(categoryChips()); p.addView(space(16));
+        p.addView(continueLearningCard()); p.addView(space(20));
+        String q=searchQuery.toLowerCase();
+        boolean any=false;
+        if(("Sab".equals(selectedCategory)||"Free".equals(selectedCategory)||"Basics".equals(selectedCategory)) && (q.isEmpty()||"free basics day".contains(q))){
+            p.addView(sectionHead("Free se Shuru Karo",null,null)); p.addView(space(10)); p.addView(freeCourseCard()); p.addView(space(18)); any=true;
         }
-        p.addView(space(8));
-        p.addView(sectionHead("Membership Plans", null, null));
-        p.addView(space(6));
-        p.addView(txt("Tools, calculators, practice aur live doubt sessions ke liye.", 13, MUTED));
-        p.addView(space(10));
-        for (Plan plan : plans) {
-            p.addView(planCard(plan));
-            p.addView(space(14));
+        p.addView(sectionHead(searchQuery.isEmpty()?"Sab Courses":"Search: "+searchQuery,null,null)); p.addView(space(10));
+        for(Course c:courses){
+            boolean catOk="Sab".equals(selectedCategory)||c.category.equals(selectedCategory)||("Basics".equals(selectedCategory)&&"premium".equals(c.id))||("Mentorship".equals(selectedCategory)&&"pro-mentorship".equals(c.id));
+            boolean qOk=q.isEmpty()||(c.name+" "+c.desc+" "+c.category+" "+c.level).toLowerCase().contains(q);
+            if(catOk&&qOk){ p.addView(courseCard(c,false)); p.addView(space(14)); any=true; }
         }
-        TextView note = txt("Payment Razorpay se secure hota hai. Ye education hai — koi buy/sell tip ya return ki guarantee nahi.", 11.5f, MUTED);
-        note.setGravity(Gravity.CENTER);
-        p.addView(note);
-
-        content.addView(scroll(p));
-        animatePage(p);
-        run(() -> {
-            String s;
-            try {
-                JSONObject purchase = api.readPurchase();
-                s = ApiClient.hasCoursePurchase(purchase)
-                        ? "✓ " + safe(ApiClient.purchaseName(purchase), "Course Access")
-                        : "Abhi koi course nahi hai";
-            } catch (Exception e) { s = "Status load nahi hua"; }
-            final String fs = s;
-            runUi(() -> myStatus.setText(fs));
-        });
+        if(!any){ p.addView(txt("Is search me course nahi mila. Category badal kar dekho.",14,MUTED)); p.addView(space(14)); }
+        if(!searchQuery.isEmpty()){ Button clear=secondaryBtn("Search Clear Karo"); clear.setGravity(Gravity.CENTER);
+            clear.setOnClickListener(v->{searchQuery="";selectedCategory="Sab";showCourses();}); p.addView(clear,new LinearLayout.LayoutParams(-1,dp(48))); p.addView(space(16)); }
+        p.addView(instructorCard()); p.addView(space(22));
+        p.addView(sectionHead("Membership Plans",null,null)); p.addView(space(6));
+        p.addView(txt("Tools, calculators, practice aur live doubt sessions ke liye.",13,MUTED)); p.addView(space(10));
+        for(Plan plan:plans){ p.addView(planCard(plan)); p.addView(space(14)); }
+        TextView note=txt("Payment Razorpay se secure hota hai. Ye education hai — koi buy/sell tip ya return ki guarantee nahi.",11.5f,MUTED);
+        note.setGravity(Gravity.CENTER); p.addView(note);
+        content.addView(scroll(p)); animatePage(p);
     }
 
-    private View courseCard(Course c, boolean compact) {
+    
+        private View courseCard(Course c, boolean compact) {
         LinearLayout card = card();
         boolean heroCourse = "premium".equals(c.id);
         if (heroCourse) card.setBackground(glassBg(24, Color.argb(245,24,22,16), GOLD_D));
         card.setElevation(dp(heroCourse ? 14 : 8));
         card.setPadding(dp(12), dp(12), dp(12), dp(16));
         FrameLayout imgWrap = new FrameLayout(this);
-        ImageView img = roundedImage(c.image, compact ? 128 : 164);
-        imgWrap.addView(img, new FrameLayout.LayoutParams(-1, dp(compact ? 128 : 164)));
+        ImageView img = roundedImage(c.image, compact ? 150 : 205);
+        imgWrap.addView(img, new FrameLayout.LayoutParams(-1, dp(compact ? 150 : 205)));
         TextView overlayChip = chip(heroCourse ? "★ " + c.badge : c.badge, Color.BLACK, GOLD);
         FrameLayout.LayoutParams ocLp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.START);
         ocLp.setMargins(dp(12), dp(12), 0, 0);
@@ -466,7 +517,9 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
         mini.setAlpha(0.35f);
         FrameLayout.LayoutParams miniLp = new FrameLayout.LayoutParams(-1, dp(64), Gravity.BOTTOM);
         imgWrap.addView(mini, miniLp);
-        card.addView(imgWrap, new LinearLayout.LayoutParams(-1, dp(compact ? 128 : 164)));
+        TextView playBtn = bold("▶", 20, Color.BLACK); playBtn.setGravity(Gravity.CENTER); playBtn.setBackground(ringOval()); playBtn.setElevation(dp(10));
+        FrameLayout.LayoutParams playLp = new FrameLayout.LayoutParams(dp(52), dp(52), Gravity.CENTER); imgWrap.addView(playBtn, playLp);
+        card.addView(imgWrap, new LinearLayout.LayoutParams(-1, dp(compact ? 150 : 205)));
         card.addView(space(12));
         LinearLayout badgeRow = hRow();
         badgeRow.addView(chip(c.badge, Color.BLACK, GOLD));
@@ -480,6 +533,10 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
         TextView desc = txt(c.desc, 13, MUTED);
         desc.setLineSpacing(dp(3), 1f);
         card.addView(desc);
+        card.addView(space(6));
+        card.addView(txt("Aman Lohar  •  " + c.level + "  •  " + c.lessons + " lessons", 12, MUTED));
+        card.addView(space(4));
+        card.addView(txt("☆ New course • Abhi reviews nahi  •  " + c.category, 12, GOLD));
         card.addView(space(10));
         TextView perks = txt("✦ Hindi me samjhaya   ✦ Step-by-step   ✦ Education only", 11, GOLD);
         card.addView(perks);
@@ -660,7 +717,7 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
         p.addView(space(20));
 
         p.addView(menuRow("✎", "Edit Profile", "Naam badlo", this::editProfile));
-        p.addView(menuRow("▦", "Mera Course", "Learning area kholo", () -> showTab("Courses")));
+        p.addView(menuRow("▦", "My Learning", "Day 1-21 progress dekho", this::showMyLearning));
         p.addView(menuRow("▶", "Free Classes", "Day 1-3 free", () -> showTab("Free")));
         p.addView(menuRow("★", "Membership", "Plans aur access", () -> showTab("Courses")));
         p.addView(menuRow("☰", "Blog", "Articles padho", this::showBlog));
