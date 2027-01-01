@@ -318,9 +318,9 @@ export default function FreeClasses() {
               ) : (
                 <>
                   <div className="flex flex-wrap gap-3">
-                    {classes.map((cls) => (
+                    {FREE_DAYS.map((cls) => (
                       <button
-                        key={cls.id}
+                        key={cls.day}
                         type="button"
                         onClick={() => setActiveDay(Number(cls.day))}
                         className={`px-5 py-3 rounded-2xl text-xs font-black uppercase tracking-widest transition-all cursor-pointer ${
@@ -333,6 +333,11 @@ export default function FreeClasses() {
                       </button>
                     ))}
                   </div>
+                  {!activeClass && (
+                    <p className="text-zinc-400 text-sm font-medium">
+                      Day {activeDay} ka video abhi available nahi hai.
+                    </p>
+                  )}
                   {activeClass && (
                     <div className="space-y-4">
                       <h3 className="text-lg font-black">

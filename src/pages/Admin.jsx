@@ -1043,7 +1043,7 @@ export default function Admin() {
             <div className="space-y-6">
               <div className="bg-zinc-950 border border-yellow-500/30 rounded-[2rem] p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
                 <h2 className="text-2xl sm:text-3xl font-black text-yellow-400 uppercase tracking-wider mb-2">⚙️ Admin Control Settings</h2>
-                <p className="text-zinc-400 text-xs sm:text-sm font-light mb-8">Manage global platform configurations, security controls, and API integrations.</p>
+                <p className="text-zinc-400 text-xs sm:text-sm font-light mb-8">Platform ki asli sthiti, data refresh aur backup download.</p>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="bg-zinc-900 border border-white/10 rounded-2xl p-6">
@@ -1066,15 +1066,28 @@ export default function Admin() {
                   <div className="bg-zinc-900 border border-white/10 rounded-2xl p-6">
                     <h3 className="text-sm font-black text-yellow-400 uppercase tracking-wider mb-3">🔌 Market Data APIs</h3>
                     <div className="space-y-3 text-xs">
-                      <div className="flex items-center justify-between"><span className="text-zinc-300">Finnhub Stock Tickers</span><span className="text-emerald-400 font-bold">Connected ✓</span></div>
-                      <div className="flex items-center justify-between"><span className="text-zinc-300">Twelve Data API</span><span className="text-emerald-400 font-bold">Connected ✓</span></div>
-                      <div className="flex items-center justify-between"><span className="text-zinc-300">Firebase Firestore DB</span><span className="text-emerald-400 font-bold">Synced ✓</span></div>
+                      <div className="flex items-center justify-between"><span className="text-zinc-300">Charts</span><span className="text-zinc-400 font-bold">TradingView widget (delayed ho sakta hai)</span></div>
+                      <div className="flex items-center justify-between"><span className="text-zinc-300">Scanner / News / Portfolio pages</span><span className="text-orange-400 font-bold">Demo sample data</span></div>
+                      <div className="flex items-center justify-between"><span className="text-zinc-300">Firebase Firestore DB</span><span className="text-emerald-400 font-bold">{modules.length} modules, {students.length} students loaded</span></div>
+                      <div className="flex items-center justify-between"><span className="text-zinc-300">Backend (partners/free classes)</span><span className="text-emerald-400 font-bold">{partnersError || freeClassError ? "Error — section me dekho" : "Data loaded"}</span></div>
                     </div>
                   </div>
 
                   <div className="bg-zinc-900 border border-white/10 rounded-2xl p-6 flex flex-col justify-between">
                     <div><h3 className="text-sm font-black text-yellow-400 uppercase tracking-wider mb-3">⚡ Quick System Actions</h3><p className="text-xs text-zinc-400 font-light mb-4">Refresh all active modules, student lists, and coupon data from Firestore database.</p></div>
                     <button onClick={() => { loadDashboard(); alert("Dashboard Data Refreshed Successfully!"); }} className="w-full bg-yellow-400 hover:bg-yellow-300 text-black py-3 rounded-xl font-black text-xs uppercase tracking-wider transition cursor-pointer shadow-[0_0_15px_rgba(250,204,21,0.2)]">🔄 Refresh Dashboard Data</button>
+                    <button onClick={() => {
+                      const backup = { exportedAt: new Date().toISOString(), modules, students, coupons, liveClasses, blogs, partners, withdrawals, freeClassRequests, totalRevenue };
+                      const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" }));
+                      const link = document.createElement("a");
+                      link.href = url;
+                      link.download = "stock-scorcher-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+                      document.body.appendChild(link);
+                      link.click();
+                      document.body.removeChild(link);
+                      URL.revokeObjectURL(url);
+                    }} className="w-full mt-3 bg-zinc-900 hover:bg-zinc-800 border border-yellow-500/40 text-yellow-400 py-3 rounded-xl font-black text-xs uppercase tracking-wider transition cursor-pointer">⬇️ Poora Data Backup Download (JSON)</button>
+                    <p className="text-[11px] text-zinc-500 mt-2">Backup me students ka data bhi hai — file kisi ke saath share mat karna.</p>
                   </div>
                 </div>
               </div>

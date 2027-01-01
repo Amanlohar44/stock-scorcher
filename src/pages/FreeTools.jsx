@@ -256,7 +256,7 @@ const OFFICIAL_RESOURCES = [
   {
     name: "CoinGecko",
     tag: "Crypto",
-    desc: "Free real-time crypto prices, market cap rankings, BTC dominance, and volume tracking.",
+    desc: "Crypto prices and market-cap rankings (data may be delayed).",
     url: "https://www.coingecko.com/",
   },
   {
@@ -311,7 +311,7 @@ export default function FreeTools() {
 
   // 5. Compounding Calculator State
   const [compCapital, setCompCapital] = useState("100000");
-  const [compMonthlyPct, setCompMonthlyPct] = useState("5");
+  const [compMonthlyPct, setCompMonthlyPct] = useState("1");
   const [compMonths, setCompMonths] = useState("12");
   const [compMonthlyAdd, setCompMonthlyAdd] = useState("5000");
 
@@ -2039,7 +2039,7 @@ export default function FreeTools() {
                     }
                   >
                     {checklistProgress === 100
-                      ? "A+ SETUP READY — 100%"
+                      ? "Checklist complete — plan phir bhi apne risk se verify karo"
                       : `${checklistProgress}% (${checkedItems.length}/${CHECKLIST_ITEMS.length})`}
                   </span>
                 </div>
@@ -2107,7 +2107,7 @@ export default function FreeTools() {
                     Live Global Market Sessions
                   </h2>
                   <p className="text-zinc-400 text-sm mt-1">
-                    Track real-time Indian, Asian, European, US, and Crypto
+                    Track Indian, Asian, European, US, and Crypto market sessions (timings reference ke liye)
                     trading hours in IST.
                   </p>
                 </div>
@@ -2325,7 +2325,7 @@ export default function FreeTools() {
                     {
                       title: "Breakeven Win Rate Formula",
                       formula: "Min Win % = 100 ÷ (1 + Reward Ratio)",
-                      desc: "At 1:2 R:R you only need 33.4% accuracy to breakeven. At 1:3 R:R you only need 25.1%.",
+                      desc: "At 1:2 R:R breakeven win rate lagbhag 33.3% hota hai (charges se pehle). At 1:3 R:R lagbhag 25%.",
                     },
                     {
                       title: "Daily Max Loss Circuit Breaker",
@@ -2416,6 +2416,13 @@ export default function FreeTools() {
                   className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest text-yellow-400 hover:text-yellow-300"
                 >
                   Open Trading Blog
+                  <ArrowRight size={15} />
+                </Link>
+                <Link
+                  to="/calculators"
+                  className="ml-6 inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest text-yellow-400 hover:text-yellow-300"
+                >
+                  SIP & Position Calculators
                   <ArrowRight size={15} />
                 </Link>
               </div>

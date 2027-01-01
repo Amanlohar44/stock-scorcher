@@ -12,7 +12,7 @@ export default function PrivacyPolicy() {
               <link rel="canonical" href="https://stockscorcher.com/privacy-policy" />
       </Helmet>
 
-      <div className="relative min-h-screen bg-black text-white pt-28 pb-20 px-6 selection:bg-yellow-400 selection:text-black">
+      <div className="relative min-h-screen bg-black text-white pt-32 pb-20 px-6 selection:bg-yellow-400 selection:text-black">
         
         {/* Background Glows */}
         <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-yellow-500/10 rounded-full blur-[180px] pointer-events-none" />

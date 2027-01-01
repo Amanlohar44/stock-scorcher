@@ -108,7 +108,7 @@ export default function Calculators() {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-black text-zinc-900 dark:text-zinc-50 pt-8 pb-24 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-slate-50 dark:bg-black text-zinc-900 dark:text-zinc-50 pt-32 pb-24 px-4 sm:px-6 lg:px-8">
       
       {/* HEADER SECTION */}
       <div className="max-w-7xl mx-auto mb-8">
