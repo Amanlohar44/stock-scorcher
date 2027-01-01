@@ -126,9 +126,14 @@ public class ApiClient {
         return new JSONObject(r.body);
     }
 
-    public JSONObject createOrder(int rupees) throws Exception {
-        JSONObject body = new JSONObject().put("amount", rupees);
-        HttpResult r = request("POST", BACKEND + "/create-order", body.toString(), null);
+    // Backend /create-order is auth-protected and prices the plan itself
+    // from purchaseType+planId (client amount is ignored). Sending only
+    // {amount} without a token was why checkout never opened.
+    public JSONObject createOrder(String purchaseType, String planId) throws Exception {
+        JSONObject body = new JSONObject();
+        body.put("purchaseType", purchaseType);
+        body.put("planId", "membership".equals(purchaseType) ? planId.toLowerCase() : planId);
+        HttpResult r = request("POST", BACKEND + "/create-order", body.toString(), getIdToken());
         if (r.code >= 400) throw new Exception(errorMessage(r.body));
         return new JSONObject(r.body);
     }
@@ -141,11 +146,30 @@ public class ApiClient {
         body.put("email", getEmail());
         body.put("amount", amount);
         if (originalPrice != null) body.put("originalPrice", originalPrice);
-        HttpResult r = request("POST", BACKEND + "/verify-payment", body.toString(), null);
+        HttpResult r = request("POST", BACKEND + "/verify-payment", body.toString(), getIdToken());
         if (r.code >= 400) throw new Exception(errorMessage(r.body));
         return new JSONObject(r.body).optBoolean("success", false);
     }
 
+
+    // Free classes (in-app): status / request / approved Day 1-3 videos.
+    public JSONObject freeClassStatus() throws Exception {
+        HttpResult r = request("GET", BACKEND + "/api/free-classes/my-status", null, getIdToken());
+        if (r.code >= 400) throw new Exception(errorMessage(r.body));
+        return new JSONObject(r.body);
+    }
+    public JSONObject requestFreeClasses() throws Exception {
+        JSONObject body = new JSONObject();
+        body.put("email", getEmail()); body.put("name", getDisplayName());
+        HttpResult r = request("POST", BACKEND + "/api/free-classes/request", body.toString(), getIdToken());
+        if (r.code >= 400) throw new Exception(errorMessage(r.body));
+        return new JSONObject(r.body);
+    }
+    public JSONObject freeClassVideos() throws Exception {
+        HttpResult r = request("GET", BACKEND + "/api/free-classes/videos", null, getIdToken());
+        if (r.code >= 400) throw new Exception(errorMessage(r.body));
+        return new JSONObject(r.body);
+    }
 
     public org.json.JSONArray getFirestoreCollection(String collection) throws Exception {
         String token = getIdToken();
@@ -351,6 +375,8 @@ public class ApiClient {
     private static String errorMessage(String body) {
         try {
             JSONObject o = new JSONObject(body);
+            if (o.opt("error") instanceof String) return o.optString("error", body);
+            if (o.has("message")) return o.optString("message", body);
             JSONObject e = o.optJSONObject("error");
             if (e != null) {
                 JSONArray errors = e.optJSONArray("errors");

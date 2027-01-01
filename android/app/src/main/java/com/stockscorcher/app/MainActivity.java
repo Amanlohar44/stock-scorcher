@@ -35,6 +35,9 @@ import android.widget.ScrollView;
 import android.widget.Space;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.webkit.WebChromeClient;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.graphics.Insets;
@@ -60,18 +63,34 @@ import java.util.concurrent.Executors;
  */
 public class MainActivity extends AppCompatActivity implements PaymentResultWithDataListener {
 
-    // ---------- Design system ----------
-    private static final int BG       = Color.rgb(7, 9, 15);
-    private static final int CARD     = Color.rgb(17, 20, 29);
-    private static final int CARD_2   = Color.rgb(23, 27, 39);
-    private static final int STROKE   = Color.rgb(38, 43, 58);
-    private static final int TEXT     = Color.rgb(245, 246, 250);
-    private static final int MUTED    = Color.rgb(154, 161, 178);
-    private static final int GOLD     = Color.rgb(250, 204, 21);
-    private static final int GOLD_D   = Color.rgb(217, 160, 8);
-    private static final int GREEN    = Color.rgb(52, 211, 153);
-    private static final int RED      = Color.rgb(248, 113, 113);
-    private static final int NAV_BG   = Color.rgb(13, 16, 24);
+    // ---------- Design system (light professional default + dark mode) ----------
+    private static final int NAVY     = Color.rgb(15, 30, 61);
+    private static int BG, CARD, CARD_2, STROKE, TEXT, MUTED, NAV_BG;
+    private static final int GOLD     = Color.rgb(245, 176, 11);
+    private static final int GOLD_D   = Color.rgb(194, 120, 3);
+    private static final int GREEN    = Color.rgb(5, 150, 105);
+    private static final int RED      = Color.rgb(220, 38, 38);
+    private boolean darkMode = false;
+    private void applyPalette() {
+        if (darkMode) {
+            BG = Color.rgb(8, 12, 24); CARD = Color.rgb(18, 24, 42); CARD_2 = Color.rgb(26, 34, 56);
+            STROKE = Color.rgb(44, 54, 82); TEXT = Color.rgb(244, 246, 252); MUTED = Color.rgb(160, 170, 192);
+            NAV_BG = Color.rgb(13, 18, 34);
+        } else {
+            BG = Color.rgb(246, 247, 251); CARD = Color.WHITE; CARD_2 = Color.rgb(238, 242, 255);
+            STROKE = Color.rgb(226, 232, 240); TEXT = NAVY; MUTED = Color.rgb(100, 116, 139);
+            NAV_BG = Color.WHITE;
+        }
+    }
+    private void toggleTheme() {
+        darkMode = !darkMode;
+        getSharedPreferences("learning", MODE_PRIVATE).edit().putBoolean("dark_mode", darkMode).apply();
+        applyPalette();
+        getWindow().setStatusBarColor(BG); getWindow().setNavigationBarColor(BG);
+        toast(darkMode ? "Dark mode on 🌙" : "Light mode on ☀");
+        if (api.isLoggedIn()) navigate(currentScreen.isEmpty() ? "Home" : currentScreen, false);
+        else showAuth();
+    }
 
     private static final String SITE = "https://www.stockscorcher.com";
     private static final String FREE_URL = SITE + "/free-classes";
@@ -84,9 +103,13 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
     private FrameLayout root;
     private FrameLayout content;
     private String tab = "Home";
+    private String currentScreen = "";
+    private final java.util.ArrayDeque<String> backStack = new java.util.ArrayDeque<>();
     private String selectedCategory = "Sab";
     private String searchQuery = "";
     private boolean authSignup = false;
+    private String watchTitle = "", watchUrl = "", articleTitle = "", articleHtml = "";
+    private int quizIndex = 0, quizScore = 0; private boolean quizAnswered = false;
     private long lastBack = 0L;
 
     private String pendingType, pendingId, pendingName;
@@ -126,6 +149,8 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
     // ---------- Lifecycle ----------
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        darkMode = getSharedPreferences("learning", MODE_PRIVATE).getBoolean("dark_mode", false);
+        applyPalette();
         Window w = getWindow();
         w.setStatusBarColor(BG);
         w.setNavigationBarColor(BG);
@@ -136,10 +161,28 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
 
     @Override public void onBackPressed() {
         if (!api.isLoggedIn()) { super.onBackPressed(); return; }
-        if (!"Home".equals(tab)) { showTab("Home"); return; }
+        // Back = previous screen; app exits only from Home (double-back).
+        if (!backStack.isEmpty()) { navigate(backStack.pop(), false); return; }
+        if (!"Home".equals(currentScreen)) { navigate("Home", false); return; }
         long now = System.currentTimeMillis();
         if (now - lastBack < 1800L) super.onBackPressed();
         else { lastBack = now; Toast.makeText(this, "Band karne ke liye phir back dabao", Toast.LENGTH_SHORT).show(); }
+    }
+    private void navigate(String screen, boolean push) {
+        if (push && !currentScreen.isEmpty() && !currentScreen.equals(screen)) backStack.push(currentScreen);
+        currentScreen = screen;
+        if ("Courses".equals(screen)) showCourses();
+        else if ("Free".equals(screen)) showFree();
+        else if ("Profile".equals(screen)) showProfile();
+        else if ("My Learning".equals(screen)) showMyLearningScreen();
+        else if ("Blog".equals(screen)) showBlogScreen();
+        else if ("Quiz".equals(screen)) showQuiz();
+        else if ("Notes".equals(screen)) showNotes();
+        else if ("Watch".equals(screen)) showWatch();
+        else if ("Article".equals(screen)) showArticle();
+        else if ("Calculators".equals(screen)) showCalculators();
+        else if ("Form".equals(screen)) showForm();
+        else showHome();
     }
 
     // Edge-to-edge (targetSdk 36): pad root by status/nav bar insets so
@@ -172,6 +215,7 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
         header.setPadding(dp(20), dp(10), dp(20), dp(6));
+        header.setBackgroundColor(CARD); header.setElevation(dp(4));
         ImageView logo = new ImageView(this);
         logo.setImageResource(R.drawable.stock_scorcher_logo);
         logo.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
@@ -182,6 +226,11 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
         brand.addView(bold("Stock Scorcher", 17, TEXT));
         brand.addView(txt("Learn • Analyze • Grow", 11, MUTED));
         header.addView(brand, new LinearLayout.LayoutParams(0, -2, 1));
+        TextView themeBtn = txt(darkMode ? "☀" : "🌙", 17, TEXT);
+        themeBtn.setGravity(Gravity.CENTER); themeBtn.setBackground(round(CARD_2, 20));
+        themeBtn.setOnClickListener(v -> toggleTheme());
+        LinearLayout.LayoutParams tbLp = new LinearLayout.LayoutParams(dp(40), dp(40)); tbLp.setMargins(0, 0, dp(10), 0);
+        header.addView(themeBtn, tbLp);
         TextView avatar = txt(initials(displayName()), 14, Color.BLACK);
         avatar.setGravity(Gravity.CENTER);
         avatar.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
@@ -204,7 +253,7 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
         nav.setOrientation(LinearLayout.HORIZONTAL);
         nav.setGravity(Gravity.CENTER);
         nav.setPadding(dp(8), dp(8), dp(8), dp(8));
-        nav.setBackground(glassBg(28, Color.argb(235,13,16,24), Color.rgb(92,76,20)));
+        nav.setBackground(glassBg(28, NAV_BG, STROKE));
         nav.setElevation(dp(18));
         for (int i = 0; i < labels.length; i++) {
             final String label = labels[i];
@@ -231,12 +280,7 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
         return nav;
     }
 
-    private void showTab(String name) {
-        if ("Courses".equals(name)) showCourses();
-        else if ("Free".equals(name)) showFree();
-        else if ("Profile".equals(name)) showProfile();
-        else showHome();
-    }
+    private void showTab(String name) { navigate(name, true); }
 
     // ---------- HOME ----------
 private void showHome() {
@@ -274,7 +318,7 @@ private void showHome() {
         FrameLayout heroWrap = new FrameLayout(this);
         LinearLayout hero = gradientCard(); hero.setPadding(dp(22),dp(22),dp(22),dp(20));
         hero.addView(chip("✦  FREE • DAY 1-3 CLASSES", Color.BLACK, GOLD)); hero.addView(space(12));
-        hero.addView(bold("Stock Market\nshuru se seekho", 30, TEXT)); hero.addView(space(8));
+        hero.addView(bold("Stock Market\nshuru se seekho", 32, Color.WHITE)); hero.addView(space(8));
         hero.addView(txt("3 din ki free classes — basics, chart aur risk, asaan Hindi me. Koi tip nahi, sirf education.",13.5f,Color.rgb(215,219,232)));
         hero.addView(space(16));
         Button heroBtn = primaryBtn("Free Classes Shuru Karo  →"); heroBtn.setOnClickListener(v->showTab("Free"));
@@ -290,7 +334,7 @@ private void showHome() {
         p.addView(dailyLessonCard()); p.addView(space(22));
         p.addView(sectionHead("Tumhara Learning Path", null, null)); p.addView(space(10)); p.addView(learningPath()); p.addView(space(22));
         LinearLayout row1=hRow();
-        row1.addView(quickCard("✎","Revision Quiz","Har Day ke baad",()->openUrl(DASH_URL)),halfLp(false));
+        row1.addView(quickCard("✎","Revision Quiz","Har Day ke baad",()->navigate("Quiz",true)),halfLp(false));
         row1.addView(quickCard("☰","Blog","Roz ke articles",this::showBlog),halfLp(true));
         p.addView(row1); p.addView(space(18));
         TextView foot=txt("Educational content only, not financial advice.\nNo tips • No return promises",11,MUTED);
@@ -301,7 +345,7 @@ private void showHome() {
     private View searchBar() {
         LinearLayout row=hRow(); row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(dp(6),dp(6),dp(6),dp(6)); row.setBackground(roundStroke(CARD,20,STROKE)); row.setElevation(dp(6));
-        TextView icon=txt("⌕",22,GOLD); icon.setGravity(Gravity.CENTER); row.addView(icon,new LinearLayout.LayoutParams(dp(42),dp(46)));
+        TextView icon=txt("⌕",22,GOLD_D); icon.setGravity(Gravity.CENTER); row.addView(icon,new LinearLayout.LayoutParams(dp(42),dp(46)));
         EditText q=input("Course, topic ya Day search karo…"); q.setText(searchQuery); q.setBackground(round(Color.TRANSPARENT,14));
         row.addView(q,new LinearLayout.LayoutParams(0,dp(46),1));
         Button go=primaryBtn("Search"); row.addView(go,new LinearLayout.LayoutParams(dp(86),dp(46)));
@@ -314,8 +358,8 @@ private void showHome() {
         LinearLayout row=new LinearLayout(this); row.setOrientation(LinearLayout.HORIZONTAL); row.setPadding(0,dp(2),dp(16),dp(6));
         for(String cat:cats){
             boolean sel=cat.equals(selectedCategory);
-            TextView c=bold(cat,13,sel?Color.BLACK:TEXT); c.setGravity(Gravity.CENTER);
-            c.setPadding(dp(16),dp(10),dp(16),dp(10)); c.setBackground(sel?goldGradient(22):roundStroke(CARD_2,22,STROKE));
+            TextView c=bold(cat,13,sel?Color.WHITE:TEXT); c.setGravity(Gravity.CENTER);
+            c.setPadding(dp(16),dp(10),dp(16),dp(10)); c.setBackground(sel?round(NAVY,22):roundStroke(CARD,22,STROKE));
             c.setOnClickListener(v->{ selectedCategory=cat; if("Free".equals(cat)) showTab("Free"); else showTab("Courses"); });
             LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,-2); lp.setMargins(0,0,dp(8),0); row.addView(c,lp);
         }
@@ -330,14 +374,14 @@ private void showHome() {
     }
     private View streakChip(){
         LinearLayout c=new LinearLayout(this); c.setOrientation(LinearLayout.VERTICAL); c.setGravity(Gravity.CENTER);
-        c.setPadding(dp(14),dp(8),dp(14),dp(8)); c.setBackground(glassBg(18,Color.argb(230,36,28,10),GOLD_D));
+        c.setPadding(dp(14),dp(8),dp(14),dp(8)); c.setBackground(glassBg(18, darkMode?Color.rgb(42,32,8):Color.rgb(255,247,224), GOLD));
         TextView v=bold("🔥 "+updateStreak()+" din",15,GOLD); v.setGravity(Gravity.CENTER);
         TextView l=txt("learning streak",10,MUTED); l.setGravity(Gravity.CENTER); c.addView(v); c.addView(l); return c;
     }
     private java.util.Set<String> completedDays(){ return new java.util.HashSet<>(prefs().getStringSet("completed_days",new java.util.HashSet<>())); }
     private int nextDay(){ java.util.Set<String> done=completedDays(); for(int i=1;i<=21;i++) if(!done.contains(String.valueOf(i))) return i; return 21; }
     private View progressBar(int percent){
-        FrameLayout track=new FrameLayout(this); track.setBackground(round(CARD_2,10));
+        FrameLayout track=new FrameLayout(this); track.setBackground(round(darkMode?CARD_2:Color.rgb(226,232,240),10));
         View fill=new View(this); fill.setBackground(goldGradient(10));
         track.post(()->{ int w=(int)(track.getWidth()*Math.max(0,Math.min(100,percent))/100f); fill.setLayoutParams(new FrameLayout.LayoutParams(Math.max(dp(10),w),dp(10))); });
         track.addView(fill,new FrameLayout.LayoutParams(dp(10),dp(10))); track.setLayoutParams(new LinearLayout.LayoutParams(-1,dp(10))); return track;
@@ -355,20 +399,25 @@ private void showHome() {
         LinearLayout c=gradientCard();
         LinearLayout top=hRow(); top.setGravity(Gravity.CENTER_VERTICAL);
         top.addView(chip("▶ CONTINUE LEARNING",Color.BLACK,GOLD));
-        TextView streak=txt("🔥 "+updateStreak()+" din streak",12,GOLD); streak.setGravity(Gravity.END);
+        TextView streak=txt("🔥 "+updateStreak()+" din streak",12,Color.rgb(253,224,71)); streak.setGravity(Gravity.END);
         top.addView(streak,new LinearLayout.LayoutParams(0,-2,1)); c.addView(top); c.addView(space(12));
-        c.addView(bold("Day "+nd+" — "+LESSONS[nd-1][0],20,TEXT)); c.addView(space(4));
-        c.addView(txt(LESSONS[nd-1][1]+"  •  Stock Scorcher Masterclass",13,MUTED)); c.addView(space(14));
+        c.addView(bold("Day "+nd+" — "+LESSONS[nd-1][0],20,Color.WHITE)); c.addView(space(4));
+        c.addView(txt(LESSONS[nd-1][1]+"  •  Stock Scorcher Masterclass",13,Color.rgb(203,213,235))); c.addView(space(14));
         c.addView(progressBar(pct)); c.addView(space(8));
-        LinearLayout meta=hRow(); meta.addView(txt(done+" / 21 lessons complete",12,MUTED),new LinearLayout.LayoutParams(0,-2,1));
-        TextView pc=bold(pct+"%",13,GOLD); pc.setGravity(Gravity.END); meta.addView(pc); c.addView(meta); c.addView(space(14));
+        LinearLayout meta=hRow(); meta.addView(txt(done+" / 21 lessons complete",12,Color.rgb(203,213,235)),new LinearLayout.LayoutParams(0,-2,1));
+        TextView pc=bold(pct+"%",13,Color.rgb(253,224,71)); pc.setGravity(Gravity.END); meta.addView(pc); c.addView(meta); c.addView(space(14));
         Button b=primaryBtn(done==0?"Seekhna Shuru Karo  →":"Wahi se Continue Karo  →");
         b.setOnClickListener(v->showMyLearning()); c.addView(b,new LinearLayout.LayoutParams(-1,dp(52))); return c;
     }
     private View freeCourseCard(){
-        LinearLayout c=card(); c.setPadding(dp(12),dp(12),dp(12),dp(16)); c.setBackground(glassBg(24,Color.argb(245,24,22,16),GOLD_D));
+        LinearLayout c=card(); c.setPadding(dp(12),dp(12),dp(12),dp(16));
         FrameLayout wrap=new FrameLayout(this);
         wrap.addView(roundedImage(R.drawable.thumb_masterclass,150),new FrameLayout.LayoutParams(-1,dp(150)));
+        View ftint=new View(this); ftint.setBackground(thumbGradient("free")); ftint.setAlpha(0.5f);
+        wrap.addView(ftint,new FrameLayout.LayoutParams(-1,dp(150)));
+        TextView ftitle=bold("Day 1-3 Free Classes",18,Color.WHITE); ftitle.setPadding(dp(16),0,dp(64),dp(12));
+        ftitle.setShadowLayer(dp(4),0,dp(2),Color.argb(160,0,0,0));
+        wrap.addView(ftitle,new FrameLayout.LayoutParams(-1,-2,Gravity.BOTTOM));
         TextView chip=chip("FREE COURSE",Color.BLACK,GREEN); FrameLayout.LayoutParams cl=new FrameLayout.LayoutParams(-2,-2,Gravity.TOP|Gravity.START); cl.setMargins(dp(12),dp(12),0,0); wrap.addView(chip,cl);
         TextView play=bold("▶",24,Color.BLACK); play.setGravity(Gravity.CENTER); play.setBackground(ringOval());
         FrameLayout.LayoutParams pl=new FrameLayout.LayoutParams(dp(56),dp(56),Gravity.CENTER); wrap.addView(play,pl);
@@ -396,7 +445,8 @@ private void showHome() {
             box.addView(v); box.addView(l); LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1); if(i>0)lp.setMargins(dp(8),0,0,0); stats.addView(box,lp); }
         c.addView(stats); return c;
     }
-    private void showMyLearning(){
+    private void showMyLearning(){ navigate("My Learning", true); }
+    private void showMyLearningScreen(){
         shell("Courses"); tab="My Learning"; LinearLayout p=page();
         p.addView(eyebrow("MY LEARNING")); p.addView(bold("Meri Seekh",28,TEXT));
         p.addView(txt("Day 1 se Day 21 tak — ek ek lesson complete karo, progress yahi dikhega.",14,MUTED)); p.addView(space(14));
@@ -406,7 +456,7 @@ private void showHome() {
         for(int i=1;i<=21;i++){
             final int day=i; boolean isDone=done.contains(String.valueOf(i)); boolean isNext=i==nextDay();
             LinearLayout c=card(); c.setPadding(dp(16),dp(14),dp(16),dp(14));
-            if(isNext) c.setBackground(glassBg(24,Color.argb(245,24,22,16),GOLD_D));
+            if(isNext) c.setBackground(glassBg(24, darkMode?Color.rgb(42,32,8):Color.rgb(255,247,224), GOLD));
             LinearLayout row=hRow(); row.setGravity(Gravity.CENTER_VERTICAL);
             TextView num=bold(isDone?"✓":String.valueOf(i),16,isDone?Color.BLACK:GOLD); num.setGravity(Gravity.CENTER);
             num.setBackground(isDone?ringOval():roundStroke(CARD_2,24,STROKE)); row.addView(num,new LinearLayout.LayoutParams(dp(46),dp(46)));
@@ -418,12 +468,12 @@ private void showHome() {
             c.addView(row); c.addView(space(10));
             Button toggle=secondaryBtn(isDone?"✓ Complete hai — undo karo":"Lesson Complete Mark Karo"); toggle.setGravity(Gravity.CENTER);
             toggle.setOnClickListener(v->{ java.util.Set<String> d=completedDays(); if(d.contains(String.valueOf(day)))d.remove(String.valueOf(day)); else d.add(String.valueOf(day));
-                prefs().edit().putStringSet("completed_days",d).apply(); showMyLearning(); });
+                prefs().edit().putStringSet("completed_days",d).apply(); showMyLearningScreen(); });
             c.addView(toggle,new LinearLayout.LayoutParams(-1,dp(44)));
-            c.setOnClickListener(v->openUrl(day<=3?FREE_URL:DASH_URL));
+            c.setOnClickListener(v->openLesson(day));
             p.addView(c); p.addView(space(10));
         }
-        Button open=primaryBtn("Learning Area Kholo  →"); open.setOnClickListener(v->openUrl(DASH_URL));
+        Button open=primaryBtn("Revision Quiz Khelo  →"); open.setOnClickListener(v->navigate("Quiz",true));
         p.addView(open,new LinearLayout.LayoutParams(-1,dp(52)));
         content.addView(scroll(p)); animatePage(p);
     }
@@ -503,7 +553,7 @@ private void showCourses() {
         private View courseCard(Course c, boolean compact) {
         LinearLayout card = card();
         boolean heroCourse = "premium".equals(c.id);
-        if (heroCourse) card.setBackground(glassBg(24, Color.argb(245,24,22,16), GOLD_D));
+        if (heroCourse) card.setBackground(glassBg(24, darkMode?Color.rgb(24,30,52):Color.WHITE, GOLD));
         card.setElevation(dp(heroCourse ? 14 : 8));
         card.setPadding(dp(12), dp(12), dp(12), dp(16));
         FrameLayout imgWrap = new FrameLayout(this);
@@ -513,6 +563,11 @@ private void showCourses() {
         FrameLayout.LayoutParams ocLp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.START);
         ocLp.setMargins(dp(12), dp(12), 0, 0);
         imgWrap.addView(overlayChip, ocLp);
+        View tint = new View(this); tint.setBackground(thumbGradient(c.id)); tint.setAlpha(0.55f);
+        imgWrap.addView(tint, new FrameLayout.LayoutParams(-1, dp(compact ? 150 : 205)));
+        TextView thumbTitle = bold(c.name, compact ? 17 : 21, Color.WHITE);
+        thumbTitle.setPadding(dp(16), 0, dp(64), dp(14)); thumbTitle.setShadowLayer(dp(4), 0, dp(2), Color.argb(160,0,0,0));
+        imgWrap.addView(thumbTitle, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
         ChartView mini = new ChartView(this);
         mini.setAlpha(0.35f);
         FrameLayout.LayoutParams miniLp = new FrameLayout.LayoutParams(-1, dp(64), Gravity.BOTTOM);
@@ -558,7 +613,14 @@ private void showCourses() {
     private View planCard(Plan plan) {
         LinearLayout card = card();
         card.setPadding(dp(12), dp(12), dp(12), dp(16));
-        card.addView(roundedImage(plan.image, 130), new LinearLayout.LayoutParams(-1, dp(130)));
+        FrameLayout planWrap = new FrameLayout(this);
+        planWrap.addView(roundedImage(plan.image, 130), new FrameLayout.LayoutParams(-1, dp(130)));
+        View ptint = new View(this); ptint.setBackground(thumbGradient(plan.name)); ptint.setAlpha(0.5f);
+        planWrap.addView(ptint, new FrameLayout.LayoutParams(-1, dp(130)));
+        TextView ptitle = bold(plan.name + " Membership", 20, Color.WHITE);
+        ptitle.setPadding(dp(16), 0, dp(16), dp(12)); ptitle.setShadowLayer(dp(4), 0, dp(2), Color.argb(160,0,0,0));
+        planWrap.addView(ptitle, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
+        card.addView(planWrap, new LinearLayout.LayoutParams(-1, dp(130)));
         card.addView(space(12));
         card.addView(chip(plan.badge, Color.BLACK, GREEN));
         card.addView(space(8));
@@ -593,7 +655,7 @@ private void showCourses() {
         LinearLayout hero = gradientCard();
         hero.addView(chip("✦ 100% FREE • DAY 1-3", Color.BLACK, GOLD));
         hero.addView(space(10));
-        hero.addView(bold("Pehle seekho,\nphir faisla karo", 27, TEXT));
+        hero.addView(bold("Pehle seekho,\nphir faisla karo", 29, Color.WHITE));
         hero.addView(space(6));
         hero.addView(txt("3 din ki free classes me stock market ki neev samjho — bina paisa lagaye, asaan Hindi me.", 13.5f, Color.rgb(215, 219, 232)));
         hero.addView(space(14));
@@ -606,6 +668,20 @@ private void showCourses() {
         heroWrap.addView(freeChart, fcLp);
         p.addView(heroWrap);
         p.addView(space(20));
+        p.addView(sectionHead("Sab Free Resources — App Me Hi", null, null)); p.addView(space(10));
+        String[][] hub = {
+            {"▶", "Day 1-3 Free Classes", "Neeche request/approval ke baad video app me"},
+            {"▤", "Beginner Notes (7 Din)", "Roz ke notes, bina download"},
+            {"✎", "Revision Quiz", "10 sawal, turant score"},
+            {"∑", "Calculators & Tools", "SIP, position size, % change"},
+            {"☰", "Blog Articles", "Seekhne wale articles app me"},
+            {"✉", "Stock Scorcher Family Form", "Form app ke andar hi bharo"}};
+        Runnable[] hubClicks = {
+            () -> toast("Neeche Day 1-3 section me request bhejo"),
+            () -> navigate("Notes", true), () -> navigate("Quiz", true),
+            () -> navigate("Calculators", true), this::showBlog, () -> navigate("Form", true)};
+        for (int i = 0; i < hub.length; i++) p.addView(menuRow(hub[i][0], hub[i][1], hub[i][2], hubClicks[i]));
+        p.addView(space(10));
 
         String[][] days = {
                 {"DAY 1", "Stock Market Basics", "Market kya hai, share kya hota hai, Demat account kyun chahiye."},
@@ -635,9 +711,9 @@ private void showCourses() {
         p.addView(sectionHead("Access kaise milega?", null, null));
         p.addView(space(10));
         String[] steps = {
-                "1  •  Neeche button se free classes page kholo",
-                "2  •  Wahi email se login karke request bhejo",
-                "3  •  Approval ke baad Day 1-3 videos khul jayengi"
+                "1  •  Neeche button se app me hi request bhejo",
+                "2  •  Approval ka wait karo (status yahi dikhega)",
+                "3  •  Approval ke baad Day 1-3 videos app me hi chalengi"
         };
         LinearLayout stepCard = card();
         for (int i = 0; i < steps.length; i++) {
@@ -648,19 +724,15 @@ private void showCourses() {
         }
         p.addView(stepCard);
         p.addView(space(16));
-        Button open = primaryBtn("Free Classes Kholo  →");
-        open.setOnClickListener(v -> openUrl(FREE_URL));
-        p.addView(open, new LinearLayout.LayoutParams(-1, dp(54)));
-        p.addView(space(10));
-        Button form = secondaryBtn("Form Bharo — WhatsApp par Access");
-        form.setGravity(Gravity.CENTER);
-        form.setOnClickListener(v -> openUrl(FORM_URL));
-        p.addView(form, new LinearLayout.LayoutParams(-1, dp(52)));
+        LinearLayout freeBox = new LinearLayout(this);
+        freeBox.setOrientation(LinearLayout.VERTICAL);
+        p.addView(freeBox);
+        loadFreeState(freeBox);
         p.addView(space(20));
 
         LinearLayout row = hRow();
-        row.addView(quickCard("✎", "Revision Quiz", "Seekha hua test karo", () -> openUrl(DASH_URL)), halfLp(false));
-        row.addView(quickCard("▤", "Beginner Notes", "7 din ke notes", () -> openUrl(DASH_URL)), halfLp(true));
+        row.addView(quickCard("✎", "Revision Quiz", "Seekha hua test karo", () -> navigate("Quiz", true)), halfLp(false));
+        row.addView(quickCard("▤", "Beginner Notes", "7 din ke notes", () -> navigate("Notes", true)), halfLp(true));
         p.addView(row);
         p.addView(space(16));
         TextView note = txt("Free classes ke baad hi course ka faisla lo. Koi jaldi nahi, koi pressure nahi.", 12, MUTED);
@@ -690,10 +762,10 @@ private void showCourses() {
         LinearLayout texts = new LinearLayout(this);
         texts.setOrientation(LinearLayout.VERTICAL);
         texts.setPadding(dp(16), 0, 0, 0);
-        texts.addView(bold(displayName(), 21, TEXT));
-        texts.addView(txt(api.getEmail(), 13, MUTED));
+        texts.addView(bold(displayName(), 21, Color.WHITE));
+        texts.addView(txt(api.getEmail(), 13, Color.rgb(203,213,235)));
         texts.addView(space(6));
-        texts.addView(chip("STOCK SCORCHER STUDENT", GOLD, CARD_2));
+        texts.addView(chip("STOCK SCORCHER STUDENT", Color.BLACK, GOLD));
         row.addView(texts, new LinearLayout.LayoutParams(0, -2, 1));
         head.addView(row);
         head.addView(space(16));
@@ -721,9 +793,13 @@ private void showCourses() {
         p.addView(menuRow("▶", "Free Classes", "Day 1-3 free", () -> showTab("Free")));
         p.addView(menuRow("★", "Membership", "Plans aur access", () -> showTab("Courses")));
         p.addView(menuRow("☰", "Blog", "Articles padho", this::showBlog));
+        p.addView(menuRow("✎", "Revision Quiz", "Seekha hua test karo", () -> navigate("Quiz", true)));
+        p.addView(menuRow("▤", "Beginner Notes", "7 din ke notes app me", () -> navigate("Notes", true)));
         p.addView(menuRow("↗", "Refer & Earn", "Doston ko bulao", this::showRefer));
         p.addView(menuRow("✆", "WhatsApp Support", "Madad ke liye message karo", () -> openUrl(WHATSAPP_URL)));
         p.addView(menuRow("⤴", "App Share Karo", "Doston ko bhejo", this::shareApp));
+        p.addView(menuRow(darkMode ? "☀" : "🌙", darkMode ? "Light Mode Karo" : "Dark Mode Karo",
+                darkMode ? "Safed professional theme" : "Kaali premium theme", this::toggleTheme));
         p.addView(space(8));
         Button logout = dangerBtn("Logout");
         logout.setOnClickListener(v -> confirmLogout());
@@ -768,7 +844,7 @@ private void showCourses() {
         new AlertDialog.Builder(this)
                 .setTitle("Logout karein?")
                 .setMessage("Tumhara account aur access safe rahega. Wapas login karke sab mil jayega.")
-                .setPositiveButton("Logout", (d, w) -> { api.logout(); authSignup = false; showAuth(); })
+                .setPositiveButton("Logout", (d, w) -> { api.logout(); authSignup = false; backStack.clear(); currentScreen = ""; showAuth(); })
                 .setNegativeButton("Cancel", null)
                 .show();
     }
@@ -840,7 +916,8 @@ private void showCourses() {
     }
 
     // ---------- BLOG ----------
-    private void showBlog() {
+    private void showBlog() { navigate("Blog", true); }
+    private void showBlogScreen() {
         shell("Home");
         tab = "Blog";
         LinearLayout p = page();
@@ -877,7 +954,12 @@ private void showCourses() {
                         if (!desc.isEmpty()) { c.addView(space(6)); c.addView(txt(desc, 13, MUTED)); }
                         c.addView(space(10));
                         c.addView(txt("Poora padho  →", 13, GOLD));
-                        c.setOnClickListener(v -> openUrl(SITE + "/blog"));
+                        final String at = t.isEmpty() ? "Stock Market Article" : t;
+                        String bodyHtml = ApiClient.fieldString(doc, "content");
+                        if (bodyHtml.isEmpty()) bodyHtml = ApiClient.fieldString(doc, "body");
+                        if (bodyHtml.isEmpty()) bodyHtml = desc;
+                        final String ah = bodyHtml;
+                        c.setOnClickListener(v -> { articleTitle = at; articleHtml = ah; navigate("Article", true); });
                         p.addView(c);
                         p.addView(space(12));
                     }
@@ -886,6 +968,283 @@ private void showCourses() {
                 runUi(() -> loading.setText("Articles load nahi hue. Website par blog kholo: stockscorcher.com/blog"));
             }
         });
+    }
+
+
+    // ---------- In-app learning (no website redirect) ----------
+    private void openLesson(int day) {
+        if (day <= 3) { showTab("Free"); return; }
+        toast("Lesson load ho raha hai…");
+        run(() -> {
+            try {
+                org.json.JSONArray mods = api.getFirestoreCollection("modules");
+                String title = "", video = "";
+                for (int i = 0; i < mods.length(); i++) {
+                    JSONObject d = mods.optJSONObject(i); if (d == null) continue;
+                    if (String.valueOf(day).equals(ApiClient.fieldString(d, "day"))) {
+                        title = ApiClient.fieldString(d, "title"); video = ApiClient.fieldString(d, "video"); break;
+                    }
+                }
+                final String t = title, v = video;
+                runUi(() -> {
+                    if (v.isEmpty()) message("Lesson abhi nahi khula",
+                        "Ye lesson course access ke baad app me hi chalega. Pehle Free Day 1-3 se shuru karo.");
+                    else { watchTitle = t.isEmpty() ? ("Day " + day) : t; watchUrl = v; navigate("Watch", true); }
+                });
+            } catch (Exception e) {
+                runUi(() -> message("Lesson abhi nahi khula",
+                    "Ye lesson course access ke baad app me hi chalega. Pehle Free Day 1-3 se shuru karo."));
+            }
+        });
+    }
+    private void loadFreeState(LinearLayout box) {
+        box.removeAllViews();
+        TextView loading = txt("Free class status check ho raha hai…", 13.5f, MUTED);
+        loading.setGravity(Gravity.CENTER); box.addView(loading);
+        run(() -> {
+            try {
+                JSONObject st = api.freeClassStatus();
+                JSONObject req = st.optJSONObject("request");
+                String status = req == null ? "" : req.optString("status", "").toLowerCase();
+                if ("approved".equals(status)) {
+                    JSONObject vids = api.freeClassVideos();
+                    org.json.JSONArray arr = vids.optJSONArray("videos");
+                    runUi(() -> {
+                        box.removeAllViews();
+                        box.addView(chip("✓ APPROVED — VIDEO APP ME DEKHO", Color.BLACK, GREEN));
+                        box.addView(space(12));
+                        if (arr == null || arr.length() == 0) {
+                            box.addView(txt("Videos taiyaar ho rahe hain, thodi der me phir dekho.", 13.5f, MUTED)); return;
+                        }
+                        for (int i = 0; i < arr.length(); i++) {
+                            JSONObject v = arr.optJSONObject(i); if (v == null) continue;
+                            final String t = "Day " + v.optInt("day") + " — " + v.optString("title");
+                            final String url = v.optString("video");
+                            Button b = primaryBtn("▶  " + t);
+                            b.setOnClickListener(x -> { watchTitle = t; watchUrl = url; navigate("Watch", true); });
+                            box.addView(b, new LinearLayout.LayoutParams(-1, dp(54)));
+                            box.addView(space(10));
+                        }
+                    });
+                } else if ("pending".equals(status)) {
+                    runUi(() -> { box.removeAllViews();
+                        box.addView(chip("⏳ REQUEST PENDING", Color.BLACK, GOLD)); box.addView(space(10));
+                        box.addView(txt("Tumhari request mil gayi hai. Approval ke baad videos yahi app me khul jayengi.", 13.5f, MUTED)); });
+                } else {
+                    runUi(() -> { box.removeAllViews();
+                        Button b = primaryBtn("Free Classes ke liye Request Bhejo  →");
+                        b.setOnClickListener(x -> {
+                            b.setEnabled(false); b.setText("Request ja rahi hai…");
+                            run(() -> { try { api.requestFreeClasses(); runUi(() -> loadFreeState(box)); }
+                                catch (Exception e) { runUi(() -> { b.setEnabled(true);
+                                    b.setText("Free Classes ke liye Request Bhejo  →");
+                                    message("Request nahi gayi", e.getMessage()); }); } });
+                        });
+                        box.addView(b, new LinearLayout.LayoutParams(-1, dp(54))); });
+                }
+            } catch (Exception e) {
+                runUi(() -> { box.removeAllViews();
+                    box.addView(txt("Status load nahi hua, net check karke phir kholo.", 13.5f, MUTED)); });
+            }
+        });
+    }
+    private String youtubeId(String url) {
+        if (url == null) return "";
+        java.util.regex.Matcher m = java.util.regex.Pattern
+            .compile("(?:v=|youtu\\.be/|embed/|shorts/)([A-Za-z0-9_-]{6,})").matcher(url);
+        return m.find() ? m.group(1) : "";
+    }
+    private void showWatch() {
+        shell("Free"); tab = "Watch";
+        LinearLayout p = page();
+        p.addView(eyebrow("APP ME VIDEO")); p.addView(bold(watchTitle, 22, TEXT)); p.addView(space(14));
+        WebView web = new WebView(this);
+        WebSettings ws = web.getSettings();
+        ws.setJavaScriptEnabled(true); ws.setDomStorageEnabled(true);
+        ws.setMediaPlaybackRequiresUserGesture(false); ws.setLoadWithOverviewMode(true); ws.setUseWideViewPort(true);
+        web.setWebChromeClient(new WebChromeClient());
+        String id = youtubeId(watchUrl);
+        if (!id.isEmpty()) web.loadDataWithBaseURL("https://www.youtube.com",
+            "<html><body style='margin:0;background:#000'><iframe width='100%' height='100%' src='https://www.youtube.com/embed/"
+            + id + "?rel=0&playsinline=1' frameborder='0' allowfullscreen></iframe></body></html>", "text/html", "utf-8", null);
+        else web.loadUrl(watchUrl);
+        LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(-1, dp(230));
+        p.addView(web, wl); p.addView(space(16));
+        p.addView(txt("Video dekhne ke baad My Learning me lesson complete mark karo, phir quiz khelo.", 13.5f, MUTED));
+        p.addView(space(14));
+        Button quiz = primaryBtn("Revision Quiz Khelo  →"); quiz.setOnClickListener(v -> navigate("Quiz", true));
+        p.addView(quiz, new LinearLayout.LayoutParams(-1, dp(52))); p.addView(space(10));
+        Button notes = secondaryBtn("Notes Padho"); notes.setGravity(Gravity.CENTER);
+        notes.setOnClickListener(v -> navigate("Notes", true));
+        p.addView(notes, new LinearLayout.LayoutParams(-1, dp(50)));
+        content.addView(scroll(p)); animatePage(p);
+    }
+    private static final String[][] QUIZ = {
+        {"Support level ka matlab kya hai?","Jahan price ruk kar upar mud sakta hai","Jahan price hamesha girta hai","Broker ka office","0"},
+        {"Stop loss kyun lagate hain?","Nuksaan chhota rakhne ke liye","Profit guarantee ke liye","Tax bachane ke liye","0"},
+        {"Green candle kya batati hai?","Close, open se upar hua","Market band hai","Kal price badhega pakka","0"},
+        {"Demat account kis kaam aata hai?","Shares electronic roop me rakhne ke liye","Loan lene ke liye","Cash nikalne ke liye","0"},
+        {"Position size ka matlab?","Ek trade me kitna paisa/risk lena hai","Phone ka size","Chart ka rang","0"},
+        {"Resistance level par kya hota hai?","Price ko upar jaane me rukawat mil sakti hai","Price pakka upar jata hai","Market band ho jata hai","0"},
+        {"Beginner ko pehle kya karna chahiye?","Seekhna aur paper trading practice","Udhar lekar trade","Tip par paisa lagana","0"},
+        {"Risk management ka pehla rule?","Ek trade me chhota hissa hi risk karo","Saara paisa ek trade me","Loss chhupao","0"},
+        {"Trading journal kyun likhte hain?","Galtiyan samajhkar sudharne ke liye","Dikhane ke liye","Broker ko bhejne ke liye","0"},
+        {"Koi return guarantee de to?","Savdhaan raho, guarantee hoti nahi","Turant paisa do","Dost ko bhi bulao","0"}};
+    private void showQuiz() {
+        shell("Courses"); tab = "Quiz";
+        LinearLayout p = page();
+        p.addView(eyebrow("REVISION QUIZ")); p.addView(bold("Seekha hua test karo", 26, TEXT));
+        p.addView(space(6));
+        if (quizIndex >= QUIZ.length) {
+            LinearLayout c = card();
+            c.addView(bold("Score: " + quizScore + " / " + QUIZ.length, 26, TEXT)); c.addView(space(8));
+            c.addView(txt(quizScore >= 8 ? "Bahut badhiya! Basics pakke ho rahe hain." :
+                quizScore >= 5 ? "Achha hai, notes padhkar phir try karo." :
+                "Koi baat nahi, Free Day 1-3 phir dekho aur dobara khelo.", 14, MUTED));
+            c.addView(space(14));
+            Button again = primaryBtn("Phir se Khelo");
+            again.setOnClickListener(v -> { quizIndex = 0; quizScore = 0; quizAnswered = false; showQuiz(); });
+            c.addView(again, new LinearLayout.LayoutParams(-1, dp(52)));
+            p.addView(c); content.addView(scroll(p)); animatePage(p); return;
+        }
+        p.addView(txt("Sawal " + (quizIndex + 1) + " / " + QUIZ.length + "   •   Score " + quizScore, 13, MUTED));
+        p.addView(space(12)); p.addView(progressBar(quizIndex * 100 / QUIZ.length)); p.addView(space(16));
+        String[] q = QUIZ[quizIndex];
+        LinearLayout c = card(); c.addView(bold(q[0], 19, TEXT)); c.addView(space(14));
+        TextView explain = txt("", 13.5f, MUTED);
+        for (int i = 1; i <= 3; i++) {
+            final int opt = i;
+            Button b = secondaryBtn(q[i]); b.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+            b.setOnClickListener(v -> {
+                if (quizAnswered) return; quizAnswered = true;
+                boolean right = opt == 1;
+                if (right) quizScore++;
+                b.setBackground(round(right ? GREEN : RED, 14)); b.setTextColor(Color.WHITE);
+                explain.setText(right ? "✓ Sahi jawab!" : "✗ Galat. Sahi jawab: " + q[1]);
+            });
+            c.addView(b, new LinearLayout.LayoutParams(-1, dp(54))); c.addView(space(10));
+        }
+        c.addView(explain); c.addView(space(12));
+        Button next = primaryBtn(quizIndex == QUIZ.length - 1 ? "Result Dekho  →" : "Agla Sawal  →");
+        next.setOnClickListener(v -> { if (!quizAnswered) { toast("Pehle jawab chuno"); return; }
+            quizIndex++; quizAnswered = false; showQuiz(); });
+        c.addView(next, new LinearLayout.LayoutParams(-1, dp(52)));
+        p.addView(c); content.addView(scroll(p)); animatePage(p);
+    }
+    private void showNotes() {
+        shell("Free"); tab = "Notes";
+        LinearLayout p = page();
+        p.addView(eyebrow("BEGINNER NOTES")); p.addView(bold("Pehle 7 Din ke Notes", 26, TEXT));
+        p.addView(txt("Har din ka card dabao, notes app me hi khulenge.", 13.5f, MUTED)); p.addView(space(16));
+        String[][] notes = {
+            {"Day 1 — Market Basics","Share matlab company me chhoti hissedari. Demat account me shares electronic rehte hain, trading account se kharid-bikri hoti hai. Pehle seekho, paisa baad me."},
+            {"Day 2 — Order Types","Market order turant current price par, limit order tumhare price par, stop order nuksaan rokne ke liye. Order lagane se pehle quantity aur price dobara check karo."},
+            {"Day 3 — Candlestick","Green candle: close open se upar. Red candle: close open se neeche. Ek candle dekhkar faisla mat lo, poora chart aur trend dekho."},
+            {"Day 4 — Support-Resistance","Support wo jagah jahan price ruk kar mud sakta hai, resistance jahan upar jaane me rukawat milti hai. Level line nahi, area hota hai."},
+            {"Day 5 — Risk Management","Stop loss pehle tay karo. Ek trade me kul paisa ka chhota hissa hi risk karo. Galat hone par kitna jayega, ye pehle socho."},
+            {"Day 6 — Paper Trading","Bina asli paisa lagaye practice karo. Har trade journal me likho: kyun liya, kya hua, kya seekha."},
+            {"Day 7 — Checklist","Trade se pehle: trend kya hai, support-resistance kahan hai, stop loss kahan hai, position size kitna hai. Ek bhi jawab saaf nahi to trade nahi."}};
+        for (String[] n : notes) {
+            LinearLayout c = card();
+            c.addView(bold(n[0], 17, TEXT));
+            TextView body = txt(n[1], 13.5f, MUTED); body.setLineSpacing(dp(4), 1f);
+            body.setVisibility(View.GONE); c.addView(space(6)); c.addView(body);
+            c.setOnClickListener(v -> body.setVisibility(body.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE));
+            p.addView(c); p.addView(space(12));
+        }
+        p.addView(txt("Educational content only, not financial advice.", 11, MUTED));
+        content.addView(scroll(p)); animatePage(p);
+    }
+    private void showArticle() {
+        shell("Home"); tab = "Article";
+        LinearLayout p = page();
+        p.addView(eyebrow("STOCK SCORCHER BLOG")); p.addView(bold(articleTitle, 24, TEXT)); p.addView(space(14));
+        WebView web = new WebView(this);
+        web.setBackgroundColor(Color.TRANSPARENT);
+        String css = "<style>body{font-family:sans-serif;font-size:16px;line-height:1.6;color:"
+            + (darkMode ? "#e2e8f0" : "#0f1e3d") + ";margin:0}img{max-width:100%}a{color:#b45309}</style>";
+        web.loadDataWithBaseURL(SITE, css + articleHtml, "text/html", "utf-8", null);
+        p.addView(web, new LinearLayout.LayoutParams(-1, dp(560)));
+        content.addView(scroll(p)); animatePage(p);
+    }
+
+
+    private void showForm() {
+        shell("Free"); tab = "Form";
+        LinearLayout p = page();
+        p.addView(eyebrow("STOCK SCORCHER FAMILY")); p.addView(bold("Form Bharo", 26, TEXT));
+        p.addView(txt("Form app ke andar hi khula hai — bharne ke baad free class access WhatsApp par milega.", 13.5f, MUTED));
+        p.addView(space(14));
+        WebView web = new WebView(this);
+        web.getSettings().setJavaScriptEnabled(true); web.getSettings().setDomStorageEnabled(true);
+        web.loadUrl(FORM_URL);
+        p.addView(web, new LinearLayout.LayoutParams(-1, dp(620)));
+        content.addView(scroll(p)); animatePage(p);
+    }
+    private double num(EditText e) { try { return Double.parseDouble(e.getText().toString().trim()); } catch (Exception ex) { return 0; } }
+    private void showCalculators() {
+        shell("Free"); tab = "Calculators";
+        LinearLayout p = page();
+        p.addView(eyebrow("FREE TOOLS")); p.addView(bold("Calculators", 28, TEXT));
+        p.addView(txt("Seekhne ke liye tools — ye koi return ki guarantee nahi dete.", 13.5f, MUTED));
+        p.addView(space(16));
+        // SIP calculator
+        LinearLayout sip = card(); sip.addView(bold("SIP Calculator", 19, TEXT));
+        sip.addView(txt("Har mahine kitna, kitne saal, andaz return % — future value ka andaz.", 13, MUTED)); sip.addView(space(12));
+        EditText sipAmt = input("Mahine ka amount ₹ (jaise 5000)"); sipAmt.setInputType(InputType.TYPE_CLASS_NUMBER);
+        EditText sipYrs = input("Kitne saal (jaise 10)"); sipYrs.setInputType(InputType.TYPE_CLASS_NUMBER);
+        EditText sipRet = input("Andaz return % saal ka (jaise 12)"); sipRet.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        sip.addView(sipAmt, new LinearLayout.LayoutParams(-1, dp(52))); sip.addView(space(8));
+        sip.addView(sipYrs, new LinearLayout.LayoutParams(-1, dp(52))); sip.addView(space(8));
+        sip.addView(sipRet, new LinearLayout.LayoutParams(-1, dp(52))); sip.addView(space(12));
+        TextView sipOut = bold("", 15, TEXT);
+        Button sipBtn = primaryBtn("Calculate Karo");
+        sipBtn.setOnClickListener(v -> {
+            double m = num(sipAmt), yrs = num(sipYrs), r = num(sipRet) / 1200.0; int n = (int) (yrs * 12);
+            if (m <= 0 || n <= 0) { sipOut.setText("Amount aur saal sahi likho."); return; }
+            double fv = r == 0 ? m * n : m * ((Math.pow(1 + r, n) - 1) / r) * (1 + r);
+            sipOut.setText("Kul jama: ₹" + inr((int) (m * n)) + "\nAndaz value: ₹" + inr((int) fv)
+                + "\nAndaz badhat: ₹" + inr((int) (fv - m * n)) + " (guarantee nahi)");
+        });
+        sip.addView(sipBtn, new LinearLayout.LayoutParams(-1, dp(50))); sip.addView(space(10)); sip.addView(sipOut);
+        p.addView(sip); p.addView(space(16));
+        // Position size
+        LinearLayout pos = card(); pos.addView(bold("Position Size Calculator", 19, TEXT));
+        pos.addView(txt("Capital, risk %, entry aur stop loss — kitne share lene hain.", 13, MUTED)); pos.addView(space(12));
+        EditText cap = input("Kul capital ₹"); cap.setInputType(InputType.TYPE_CLASS_NUMBER);
+        EditText risk = input("Risk % (jaise 1)"); risk.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        EditText entry = input("Entry price ₹"); entry.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        EditText stop = input("Stop loss price ₹"); stop.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        for (EditText e : new EditText[]{cap, risk, entry, stop}) { pos.addView(e, new LinearLayout.LayoutParams(-1, dp(52))); pos.addView(space(8)); }
+        TextView posOut = bold("", 15, TEXT);
+        Button posBtn = primaryBtn("Quantity Nikalo");
+        posBtn.setOnClickListener(v -> {
+            double c = num(cap), rk = num(risk), en = num(entry), st = num(stop);
+            double perShare = Math.abs(en - st);
+            if (c <= 0 || rk <= 0 || perShare <= 0) { posOut.setText("Saari details sahi likho."); return; }
+            int qty = (int) ((c * rk / 100.0) / perShare);
+            posOut.setText("Quantity: " + qty + " share\nRisk amount: ₹" + inr((int) (c * rk / 100.0))
+                + "\nTrade value: ₹" + inr((int) (qty * en)));
+        });
+        pos.addView(posBtn, new LinearLayout.LayoutParams(-1, dp(50))); pos.addView(space(10)); pos.addView(posOut);
+        p.addView(pos); p.addView(space(16));
+        // % change
+        LinearLayout pc = card(); pc.addView(bold("Percentage Change", 19, TEXT)); pc.addView(space(12));
+        EditText from = input("Purani price ₹"); from.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        EditText to = input("Nayi price ₹"); to.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        pc.addView(from, new LinearLayout.LayoutParams(-1, dp(52))); pc.addView(space(8));
+        pc.addView(to, new LinearLayout.LayoutParams(-1, dp(52))); pc.addView(space(12));
+        TextView pcOut = bold("", 15, TEXT);
+        Button pcBtn = primaryBtn("% Nikalo");
+        pcBtn.setOnClickListener(v -> {
+            double f = num(from), t = num(to);
+            if (f <= 0) { pcOut.setText("Purani price sahi likho."); return; }
+            pcOut.setText(String.format("Change: %.2f%%", (t - f) / f * 100.0));
+        });
+        pc.addView(pcBtn, new LinearLayout.LayoutParams(-1, dp(50))); pc.addView(space(10)); pc.addView(pcOut);
+        p.addView(pc); p.addView(space(16));
+        p.addView(txt("Educational tools only, not financial advice.", 11, MUTED));
+        content.addView(scroll(p)); animatePage(p);
     }
 
     // ---------- Purchase dialogs + Razorpay (integration unchanged) ----------
@@ -955,7 +1314,7 @@ private void showCourses() {
         toast("Secure payment taiyaar ho raha hai…");
         run(() -> {
             try {
-                JSONObject order = api.createOrder(price);
+                JSONObject order = api.createOrder(type, id);
                 String orderId = order.optString("id");
                 int amount = order.optInt("amount", price * 100);
                 runUi(() -> openRazorpay(orderId, amount, name));
@@ -989,12 +1348,10 @@ private void showCourses() {
         String signature = data != null ? data.getSignature() : "";
         run(() -> {
             try {
+                // Backend verifies signature + writes entitlement itself
+                // (Firestore rules deny client paid writes), so no client save.
                 boolean ok = api.verifyPayment(orderId, paymentId, signature, pendingPrice, null);
                 if (!ok) throw new Exception("Payment verify nahi hua.");
-                if ("course".equals(pendingType))
-                    api.saveCoursePurchase(pendingId, pendingName, pendingPrice, pendingPrice, paymentId, orderId);
-                else
-                    api.saveMembership(pendingId, pendingPrice, pendingPrice, paymentId, orderId);
                 runUi(() -> {
                     message("Payment ho gaya ✓", "Tumhara access account me sync ho gaya hai. Seekhna shuru karo!");
                     showTab("Courses");
@@ -1006,7 +1363,7 @@ private void showCourses() {
     }
 
     @Override public void onPaymentError(int code, String response, PaymentData data) {
-        message("Payment cancel ho gaya", "Koi paisa record nahi hua. Jab chaaho phir try karo.");
+        message("Payment pura nahi hua", "Payment cancel ya fail ho gaya. Paisa kata ho to WhatsApp support par batao. (" + code + ")");
     }
 
     // ---------- AUTH (premium login / signup) ----------
@@ -1032,7 +1389,7 @@ private void showCourses() {
         logoLp.gravity = Gravity.CENTER_HORIZONTAL;
         p.addView(logo, logoLp);
         p.addView(space(14));
-        TextView brand = bold("STOCK SCORCHER", 15, GOLD);
+        TextView brand = bold("STOCK SCORCHER", 15, GOLD_D);
         brand.setGravity(Gravity.CENTER);
         brand.setLetterSpacing(0.18f);
         p.addView(brand);
@@ -1052,7 +1409,7 @@ private void showCourses() {
         LinearLayout toggle = new LinearLayout(this);
         toggle.setOrientation(LinearLayout.HORIZONTAL);
         toggle.setPadding(dp(5), dp(5), dp(5), dp(5));
-        toggle.setBackground(round(CARD, 18));
+        toggle.setBackground(round(CARD_2, 18));
         Button loginTab = segmentBtn("Login", !authSignup);
         Button signupTab = segmentBtn("Sign Up", authSignup);
         toggle.addView(loginTab, new LinearLayout.LayoutParams(0, dp(46), 1));
@@ -1105,12 +1462,12 @@ private void showCourses() {
         LinearLayout free = gradientCard();
         free.addView(chip("FREE • DAY 1-3", Color.BLACK, GOLD));
         free.addView(space(8));
-        free.addView(bold("Pehle free me seekho", 19, TEXT));
+        free.addView(bold("Pehle free me seekho", 19, Color.WHITE));
         free.addView(txt("Account banakar free classes ka access lo — bina paisa lagaye.", 13, Color.rgb(210, 214, 226)));
         free.addView(space(12));
         Button freeBtn = secondaryBtn("Free Classes Dekho");
         freeBtn.setGravity(Gravity.CENTER);
-        freeBtn.setOnClickListener(v -> openUrl(FREE_URL));
+        freeBtn.setOnClickListener(v -> toast("Pehle account banao — free classes app ke andar hi milengi"));
         free.addView(freeBtn, new LinearLayout.LayoutParams(-1, dp(50)));
         p.addView(free);
         p.addView(space(18));
@@ -1131,8 +1488,8 @@ private void showCourses() {
         b.setAllCaps(false);
         b.setTextSize(14);
         b.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        b.setTextColor(selected ? Color.BLACK : MUTED);
-        b.setBackground(selected ? round(GOLD, 14) : round(Color.TRANSPARENT, 14));
+        b.setTextColor(selected ? Color.WHITE : MUTED);
+        b.setBackground(selected ? round(NAVY, 14) : round(Color.TRANSPARENT, 14));
         b.setMinHeight(0);
         b.setPadding(0, 0, 0, 0);
         return b;
@@ -1152,7 +1509,7 @@ private void showCourses() {
         run(() -> {
             try {
                 if (authSignup) api.register(n, e, pw); else api.login(e, pw);
-                runUi(() -> showTab("Home"));
+                runUi(() -> { backStack.clear(); navigate("Home", false); });
             } catch (Exception ex) {
                 runUi(() -> {
                     main.setEnabled(true);
@@ -1175,7 +1532,8 @@ private void showCourses() {
     // ---------- Premium splash ----------
     private void showSplash() {
         root = new FrameLayout(this);
-        root.setBackground(ambientBg());
+        root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{Color.rgb(23,42,84), NAVY, Color.rgb(7,14,32)}));
         setContentView(root);
         applySystemInsets(root);
         GlowView splashGlow = new GlowView(this);
@@ -1196,7 +1554,7 @@ private void showCourses() {
         lp.gravity = Gravity.CENTER_HORIZONTAL;
         col.addView(logo, lp);
         col.addView(space(18));
-        TextView brand = bold("STOCK SCORCHER", 22, TEXT);
+        TextView brand = bold("STOCK SCORCHER", 22, Color.WHITE);
         brand.setGravity(Gravity.CENTER);
         brand.setLetterSpacing(0.22f);
         col.addView(brand);
@@ -1207,12 +1565,12 @@ private void showCourses() {
         lineLp.gravity = Gravity.CENTER_HORIZONTAL;
         col.addView(line, lineLp);
         col.addView(space(10));
-        TextView tag = txt("LEARN  •  ANALYZE  •  GROW", 12, GOLD);
+        TextView tag = txt("LEARN  •  ANALYZE  •  GROW", 12, Color.rgb(253,224,71));
         tag.setGravity(Gravity.CENTER);
         tag.setLetterSpacing(0.18f);
         col.addView(tag);
         col.addView(space(6));
-        TextView sub = txt("Stock Market Education in Hindi", 13, MUTED);
+        TextView sub = txt("Stock Market Education in Hindi", 13, Color.rgb(203,213,235));
         sub.setGravity(Gravity.CENTER);
         col.addView(sub);
         root.addView(col, new FrameLayout.LayoutParams(-1, -1));
@@ -1221,7 +1579,7 @@ private void showCourses() {
         col.setScaleY(0.96f);
         col.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(550).start();
         root.postDelayed(() -> {
-            if (api.isLoggedIn()) showTab("Home"); else showAuth();
+            if (api.isLoggedIn()) navigate("Home", false); else showAuth();
         }, 1400);
     }
 
@@ -1254,13 +1612,24 @@ private void showCourses() {
         LinearLayout c = new LinearLayout(this);
         c.setOrientation(LinearLayout.VERTICAL);
         c.setPadding(dp(18), dp(18), dp(18), dp(18));
-        c.setBackground(glassBg(24, Color.argb(242,19,23,35), Color.rgb(52,58,78)));
-        c.setElevation(dp(7));
+        c.setBackground(glassBg(20, CARD, STROKE));
+        c.setElevation(dp(3));
         return c;
+    }
+    private GradientDrawable thumbGradient(String id) {
+        int[] cols;
+        if ("premium".equals(id)) cols = new int[]{Color.rgb(30,58,138), Color.rgb(124,58,237)};
+        else if ("pro-mentorship".equals(id)) cols = new int[]{Color.rgb(190,24,93), Color.rgb(249,115,22)};
+        else if ("free".equals(id)) cols = new int[]{Color.rgb(5,150,105), Color.rgb(13,148,136)};
+        else if ("Yearly".equals(id)) cols = new int[]{Color.rgb(109,40,217), Color.rgb(219,39,119)};
+        else if ("Monthly".equals(id)) cols = new int[]{Color.rgb(2,132,199), Color.rgb(37,99,235)};
+        else cols = new int[]{Color.rgb(217,119,6), Color.rgb(220,38,38)};
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR, cols);
+        g.setCornerRadius(dp(16)); return g;
     }
     private GradientDrawable glassBg(int radius, int base, int stroke) {
         GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{Color.argb(250,30,35,52), base, Color.argb(245,11,14,22)});
+                new int[]{base, base});
         g.setCornerRadius(dp(radius));
         g.setStroke(dp(1), stroke);
         return g;
@@ -1274,7 +1643,8 @@ private void showCourses() {
     }
     private GradientDrawable ambientBg() {
         GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{Color.rgb(18,17,12), BG, Color.rgb(5,7,12)});
+                darkMode ? new int[]{Color.rgb(13,20,40), BG, Color.rgb(5,8,18)}
+                         : new int[]{Color.rgb(255,251,235), BG, Color.rgb(238,242,255)});
         return g;
     }
     private GradientDrawable ringOval() {
@@ -1292,9 +1662,9 @@ private void showCourses() {
             box.setOrientation(LinearLayout.VERTICAL);
             box.setGravity(Gravity.CENTER);
             box.setPadding(dp(6), dp(12), dp(6), dp(12));
-            box.setBackground(glassBg(18, Color.argb(210,16,19,29), Color.rgb(92,76,20)));
+            box.setBackground(glassBg(18, darkMode?Color.rgb(26,34,56):Color.WHITE, STROKE));
             box.setElevation(dp(6));
-            TextView v = bold(stats[i][0], 17, GOLD); v.setGravity(Gravity.CENTER);
+            TextView v = bold(stats[i][0], 17, darkMode?Color.rgb(253,224,71):NAVY); v.setGravity(Gravity.CENTER);
             TextView l = txt(stats[i][1], 10.5f, MUTED); l.setGravity(Gravity.CENTER);
             box.addView(v); box.addView(l);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
@@ -1315,7 +1685,7 @@ private void showCourses() {
         };
         int idx = (int) ((System.currentTimeMillis() / 86400000L) % lessons.length);
         LinearLayout c = card();
-        c.setBackground(glassBg(24, Color.argb(245,24,22,14), GOLD_D));
+        c.setBackground(glassBg(24, darkMode?Color.rgb(42,32,8):Color.rgb(255,247,224), GOLD));
         LinearLayout top = hRow(); top.setGravity(Gravity.CENTER_VERTICAL);
         top.addView(chip("☀ AAJ KA LESSON", Color.BLACK, GOLD));
         TextView day = txt("Roz 2 minute", 11, MUTED); day.setGravity(Gravity.END);
@@ -1351,7 +1721,7 @@ private void showCourses() {
             rail.addView(num, new LinearLayout.LayoutParams(dp(38), dp(38)));
             if (i < phases.length - 1) {
                 View line = new View(this);
-                line.setBackground(round(Color.rgb(92,76,20), 2));
+                line.setBackground(round(STROKE, 2));
                 LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(dp(3), dp(34));
                 llp.gravity = Gravity.CENTER_HORIZONTAL;
                 llp.setMargins(0, dp(4), 0, dp(4));
@@ -1441,9 +1811,9 @@ private void showCourses() {
             float w = getWidth();
             paint.setStyle(Paint.Style.FILL);
             for (int i = 5; i >= 1; i--) {
-                paint.setColor(Color.argb(7, 250, 204, 21));
+                paint.setColor(Color.argb(darkMode?7:16, 245, 176, 11));
                 canvas.drawCircle(w * 0.88f, dp(30), dp(46) * i, paint);
-                paint.setColor(Color.argb(5, 52, 211, 153));
+                paint.setColor(Color.argb(darkMode?5:12, 37, 99, 235));
                 canvas.drawCircle(w * 0.06f, dp(150), dp(38) * i, paint);
             }
         }
@@ -1453,11 +1823,10 @@ private void showCourses() {
         c.setOrientation(LinearLayout.VERTICAL);
         c.setPadding(dp(20), dp(20), dp(20), dp(20));
         GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{Color.rgb(58, 48, 14), Color.rgb(24, 25, 38), Color.rgb(10, 13, 22)});
-        g.setCornerRadius(dp(28));
-        g.setStroke(dp(1), Color.rgb(140, 112, 28));
+                new int[]{Color.rgb(30, 58, 138), NAVY, Color.rgb(76, 29, 149)});
+        g.setCornerRadius(dp(24));
         c.setBackground(g);
-        c.setElevation(dp(16));
+        c.setElevation(dp(8));
         return c;
     }
     private LinearLayout dialogBox() {
@@ -1498,7 +1867,7 @@ private void showCourses() {
         return v;
     }
     private TextView eyebrow(String t) {
-        TextView v = bold(t, 11, GOLD);
+        TextView v = bold(t, 11, GOLD_D);
         v.setLetterSpacing(0.14f);
         v.setPadding(0, 0, 0, dp(6));
         return v;
@@ -1518,7 +1887,7 @@ private void showCourses() {
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.addView(bold(title, 19, TEXT), new LinearLayout.LayoutParams(0, -2, 1));
         if (action != null) {
-            TextView a = bold(action + "  →", 13, GOLD);
+            TextView a = bold(action + "  →", 13, GOLD_D);
             a.setPadding(dp(8), dp(6), 0, dp(6));
             a.setOnClickListener(v -> click.run());
             row.addView(a);
@@ -1539,15 +1908,14 @@ private void showCourses() {
         b.setAllCaps(false);
         b.setTextSize(15);
         b.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        b.setTextColor(Color.BLACK);
+        b.setTextColor(Color.WHITE);
         GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                new int[]{Color.rgb(253, 224, 71), GOLD, GOLD_D});
-        g.setCornerRadius(dp(16));
-        g.setStroke(dp(1), Color.rgb(255,236,150));
+                new int[]{Color.rgb(37, 64, 145), NAVY});
+        g.setCornerRadius(dp(14));
         b.setBackground(g);
         b.setMinHeight(0);
         b.setPadding(dp(16), 0, dp(16), 0);
-        b.setElevation(dp(10));
+        b.setElevation(dp(4));
         return b;
     }
     private Button secondaryBtn(String text) {
@@ -1558,7 +1926,7 @@ private void showCourses() {
         b.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         b.setTextColor(TEXT);
         b.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
-        b.setBackground(roundStroke(CARD_2, 16, STROKE));
+        b.setBackground(roundStroke(CARD, 14, STROKE));
         b.setMinHeight(0);
         b.setPadding(dp(16), 0, dp(16), 0);
         return b;
@@ -1587,12 +1955,12 @@ private void showCourses() {
     private EditText input(String hint) {
         EditText e = new EditText(this);
         e.setHint(hint);
-        e.setHintTextColor(Color.rgb(107, 114, 128));
+        e.setHintTextColor(MUTED);
         e.setTextColor(TEXT);
         e.setTextSize(15);
         e.setSingleLine(true);
         e.setPadding(dp(16), 0, dp(16), 0);
-        e.setBackground(roundStroke(CARD, 16, STROKE));
+        e.setBackground(roundStroke(CARD, 14, STROKE));
         return e;
     }
     private ImageView roundedImage(int res, int heightDp) {
