@@ -10,11 +10,19 @@ export default function LiveClassesSection() {
   useEffect(() => {
     const fetchLiveSessions = async () => {
       try {
-        const querySnapshot = await getDocs(collection(db, "liveSessions"));
-        const sessions = querySnapshot.docs.map(doc => ({
-          id: doc.id,
-          ...doc.data()
-        }));
+        // Admin schedules into "liveClasses"; older sessions live in
+        // "liveSessions". Read both so students see every class.
+        const [adminSnapshot, legacySnapshot] = await Promise.all([
+          getDocs(collection(db, "liveClasses")),
+          getDocs(collection(db, "liveSessions")),
+        ]);
+        const byId = new Map();
+        [...legacySnapshot.docs, ...adminSnapshot.docs].forEach((docSnap) => {
+          byId.set(docSnap.id, { id: docSnap.id, ...docSnap.data() });
+        });
+        const sessions = [...byId.values()].sort((a, b) =>
+          `${a.date || ""} ${a.time || ""}`.localeCompare(`${b.date || ""} ${b.time || ""}`)
+        );
         setLiveSessions(sessions);
       } catch (error) {
         console.error("Error fetching live sessions:", error);
@@ -51,7 +59,10 @@ export default function LiveClassesSection() {
         </div>
       ) : liveSessions.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {liveSessions.map((session) => (
+          {liveSessions.map((session) => {
+            const sessionAt = new Date(`${session.date}T${session.time || "00:00"}`);
+            const isPast = !Number.isNaN(sessionAt.getTime()) && sessionAt < new Date();
+            return (
             <div 
               key={session.id} 
               className="group bg-[#060606] border border-yellow-500/20 hover:border-yellow-400 p-6 sm:p-7 rounded-3xl shadow-xl flex flex-col justify-between transition-all duration-300 hover:scale-[1.01]"
@@ -59,9 +70,15 @@ export default function LiveClassesSection() {
               <div>
                 {/* Top Badges */}
                 <div className="flex items-center justify-between mb-4">
-                  <span className="px-3 py-1 rounded-full bg-red-500/10 border border-red-500/20 text-red-400 text-[11px] font-extrabold uppercase tracking-wider flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-red-500 animate-ping"></span> Live / Upcoming
-                  </span>
+                  {isPast ? (
+                    <span className="px-3 py-1 rounded-full bg-zinc-700/30 border border-zinc-500/30 text-zinc-300 text-[11px] font-extrabold uppercase tracking-wider">
+                      Completed
+                    </span>
+                  ) : (
+                    <span className="px-3 py-1 rounded-full bg-red-500/10 border border-red-500/20 text-red-400 text-[11px] font-extrabold uppercase tracking-wider flex items-center gap-1.5">
+                      <span className="h-2 w-2 rounded-full bg-red-500 animate-ping"></span> Live / Upcoming
+                    </span>
+                  )}
                   <span className="text-zinc-400 text-xs flex items-center gap-1.5 bg-white/5 px-3 py-1 rounded-full border border-white/10">
                     <FaCalendarAlt className="text-yellow-400" /> {session.date || "Scheduled Soon"}
                   </span>
@@ -87,6 +104,11 @@ export default function LiveClassesSection() {
               </div>
 
               {/* Join Button */}
+              {isPast ? (
+                <span className="w-full bg-zinc-800 text-zinc-400 py-3.5 rounded-2xl font-extrabold text-xs text-center">
+                  Session Completed
+                </span>
+              ) : (
               <a
                 href={session.meetingUrl || session.link || "#"}
                 target="_blank"
@@ -95,8 +117,10 @@ export default function LiveClassesSection() {
               >
                 <FaVideo size={14} /> Join Live Session <FaExternalLinkAlt className="text-[10px]" />
               </a>
+              )}
             </div>
-          ))}
+            );
+          })}
         </div>
       ) : (
         <div className="bg-[#060606] border border-yellow-500/20 rounded-3xl p-12 sm:p-16 text-center shadow-2xl max-w-xl mx-auto space-y-4">
