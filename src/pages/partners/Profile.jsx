@@ -63,7 +63,7 @@ export default function VerifiedProfile() {
 
         <div className="bg-black border border-white/10 rounded-xl p-4 mb-8">
           <p className="text-sm text-zinc-300 leading-relaxed italic">
-            "I am an officially certified Stock Scorcher Growth Partner. Join the community today and master the stock market with our premium courses."
+            "I am a Stock Scorcher Growth Partner. Join the community and learn stock market concepts step by step with structured educational courses. Educational content only, not financial advice."
           </p>
         </div>
 
@@ -71,7 +71,7 @@ export default function VerifiedProfile() {
           onClick={handleBuyCourse}
           className="w-full bg-yellow-400 hover:bg-yellow-300 text-black font-black uppercase tracking-widest py-4 rounded-xl shadow-[0_0_20px_rgba(250,204,21,0.4)] transition-all transform hover:scale-105 active:scale-95"
         >
-          Enroll Now via {partner.personalInfo?.name.split(" ")[0]}
+          Enroll Now via {(partner.personalInfo?.name || "Partner").split(" ")[0]}
         </button>
       </div>
     </div>

@@ -58,7 +58,7 @@ export default function PartnerLeaderboard() {
                     <div>
                       <h3 className="font-bold text-lg md:text-xl text-white">{leader.personalInfo?.name}</h3>
                       <div className="flex items-center gap-2 mt-1">
-                        <span className="text-[10px] md:text-xs font-black uppercase text-yellow-400 tracking-wider">Tier: {leader.level}</span>
+                        <span className="text-[10px] md:text-xs font-black uppercase text-yellow-400 tracking-wider">Commission: {leader.commissionPercentage || 20}%</span>
                       </div>
                     </div>
                   </div>

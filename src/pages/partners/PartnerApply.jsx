@@ -15,6 +15,7 @@ export default function PartnerApply() {
   const [promotionMethod, setPromotionMethod] = useState('Instagram Reels');
   const [upiId, setUpiId] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
 
   const auth = getAuth();
   const navigate = useNavigate();
@@ -51,6 +52,10 @@ export default function PartnerApply() {
     setIsSubmitting(true);
     setErrorMsg('');
 
+    if (fullName.trim().length < 3) { setErrorMsg('Please enter your full name.'); setIsSubmitting(false); return; }
+    if (!/^[+\d][\d\s-]{9,14}$/.test(phone.trim())) { setErrorMsg('Please enter a valid phone / WhatsApp number.'); setIsSubmitting(false); return; }
+    if (!/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(upiId.trim())) { setErrorMsg('Please enter a valid UPI ID (example: name@okhdfcbank).'); setIsSubmitting(false); return; }
+
     const user = auth.currentUser;
     if (!user) {
       alert("Please login first.");
@@ -78,7 +83,7 @@ export default function PartnerApply() {
       });
 
       if (response.status === 201 || response.status === 200) {
-        navigate('/partner/dashboard', { replace: true });
+        setSubmitted(true);
       }
     } catch (err) {
       console.error("Submission Error Details:", err.response || err);
@@ -108,7 +113,7 @@ export default function PartnerApply() {
             Growth Partner Program
           </span>
           <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">Apply for Partnership</h1>
-          <p className="text-zinc-400 text-xs sm:text-sm">Join Stock Scorcher and earn high commissions based on your tier.</p>
+          <p className="text-zinc-400 text-xs sm:text-sm">Share Stock Scorcher education and earn commission on verified enrollments through your link. No joining fee.</p>
         </div>
 
         {/* --- COMMISSION HIGHLIGHTS SECTION --- */}
@@ -152,6 +157,16 @@ export default function PartnerApply() {
           </div>
         )}
 
+        {submitted ? (
+          <div className="relative z-10 text-center space-y-4">
+            <div className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 rounded-2xl p-5 text-sm font-bold">
+              Application submitted successfully. Your status is pending approval — once approved, your referral link and commission dashboard will become active.
+            </div>
+            <button onClick={() => navigate('/partner/dashboard')} className="w-full bg-amber-400 hover:bg-amber-300 text-black font-black uppercase tracking-wider py-4 rounded-2xl cursor-pointer">
+              Go to Partner Dashboard
+            </button>
+          </div>
+        ) : (
         <form onSubmit={handleSubmit} className="space-y-5 relative z-10">
           <div>
             <label className="block text-xs font-bold text-zinc-400 uppercase mb-2 tracking-wider">Full Name</label>
@@ -220,6 +235,7 @@ export default function PartnerApply() {
             )}
           </button>
         </form>
+        )}
       </div>
     </div>
   );
