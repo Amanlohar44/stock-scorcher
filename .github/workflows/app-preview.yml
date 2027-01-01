@@ -92,14 +92,21 @@ jobs:
             adb shell dumpsys window windows | grep -m1 mCurrentFocus | grep -q stockscorcher || adb shell am start -W -n com.stockscorcher.app/.MainActivity; sleep 6
             adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml | grep -q "responding" && adb shell input tap 300 1355 || true; sleep 3
             adb shell screencap -p /sdcard/02-login.png; adb pull /sdcard/02-login.png screenshots/02-login.png
-            # Tap Sign Up segment (right half of toggle), then fill name/email/password
-            adb shell input tap 810 905; sleep 3
-            adb shell input tap 540 1155; sleep 2; adb shell input text "TestStudent"; adb shell input keyevent 4; sleep 2
-            EMAIL="preview$(date +%s)@example.com"
-            adb shell input tap 540 1390; sleep 2; adb shell input text "$EMAIL"; adb shell input keyevent 4; sleep 2
-            adb shell input tap 540 1625; sleep 2; adb shell input text "test123456"; adb shell input keyevent 4; sleep 2
+            # Tap Sign Up segment (right half of toggle), then fill name/email/password.
+            # Field centers measured from app-preview4/03-signup.png (1080x2400):
+            # Naam y=1150, Email y=1395, Password y=1640, Account Banao y=1845.
+            # NOTE: do not use a shell variable for the email — the emulator
+            # runner executes script lines separately, so $EMAIL was empty and
+            # the email field stayed blank (validation dialog). Inline it.
+            adb shell input tap 810 890; sleep 3
+            adb shell input tap 540 1150; sleep 2; adb shell input text "TestStudent"; adb shell input keyevent 4; sleep 3
+            adb shell input tap 540 1395; sleep 2; adb shell input text "preview$(date +%s)@example.com"; adb shell input keyevent 4; sleep 3
+            adb shell input tap 540 1640; sleep 2; adb shell input text "test123456"; adb shell input keyevent 4; sleep 3
+            # Verify fields via uiautomator; retry email once if still empty
+            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml | grep -q "example.com" || { echo "Email field empty, retrying"; adb shell input tap 540 1395; sleep 2; adb shell input text "preview$(date +%s)@example.com"; adb shell input keyevent 4; sleep 3; }
+            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml | grep -o 'text="[^"]*"' | head -20 || true
             adb shell screencap -p /sdcard/03-signup.png; adb pull /sdcard/03-signup.png screenshots/03-signup.png
-            adb shell input tap 540 1820; sleep 15
+            adb shell input tap 540 1845; sleep 15
             adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml | grep -q "responding" && adb shell input tap 300 1355 || true; sleep 3
             adb shell screencap -p /sdcard/04-home.png; adb pull /sdcard/04-home.png screenshots/04-home.png
             adb shell input swipe 540 1800 540 700 400 || true; sleep 4
