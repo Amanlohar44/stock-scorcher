@@ -1,11 +1,11 @@
+import { isPaidPurchase } from "../../utils/payments";
+
 export default function DashboardCharts({
   students,
   modules,
   totalRevenue,
 }) {
-  const paidStudents = students.filter(
-    (s) => s.paymentStatus === "paid"
-  ).length;
+  const paidStudents = students.filter(isPaidPurchase).length;
 
   const paymentPercent =
     students.length === 0

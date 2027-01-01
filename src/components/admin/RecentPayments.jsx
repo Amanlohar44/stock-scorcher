@@ -1,8 +1,9 @@
 import { FaCreditCard, FaCheckCircle, FaUser } from "react-icons/fa";
+import { getPurchaseAmount, isPaidPurchase } from "../../utils/payments";
 
 export default function RecentPayments({ students }) {
   const recentPayments = [...students]
-    .filter((student) => student.paymentStatus === "paid")
+    .filter(isPaidPurchase)
     .sort(
       (a, b) =>
         new Date(b.purchasedAt || 0) -
@@ -43,7 +44,7 @@ export default function RecentPayments({ students }) {
 
               <div className="text-right">
                 <p className="text-emerald-400 font-black text-sm sm:text-base tracking-tight">
-                  +₹{Number(student.course || 0).toLocaleString("en-IN")}
+                  +₹{getPurchaseAmount(student).toLocaleString("en-IN")}
                 </p>
                 <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-400 uppercase tracking-wider mt-0.5">
                   <FaCheckCircle size={10} /> Verified Paid

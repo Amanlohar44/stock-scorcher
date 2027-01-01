@@ -1,13 +1,12 @@
 import { FaUsers, FaRupeeSign, FaBookOpen, FaCheckCircle } from "react-icons/fa";
+import { isPaidPurchase } from "../../utils/payments";
 
 export default function StatsCards({
   students,
   modules,
   totalRevenue,
 }) {
-  const paidCount = students.filter(
-    (s) => s.paymentStatus === "paid"
-  ).length;
+  const paidCount = students.filter(isPaidPurchase).length;
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
@@ -40,7 +39,7 @@ export default function StatsCards({
           ₹{totalRevenue.toLocaleString("en-IN")}
         </p>
         <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest mt-2">
-          Masterclass Sales
+          Paid Payments Only
         </p>
       </div>
 

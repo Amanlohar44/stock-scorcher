@@ -1,4 +1,5 @@
 import { FaHistory, FaUserGraduate, FaBook } from "react-icons/fa";
+import { getPurchaseAmount, isPaidPurchase } from "../../utils/payments";
 
 export default function RecentActivity({
   students,
@@ -47,7 +48,11 @@ export default function RecentActivity({
                   {student.email}
                 </p>
                 <p className="text-[11px] text-zinc-400 mt-0.5 font-light">
-                  Enrolled & Paid Course: <span className="text-emerald-400 font-bold">₹{student.course}</span>
+                  {isPaidPurchase(student) ? (
+                    <>Enrolled &amp; Paid: <span className="text-emerald-400 font-bold">₹{getPurchaseAmount(student).toLocaleString("en-IN")}</span></>
+                  ) : (
+                    <>Enrolled — Payment <span className="text-amber-400 font-bold capitalize">{student.paymentStatus || "Pending"}</span></>
+                  )}
                 </p>
               </div>
             </div>
@@ -69,7 +74,7 @@ export default function RecentActivity({
                   {module.title}
                 </p>
                 <p className="text-[11px] text-zinc-400 mt-0.5 font-light">
-                  Published to <span className="text-yellow-400 font-bold">Day {module.day}</span>
+                  Published as <span className="text-yellow-400 font-bold">Day {module.day}</span>
                 </p>
               </div>
             </div>

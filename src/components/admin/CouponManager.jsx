@@ -7,6 +7,7 @@ import {
   FaTimes,
   FaTag,
 } from "react-icons/fa";
+import { isCouponExpired } from "../../utils/payments";
 
 export default function CouponManager({
   coupons,
@@ -276,16 +277,25 @@ export default function CouponManager({
 
                     {/* Status Toggle */}
                     <td className="px-5 py-4">
-                      <button
-                        onClick={() => handleToggleCoupon(coupon.id, coupon.active)}
-                        className={`px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider cursor-pointer transition-all ${
-                          coupon.active
-                            ? "bg-green-500/20 border border-green-500/30 text-green-400 shadow-[0_0_10px_rgba(34,197,94,0.2)]"
-                            : "bg-red-500/20 border border-red-500/30 text-red-400 shadow-[0_0_10px_rgba(239,68,68,0.2)]"
-                        }`}
-                      >
-                        {coupon.active ? "Active" : "Disabled"}
-                      </button>
+                      {isCouponExpired(coupon) ? (
+                        <span
+                          title="Past its expiry date — students cannot use this coupon"
+                          className="px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-500/20 border border-amber-500/30 text-amber-400"
+                        >
+                          Expired
+                        </span>
+                      ) : (
+                        <button
+                          onClick={() => handleToggleCoupon(coupon.id, coupon.active)}
+                          className={`px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider cursor-pointer transition-all ${
+                            coupon.active
+                              ? "bg-green-500/20 border border-green-500/30 text-green-400 shadow-[0_0_10px_rgba(34,197,94,0.2)]"
+                              : "bg-red-500/20 border border-red-500/30 text-red-400 shadow-[0_0_10px_rgba(239,68,68,0.2)]"
+                          }`}
+                        >
+                          {coupon.active ? "Active" : "Disabled"}
+                        </button>
+                      )}
                     </td>
 
                     {/* Actions */}

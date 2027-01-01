@@ -15,6 +15,12 @@ export default function ModuleList({
   handleEdit,
   handleDelete,
 }) {
+  const sortedModules = [...modules].sort((a, b) => {
+    const dayA = Number(a.day) || Number.MAX_SAFE_INTEGER;
+    const dayB = Number(b.day) || Number.MAX_SAFE_INTEGER;
+    return dayA - dayB;
+  });
+
   return (
     <div className="bg-zinc-950 border border-yellow-500/30 rounded-[2rem] p-6 sm:p-8 mb-10 shadow-2xl backdrop-blur-xl">
       <h2 className="text-2xl sm:text-3xl font-black text-yellow-400 uppercase tracking-wider mb-6 flex items-center gap-2">
@@ -22,12 +28,12 @@ export default function ModuleList({
       </h2>
 
       <div className="space-y-4">
-        {modules.length === 0 ? (
+        {sortedModules.length === 0 ? (
           <p className="text-zinc-500 text-sm font-light py-8 text-center">
             No Modules Added Yet. Start by publishing one above!
           </p>
         ) : (
-          modules.map((module) => (
+          sortedModules.map((module) => (
             <div
               key={module.id}
               className="bg-black border border-white/10 rounded-2xl p-6 transition-all hover:border-yellow-500/30 shadow-lg"
@@ -44,6 +50,7 @@ export default function ModuleList({
                     <label className="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-1.5">Edit Day Number</label>
                     <input
                       type="number"
+                      min="1"
                       value={editDay}
                       onChange={(e) => setEditDay(e.target.value)}
                       className="w-full bg-zinc-900 border border-white/10 rounded-xl p-3 text-sm text-white focus:border-yellow-400 outline-none"
@@ -121,7 +128,7 @@ export default function ModuleList({
                     <button
                       onClick={() => {
                         setEditingId(module.id);
-                        setEditDay(module.day);
+                        setEditDay(module.day ?? "");
                         setEditTitle(module.title);
                         setEditVideo(module.video);
                         setEditPdf(module.pdf || "");

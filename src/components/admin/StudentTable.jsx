@@ -1,4 +1,5 @@
-import { FaUserGraduate, FaSearch, FaCheckCircle, FaTimesCircle } from "react-icons/fa";
+import { FaUserGraduate, FaSearch, FaCheckCircle, FaTimesCircle, FaEnvelope } from "react-icons/fa";
+import { getPurchaseAmount, isPaidPurchase } from "../../utils/payments";
 
 export default function StudentTable({
   students,
@@ -9,6 +10,12 @@ export default function StudentTable({
     student.email?.toLowerCase().includes(search.toLowerCase())
   );
 
+  const pendingStudents = students.filter((student) => !isPaidPurchase(student));
+  const pendingAmount = pendingStudents.reduce(
+    (sum, student) => sum + getPurchaseAmount(student),
+    0
+  );
+
   return (
     <div className="bg-zinc-950 border border-yellow-500/30 rounded-[2rem] p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
@@ -16,6 +23,17 @@ export default function StudentTable({
           <FaUserGraduate size={22} /> Enrolled Students ({students.length})
         </h2>
       </div>
+
+      {pendingStudents.length > 0 && (
+        <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-5 py-4">
+          <p className="text-xs sm:text-sm font-bold text-amber-300">
+            ⏳ {pendingStudents.length} pending payment{pendingStudents.length === 1 ? "" : "s"} — ₹{pendingAmount.toLocaleString("en-IN")} yet to be collected
+          </p>
+          <p className="text-[11px] text-amber-200/70 font-light">
+            Use the reminder button on a pending row to email the student.
+          </p>
+        </div>
+      )}
 
       <div className="mb-6 relative">
         <span className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-zinc-500">
@@ -39,18 +57,19 @@ export default function StudentTable({
               <th className="px-5 py-4 text-center">Payment Status</th>
               <th className="px-5 py-4 text-center">Payment ID</th>
               <th className="px-5 py-4 text-center">Enrollment Date</th>
+              <th className="px-5 py-4 text-center">Action</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-zinc-900 font-medium">
             {filteredStudents.length === 0 ? (
               <tr>
-                <td colSpan="5" className="text-center py-12 text-zinc-500 font-light">
+                <td colSpan="6" className="text-center py-12 text-zinc-500 font-light">
                   No matching student records found.
                 </td>
               </tr>
             ) : (
               filteredStudents.map((student) => {
-                const isPaid = student.paymentStatus === "paid";
+                const isPaid = isPaidPurchase(student);
                 return (
                   <tr
                     key={student.id}
@@ -61,7 +80,7 @@ export default function StudentTable({
                     </td>
 
                     <td className="px-5 py-4 text-center font-bold text-emerald-400">
-                      ₹{Number(student.course || 0).toLocaleString("en-IN")}
+                      ₹{getPurchaseAmount(student).toLocaleString("en-IN")}
                     </td>
 
                     <td className="px-5 py-4 text-center">
@@ -85,6 +104,21 @@ export default function StudentTable({
                       {student.purchasedAt
                         ? new Date(student.purchasedAt).toLocaleDateString()
                         : "-"}
+                    </td>
+
+                    <td className="px-5 py-4 text-center">
+                      {!isPaid && student.email ? (
+                        <a
+                          href={`mailto:${student.email}?subject=${encodeURIComponent("Stock Scorcher — Complete Your Enrollment")}&body=${encodeURIComponent(
+                            `Hi,\n\nYour Stock Scorcher enrollment payment of ₹${getPurchaseAmount(student).toLocaleString("en-IN")} is still pending. You can complete it anytime from your dashboard at stockscorcher.com to unlock your course.\n\nIf you need any help, just reply to this email.\n\n— Team Stock Scorcher\nEducational content only, not financial advice.`
+                          )}`}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-amber-300 hover:bg-amber-400 hover:text-black transition-all"
+                        >
+                          <FaEnvelope size={10} /> Reminder
+                        </a>
+                      ) : (
+                        <span className="text-zinc-600">—</span>
+                      )}
                     </td>
                   </tr>
                 );
