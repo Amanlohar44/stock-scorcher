@@ -1,0 +1,63 @@
+name: App Preview Screenshots
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/app-preview.yml']
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0"
+      - working-directory: android
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleDebug --stacktrace
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            mkdir -p screenshots
+            adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+            adb shell am start -n com.stockscorcher.app/.MainActivity
+            sleep 12
+            adb shell screencap -p /sdcard/01-home.png
+            adb pull /sdcard/01-home.png screenshots/01-home.png
+            adb shell input swipe 540 1800 540 700 400 || true
+            sleep 3
+            adb shell screencap -p /sdcard/02-scroll.png
+            adb pull /sdcard/02-scroll.png screenshots/02-scroll.png
+            adb shell input swipe 540 700 540 1800 400 || true
+            sleep 2
+            adb shell input tap 270 2250 || true
+            sleep 4
+            adb shell screencap -p /sdcard/03-tap.png
+            adb pull /sdcard/03-tap.png screenshots/03-tap.png
+            ls -lh screenshots/
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-preview-screenshots
+          path: screenshots/*.png
+          if-no-files-found: warn
+          retention-days: 14
