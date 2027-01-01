@@ -1,9 +1,9 @@
 import React, { useState } from "react";
-import { getStoredReferralCode } from "../../utils/partner";
+import { getStoredReferralCode, PARTNER_API_BASE_URL } from "../../utils/partner";
 import { Crown, Check, ArrowRight, Tag, ShieldCheck, Zap } from "lucide-react";
 import axios from "axios";
 import { auth, db } from "../../firebase";
-import { getDoc, doc, collection, query, where, getDocs, setDoc, updateDoc, increment } from "firebase/firestore";
+import { getDoc, doc, collection, query, where, getDocs } from "firebase/firestore";
 import { validateCoupon } from "../../utils/payments";
 import { useNavigate } from "react-router-dom";
 
@@ -95,12 +95,13 @@ export default function PricingCards() {
         return;
       }
 
-      const discountPercent = couponData.discountPercent || couponData.discount || couponData.percentage || 0; 
-      const discountAmount = couponData.discountAmount || couponData.amount || 0;
+      const discountType = couponData.type || (couponData.discountAmount || couponData.amount ? "flat" : "percentage");
+      const discountPercent = couponData.discountPercent || couponData.discount || couponData.percentage || 0;
+      const discountAmount = couponData.discountAmount || couponData.amount || couponData.discount || 0;
 
       setAppliedCoupons({
         ...appliedCoupons,
-        [planTitle]: { code, couponId, discountPercent, discountAmount },
+        [planTitle]: { code, couponId, discountType, discountPercent, discountAmount },
       });
       setCouponMessages({
         ...couponMessages,
@@ -119,7 +120,9 @@ export default function PricingCards() {
     let price = plan.price;
     const applied = appliedCoupons[plan.title];
     if (applied) {
-      if (applied.discountPercent) {
+      if (applied.discountType === "flat") {
+        price = price - applied.discountAmount;
+      } else if (applied.discountPercent) {
         price = price - (price * applied.discountPercent) / 100;
       } else if (applied.discountAmount) {
         price = price - applied.discountAmount;
@@ -140,12 +143,18 @@ export default function PricingCards() {
       const finalAmount = getFinalPrice({ title: planTitle, price: originalPrice });
       setLoadingPlan(planTitle);
 
+      const token = await user.getIdToken();
+      const authHeaders = { headers: { Authorization: `Bearer ${token}` } };
       const { data } = await axios.post(
-        "https://stock-scorcher-backend.onrender.com/create-order",
+        `${PARTNER_API_BASE_URL}/create-order`,
         {
+          purchaseType: "membership",
+          planId: planTitle.toLowerCase(),
+          couponCode: appliedCoupons[planTitle]?.code || null,
           amount: finalAmount,
           partnerId: getStoredReferralCode(),
-        }
+        },
+        authHeaders
       );
 
       const options = {
@@ -169,72 +178,26 @@ export default function PricingCards() {
               .querySelectorAll(".razorpay-container")
               .forEach((e) => e.remove());
 
+            // Backend verifies payment and writes memberships entitlement
+            // itself; memberships/{uid} is the source of truth (no premium
+            // fields on users/{uid} anymore).
             const verify = await axios.post(
-              "https://stock-scorcher-backend.onrender.com/verify-payment",
+              `${PARTNER_API_BASE_URL}/verify-payment`,
               {
                 razorpay_order_id: response.razorpay_order_id,
                 razorpay_payment_id: response.razorpay_payment_id,
                 razorpay_signature: response.razorpay_signature,
-                email: auth.currentUser?.email,
-                amount: finalAmount,
-                partnerId: getStoredReferralCode(),
+                purchaseType: "membership",
+                planId: planTitle.toLowerCase(),
+                couponCode: appliedCoupons[planTitle]?.code || null,
+                amount: data.finalAmount ?? finalAmount,
                 originalPrice: originalPrice,
-              }
+                partnerId: getStoredReferralCode(),
+              },
+              authHeaders
             );
 
             if (verify.data.success) {
-              const currentUser = auth.currentUser;
-
-              if (currentUser) {
-                const expiry = new Date();
-
-                if (planTitle === "Monthly") {
-                  expiry.setMonth(expiry.getMonth() + 1);
-                } else {
-                  expiry.setFullYear(expiry.getFullYear() + 1);
-                }
-
-                await setDoc(
-                  doc(db, "memberships", currentUser.uid),
-                  {
-                    uid: currentUser.uid,
-                    email: currentUser.email,
-                    plan: planTitle,
-                    originalPrice: originalPrice,
-                    paidAmount: finalAmount,
-                    appliedCoupon: appliedCoupons[planTitle]?.code || null,
-                    referredBy: getStoredReferralCode(),
-                    status: "active",
-                    purchasedAt: new Date().toISOString(),
-                    expiryDate: expiry.toISOString(),
-                    paymentId: response.razorpay_payment_id,
-                    orderId: response.razorpay_order_id,
-                  },
-                  { merge: true }
-                );
-
-                if (appliedCoupons[planTitle]?.couponId) {
-                  try {
-                    await updateDoc(doc(db, "coupons", appliedCoupons[planTitle].couponId), {
-                      usedCount: increment(1),
-                    });
-                  } catch (couponErr) {
-                    console.error("Coupon usage update failed:", couponErr);
-                  }
-                }
-
-                await setDoc(
-                  doc(db, "users", currentUser.uid),
-                  {
-                    premium: true,
-                    membershipStatus: "active",
-                    membershipPlan: planTitle,
-                    membershipExpiry: expiry.toISOString(),
-                  },
-                  { merge: true }
-                );
-              }
-
               alert("🎉 Membership Activated Successfully!");
               navigate("/member-dashboard");
             } else {
