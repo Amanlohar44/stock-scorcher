@@ -132,6 +132,25 @@ app.post("/verify-payment", async (req, res) => {
   } catch (err) { res.status(500).json({ success: false, message: err.message }); }
 });
 
+const MIN_WITHDRAWAL_AMOUNT = 500;
+const ADMIN_EMAIL = "stockscorcher@gmail.com";
+
+function serializeWithdrawal(doc) {
+  const data = doc.data();
+  const out = { id: doc.id, ...data };
+  for (const key of ["requestedAt", "paidAt", "rejectedAt", "updatedAt"]) {
+    if (out[key] && typeof out[key].toDate === "function") {
+      out[key] = out[key].toDate().toISOString();
+    }
+  }
+  out.status = String(out.status || "pending").toLowerCase();
+  return out;
+}
+
+function sortWithdrawals(list) {
+  return list.sort((a, b) => String(b.requestedAt || "").localeCompare(String(a.requestedAt || "")));
+}
+
 // Partner APIS
 app.post("/api/partners/apply", verifyToken, async (req, res) => {
   try {
@@ -190,18 +209,47 @@ app.post("/api/partners/withdraw", verifyToken, async (req, res) => {
     const partnerId = req.user.uid;
     const amount = Number(req.body.amount);
     if (!amount || amount <= 0) return res.status(400).json({ error: "Invalid amount" });
+    if (amount < MIN_WITHDRAWAL_AMOUNT) {
+      return res.status(400).json({ error: `Minimum withdrawal amount is ₹${MIN_WITHDRAWAL_AMOUNT}` });
+    }
     const partnerRef = firestore.collection("partners").doc(partnerId);
-    
+    const withdrawalRef = firestore.collection("withdrawals").doc();
+
     await firestore.runTransaction(async (transaction) => {
       const pDoc = await transaction.get(partnerRef);
-      if (pDoc.data().walletBalance < amount) throw new Error("Insufficient");
-      transaction.update(partnerRef, { walletBalance: pDoc.data().walletBalance - amount });
-      transaction.set(firestore.collection("withdrawals").doc(), {
-        partnerId, amount, status: "pending", requestedAt: FieldValue.serverTimestamp(), payoutDetails: pDoc.data().payoutDetails
+      if (!pDoc.exists) throw new Error("Partner account not found. Pehle partnership ke liye apply karein.");
+      const partner = pDoc.data();
+      if (partner.status !== "approved") throw new Error("Sirf approved partners commission withdraw kar sakte hain.");
+      if (!partner.payoutDetails?.upiId) throw new Error("Payout UPI ID profile me nahi hai. Support se sampark karein.");
+      if ((partner.walletBalance || 0) < amount) throw new Error("Insufficient wallet balance");
+      transaction.update(partnerRef, {
+        walletBalance: (partner.walletBalance || 0) - amount,
+        updatedAt: FieldValue.serverTimestamp(),
+      });
+      transaction.set(withdrawalRef, {
+        partnerId,
+        partnerCode: partner.partnerId || "",
+        partnerName: partner.personalInfo?.name || "Partner",
+        partnerEmail: partner.email || req.user.email || "",
+        amount,
+        status: "pending",
+        source: "partner",
+        refundTarget: "partners.walletBalance",
+        requestedAt: FieldValue.serverTimestamp(),
+        payoutDetails: partner.payoutDetails,
       });
     });
-    res.status(200).json({ message: "Requested" });
+    res.status(200).json({ message: "Requested", withdrawalId: withdrawalRef.id, status: "pending" });
   } catch (error) { res.status(400).json({ error: error.message }); }
+});
+
+app.get("/api/partners/withdrawals", verifyToken, async (req, res) => {
+  try {
+    const snapshot = await firestore.collection("withdrawals")
+      .where("partnerId", "==", req.user.uid).get();
+    const withdrawals = sortWithdrawals(snapshot.docs.map(serializeWithdrawal));
+    res.status(200).json(withdrawals);
+  } catch (error) { res.status(500).json({ error: "Failed to fetch withdrawals" }); }
 });
 
 // Admin API
@@ -225,6 +273,87 @@ app.post("/api/admin/approve-partner", verifyToken, async (req, res) => {
     });
     res.status(200).json({ message: "Updated" });
   } catch (error) { res.status(500).json({ error: "Failed" }); }
+});
+
+app.get("/api/admin/withdrawals", verifyToken, async (req, res) => {
+  try {
+    if (req.user.email !== ADMIN_EMAIL) return res.status(403).json({ error: "Admin only" });
+    const snapshot = await firestore.collection("withdrawals").get();
+    const withdrawals = sortWithdrawals(snapshot.docs.map(serializeWithdrawal));
+    res.status(200).json(withdrawals);
+  } catch (error) { res.status(500).json({ error: "Failed to fetch withdrawals" }); }
+});
+
+app.post("/api/admin/withdrawal-action", verifyToken, async (req, res) => {
+  try {
+    if (req.user.email !== ADMIN_EMAIL) return res.status(403).json({ error: "Admin only" });
+    const { withdrawalId, action } = req.body;
+    if (!withdrawalId || !["paid", "rejected"].includes(action)) {
+      return res.status(400).json({ error: "Invalid withdrawal action" });
+    }
+    const withdrawalRef = firestore.collection("withdrawals").doc(withdrawalId);
+
+    const result = await firestore.runTransaction(async (transaction) => {
+      const wDoc = await transaction.get(withdrawalRef);
+      if (!wDoc.exists) throw new Error("Withdrawal request not found");
+      const withdrawal = wDoc.data();
+      const currentStatus = String(withdrawal.status || "pending").toLowerCase();
+      if (currentStatus !== "pending") {
+        throw new Error(`Ye request pehle hi ${currentStatus} hai. Dobara action nahi ho sakta.`);
+      }
+      const amount = Number(withdrawal.amount) || 0;
+
+      if (action === "paid") {
+        transaction.update(withdrawalRef, {
+          status: "paid",
+          paidAt: FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
+        });
+        return { status: "paid", refunded: false };
+      }
+
+      // Reject: refund exactly once (status guard above prevents double-refund).
+      // Partner-dashboard requests deducted partners.walletBalance;
+      // legacy MemberDashboard requests deducted affiliates.pendingPayout.
+      const partnerUid = withdrawal.partnerId || withdrawal.uid || "";
+      let refunded = false;
+      if (partnerUid) {
+        const partnerRef = firestore.collection("partners").doc(partnerUid);
+        const affiliateRef = firestore.collection("affiliates").doc(partnerUid);
+        const partnerDoc = await transaction.get(partnerRef);
+        const affiliateDoc = await transaction.get(affiliateRef);
+        if (withdrawal.source === "partner" || withdrawal.refundTarget === "partners.walletBalance") {
+          if (partnerDoc.exists) {
+            transaction.update(partnerRef, {
+              walletBalance: (partnerDoc.data().walletBalance || 0) + amount,
+              updatedAt: FieldValue.serverTimestamp(),
+            });
+            refunded = true;
+          }
+        } else if (affiliateDoc.exists) {
+          transaction.update(affiliateRef, {
+            pendingPayout: (affiliateDoc.data().pendingPayout || 0) + amount,
+          });
+          refunded = true;
+        } else if (partnerDoc.exists) {
+          transaction.update(partnerRef, {
+            walletBalance: (partnerDoc.data().walletBalance || 0) + amount,
+            updatedAt: FieldValue.serverTimestamp(),
+          });
+          refunded = true;
+        }
+      }
+      transaction.update(withdrawalRef, {
+        status: "rejected",
+        refunded,
+        rejectedAt: FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
+      });
+      return { status: "rejected", refunded };
+    });
+
+    res.status(200).json({ message: "Updated", ...result });
+  } catch (error) { res.status(400).json({ error: error.message }); }
 });
 
 const PORT = process.env.PORT || 5000;
