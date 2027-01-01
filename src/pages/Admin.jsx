@@ -56,6 +56,11 @@ export default function Admin() {
   const [freeClassError, setFreeClassError] = useState("");
   const [freeClassActionId, setFreeClassActionId] = useState(null);
   const [totalRevenue, setTotalRevenue] = useState(0);
+  // In-page confirmation modal: native confirm auto-dismiss ho sakta hai,
+  // isliye approve/delete jaise action yahi se confirm hote hain.
+  const [confirmDialog, setConfirmDialog] = useState(null);
+  const [confirmBusy, setConfirmBusy] = useState(false);
+  const askConfirm = (dialog) => setConfirmDialog(dialog);
   const [search, setSearch] = useState("");
 
   // Module Form States
@@ -231,13 +236,21 @@ export default function Admin() {
     }
   };
 
-  const handleWithdrawalAction = async (withdrawal, action) => {
+  const handleWithdrawalAction = (withdrawal, action) => {
     const amount = Number(withdrawal.amount) || 0;
     const who = withdrawal.partnerName || withdrawal.name || withdrawal.partnerCode || "partner";
-    const confirmText = action === "paid"
-      ? `${who} ko ₹${amount.toLocaleString()} UPI par bhej diya hai? "Mark Paid" karne ke baad ye request band ho jayegi.`
-      : `${who} ki ₹${amount.toLocaleString()} withdrawal request reject karein? Amount partner ke wallet me wapas chala jayega.`;
-    if (!window.confirm(confirmText)) return;
+    askConfirm({
+      title: action === "paid" ? "Withdrawal Paid Mark Karein?" : "Withdrawal Reject Karein?",
+      message: action === "paid"
+        ? `${who} ko ₹${amount.toLocaleString()} UPI par bhej diya hai? "Mark Paid" karne ke baad ye request band ho jayegi.`
+        : `${who} ki ₹${amount.toLocaleString()} withdrawal request reject karein? Amount partner ke wallet me wapas chala jayega.`,
+      confirmLabel: action === "paid" ? "Haan, Mark Paid" : "Haan, Reject Karo",
+      danger: action !== "paid",
+      onConfirm: () => doWithdrawalAction(withdrawal, action),
+    });
+  };
+
+  const doWithdrawalAction = async (withdrawal, action) => {
     setWithdrawalActionId(withdrawal.id);
     try {
       const token = await auth.currentUser.getIdToken();
@@ -258,12 +271,20 @@ export default function Admin() {
     }
   };
 
-  const handleFreeClassAction = async (request, action) => {
+  const handleFreeClassAction = (request, action) => {
     const who = request.name || request.email || "student";
-    const confirmText = action === "approved"
-      ? `${who} (${request.email || ""}) ko Day 1–3 free classes ka access dein?`
-      : `${who} (${request.email || ""}) ki free class request reject karein?`;
-    if (!window.confirm(confirmText)) return;
+    askConfirm({
+      title: action === "approved" ? "Free Classes Approve Karein?" : "Request Reject Karein?",
+      message: action === "approved"
+        ? `${who} (${request.email || ""}) ko Day 1–3 free classes ka access dein?`
+        : `${who} (${request.email || ""}) ki free class request reject karein?`,
+      confirmLabel: action === "approved" ? "Haan, Approve Karo" : "Haan, Reject Karo",
+      danger: action !== "approved",
+      onConfirm: () => doFreeClassAction(request, action),
+    });
+  };
+
+  const doFreeClassAction = async (request, action) => {
     setFreeClassActionId(request.id);
     try {
       const token = await auth.currentUser.getIdToken();
@@ -308,9 +329,14 @@ export default function Admin() {
     alert("Module published successfully!");
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm("Delete Module?")) return;
-    await deleteDoc(doc(db, "modules", id)); loadDashboard();
+  const handleDelete = (id) => {
+    askConfirm({
+      title: "Module Delete Karein?",
+      message: "Ye module hamesha ke liye delete ho jayega. Pakka delete karna hai?",
+      confirmLabel: "Haan, Delete Karo",
+      danger: true,
+      onConfirm: async () => { await deleteDoc(doc(db, "modules", id)); loadDashboard(); },
+    });
   };
 
   const handleEdit = async () => {
@@ -368,9 +394,14 @@ export default function Admin() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const handleDeleteLiveClass = async (id) => {
-    if (!window.confirm("Delete this Live Class?")) return;
-    await deleteDoc(doc(db, "liveClasses", id)); loadDashboard();
+  const handleDeleteLiveClass = (id) => {
+    askConfirm({
+      title: "Live Class Delete Karein?",
+      message: "Ye live class hamesha ke liye delete ho jayegi. Pakka delete karna hai?",
+      confirmLabel: "Haan, Delete Karo",
+      danger: true,
+      onConfirm: async () => { await deleteDoc(doc(db, "liveClasses", id)); loadDashboard(); },
+    });
   };
 
 
@@ -496,10 +527,14 @@ export default function Admin() {
     setExistingBlogVideo("");
   };
 
-  const handleDeleteBlog = async (id) => {
-    if (!window.confirm("Delete this Article? (Note: Media files stay in storage to preserve existing links)")) return;
-    await deleteDoc(doc(db, "blogs", id)); 
-    loadDashboard();
+  const handleDeleteBlog = (id) => {
+    askConfirm({
+      title: "Article Delete Karein?",
+      message: "Ye article delete ho jayega. (Note: Media files storage me rahengi taaki purane links na tootein)",
+      confirmLabel: "Haan, Delete Karo",
+      danger: true,
+      onConfirm: async () => { await deleteDoc(doc(db, "blogs", id)); loadDashboard(); },
+    });
   };
 
   const handleAddCoupon = async () => {
@@ -524,7 +559,15 @@ export default function Admin() {
     } catch (err) { alert(err.message); }
   };
 
-  const handleDeleteCoupon = async (id) => { if (!window.confirm("Delete Coupon?")) return; await deleteDoc(doc(db, "coupons", id)); loadDashboard(); };
+  const handleDeleteCoupon = (id) => {
+    askConfirm({
+      title: "Coupon Delete Karein?",
+      message: "Ye coupon hamesha ke liye delete ho jayega. Pakka delete karna hai?",
+      confirmLabel: "Haan, Delete Karo",
+      danger: true,
+      onConfirm: async () => { await deleteDoc(doc(db, "coupons", id)); loadDashboard(); },
+    });
+  };
   const handleToggleCoupon = async (id, status) => { await updateDoc(doc(db, "coupons", id), { active: !status }); loadDashboard(); };
   const handleUpdateCoupon = async (coupon) => {
     const normalizedCode = String(coupon.code || "").trim().toUpperCase();
@@ -1039,6 +1082,27 @@ export default function Admin() {
           )}
         </div>
       </div>
+
+      {confirmDialog && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4" onClick={() => !confirmBusy && setConfirmDialog(null)}>
+          <div className="w-full max-w-md bg-zinc-950 border border-yellow-500/30 rounded-[2rem] p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <h3 className="text-xl font-black text-white">{confirmDialog.title}</h3>
+            <p className="text-sm text-zinc-400 mt-3 leading-relaxed">{confirmDialog.message}</p>
+            <div className="flex gap-3 mt-6">
+              <button onClick={() => setConfirmDialog(null)} disabled={confirmBusy} className="flex-1 bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-white py-3 rounded-xl font-black text-xs uppercase tracking-wider transition cursor-pointer disabled:opacity-50">
+                Cancel
+              </button>
+              <button
+                onClick={async () => { setConfirmBusy(true); try { await confirmDialog.onConfirm(); } finally { setConfirmBusy(false); setConfirmDialog(null); } }}
+                disabled={confirmBusy}
+                className={`flex-1 py-3 rounded-xl font-black text-xs uppercase tracking-wider transition cursor-pointer disabled:opacity-50 ${confirmDialog.danger ? "bg-red-500 hover:bg-red-400 text-white" : "bg-yellow-400 hover:bg-yellow-300 text-black shadow-[0_0_15px_rgba(250,204,21,0.3)]"}`}
+              >
+                {confirmBusy ? "Ho raha hai..." : confirmDialog.confirmLabel}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <style dangerouslySetInnerHTML={{__html: `
         .jodit-dark-wrapper .jodit-container {
