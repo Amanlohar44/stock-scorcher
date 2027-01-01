@@ -3,7 +3,12 @@ package com.stockscorcher.app;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Intent;
+import android.animation.ValueAnimator;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.RectF;
 import android.graphics.Outline;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -11,6 +16,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.Gravity;
+import android.view.animation.DecelerateInterpolator;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
@@ -146,9 +152,11 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
     private void shell(String active) {
         tab = active;
         root = new FrameLayout(this);
-        root.setBackgroundColor(BG);
+        root.setBackground(ambientBg());
         setContentView(root);
         applySystemInsets(root);
+        GlowView glow = new GlowView(this);
+        root.addView(glow, new FrameLayout.LayoutParams(-1, dp(420), Gravity.TOP));
 
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
@@ -172,7 +180,8 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
         TextView avatar = txt(initials(displayName()), 14, Color.BLACK);
         avatar.setGravity(Gravity.CENTER);
         avatar.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        avatar.setBackground(oval(GOLD));
+        avatar.setBackground(ringOval());
+        avatar.setElevation(dp(8));
         avatar.setOnClickListener(v -> showTab("Profile"));
         header.addView(avatar, new LinearLayout.LayoutParams(dp(40), dp(40)));
         col.addView(header, new LinearLayout.LayoutParams(-1, dp(64)));
@@ -190,15 +199,15 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
         nav.setOrientation(LinearLayout.HORIZONTAL);
         nav.setGravity(Gravity.CENTER);
         nav.setPadding(dp(8), dp(8), dp(8), dp(8));
-        nav.setBackground(roundStroke(NAV_BG, 28, STROKE));
-        nav.setElevation(dp(14));
+        nav.setBackground(glassBg(28, Color.argb(235,13,16,24), Color.rgb(92,76,20)));
+        nav.setElevation(dp(18));
         for (int i = 0; i < labels.length; i++) {
             final String label = labels[i];
             boolean sel = label.equals(active);
             LinearLayout item = new LinearLayout(this);
             item.setOrientation(LinearLayout.VERTICAL);
             item.setGravity(Gravity.CENTER);
-            if (sel) item.setBackground(round(GOLD, 22));
+            if (sel) { item.setBackground(goldGradient(22)); item.setElevation(dp(8)); }
             TextView ic = txt(icons[i], 17, sel ? Color.BLACK : MUTED);
             ic.setGravity(Gravity.CENTER);
             TextView tx = txt(label, 10.5f, sel ? Color.BLACK : MUTED);
@@ -233,19 +242,31 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
         p.addView(txt("Aaj kya seekhna hai? Pehle seekho, phir samjho.", 14, MUTED));
         p.addView(space(18));
 
-        // Hero: free classes
+        // Hero: animated chart art + glass + gold glow
+        FrameLayout heroWrap = new FrameLayout(this);
         LinearLayout hero = gradientCard();
-        hero.addView(chip("FREE • DAY 1-3", Color.BLACK, GOLD));
-        hero.addView(space(10));
-        hero.addView(bold("Stock Market\nshuru se seekho", 26, TEXT));
-        hero.addView(space(6));
-        hero.addView(txt("3 din ki free classes — basics, chart aur risk, asaan Hindi me. Koi tip nahi, sirf education.", 13.5f, Color.rgb(210, 214, 226)));
-        hero.addView(space(14));
+        hero.setPadding(dp(22), dp(22), dp(22), dp(20));
+        hero.addView(chip("✦  FREE • DAY 1-3", Color.BLACK, GOLD));
+        hero.addView(space(12));
+        hero.addView(bold("Stock Market\nshuru se seekho", 30, TEXT));
+        hero.addView(space(8));
+        hero.addView(txt("3 din ki free classes — basics, chart aur risk, asaan Hindi me. Koi tip nahi, sirf education.", 13.5f, Color.rgb(215, 219, 232)));
+        hero.addView(space(16));
         Button heroBtn = primaryBtn("Free Classes Shuru Karo  →");
         heroBtn.setOnClickListener(v -> showTab("Free"));
-        hero.addView(heroBtn, new LinearLayout.LayoutParams(-1, dp(52)));
-        p.addView(hero);
-        p.addView(space(20));
+        hero.addView(heroBtn, new LinearLayout.LayoutParams(-1, dp(54)));
+        heroWrap.addView(hero, new FrameLayout.LayoutParams(-1, -2));
+        ChartView chart = new ChartView(this);
+        chart.setAlpha(0.38f);
+        FrameLayout.LayoutParams chartLp = new FrameLayout.LayoutParams(-1, dp(150), Gravity.BOTTOM);
+        chartLp.setMargins(dp(6), 0, dp(6), dp(64));
+        heroWrap.addView(chart, chartLp);
+        p.addView(heroWrap);
+        p.addView(space(14));
+        p.addView(statsRow());
+        p.addView(space(14));
+        p.addView(dailyLessonCard());
+        p.addView(space(22));
 
         // Quick actions 2x2
         p.addView(sectionHead("Quick Start", null, null));
@@ -259,6 +280,11 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
         row2.addView(quickCard("▤", "Beginner Notes", "Padhkar seekho", () -> openUrl(DASH_URL)), halfLp(false));
         row2.addView(quickCard("☰", "Blog", "Roz ke articles", this::showBlog), halfLp(true));
         p.addView(row2);
+        p.addView(space(24));
+
+        p.addView(sectionHead("Tumhara Learning Path", null, null));
+        p.addView(space(10));
+        p.addView(learningPath());
         p.addView(space(24));
 
         // Featured courses
@@ -325,6 +351,7 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
         p.addView(foot);
 
         content.addView(scroll(p));
+        animatePage(p);
         loadAccess(courseLine, memberLine);
     }
 
@@ -408,6 +435,7 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
         p.addView(note);
 
         content.addView(scroll(p));
+        animatePage(p);
         run(() -> {
             String s;
             try {
@@ -423,9 +451,22 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
 
     private View courseCard(Course c, boolean compact) {
         LinearLayout card = card();
+        boolean heroCourse = "premium".equals(c.id);
+        if (heroCourse) card.setBackground(glassBg(24, Color.argb(245,24,22,16), GOLD_D));
+        card.setElevation(dp(heroCourse ? 14 : 8));
         card.setPadding(dp(12), dp(12), dp(12), dp(16));
-        ImageView img = roundedImage(c.image, compact ? 118 : 150);
-        card.addView(img, new LinearLayout.LayoutParams(-1, dp(compact ? 118 : 150)));
+        FrameLayout imgWrap = new FrameLayout(this);
+        ImageView img = roundedImage(c.image, compact ? 128 : 164);
+        imgWrap.addView(img, new FrameLayout.LayoutParams(-1, dp(compact ? 128 : 164)));
+        TextView overlayChip = chip(heroCourse ? "★ " + c.badge : c.badge, Color.BLACK, GOLD);
+        FrameLayout.LayoutParams ocLp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.START);
+        ocLp.setMargins(dp(12), dp(12), 0, 0);
+        imgWrap.addView(overlayChip, ocLp);
+        ChartView mini = new ChartView(this);
+        mini.setAlpha(0.35f);
+        FrameLayout.LayoutParams miniLp = new FrameLayout.LayoutParams(-1, dp(64), Gravity.BOTTOM);
+        imgWrap.addView(mini, miniLp);
+        card.addView(imgWrap, new LinearLayout.LayoutParams(-1, dp(compact ? 128 : 164)));
         card.addView(space(12));
         LinearLayout badgeRow = hRow();
         badgeRow.addView(chip(c.badge, Color.BLACK, GOLD));
@@ -439,10 +480,17 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
         TextView desc = txt(c.desc, 13, MUTED);
         desc.setLineSpacing(dp(3), 1f);
         card.addView(desc);
+        card.addView(space(10));
+        TextView perks = txt("✦ Hindi me samjhaya   ✦ Step-by-step   ✦ Education only", 11, GOLD);
+        card.addView(perks);
         card.addView(space(12));
         LinearLayout priceRow = hRow();
         priceRow.setGravity(Gravity.CENTER_VERTICAL);
-        priceRow.addView(bold("₹" + inr(c.price), 22, TEXT), new LinearLayout.LayoutParams(0, -2, 1));
+        LinearLayout priceCol = new LinearLayout(this);
+        priceCol.setOrientation(LinearLayout.VERTICAL);
+        priceCol.addView(bold("₹" + inr(c.price), 24, TEXT));
+        priceCol.addView(txt("one-time • app + website access", 10.5f, MUTED));
+        priceRow.addView(priceCol, new LinearLayout.LayoutParams(0, -2, 1));
         Button buy = primaryBtn("Details Dekho");
         buy.setOnClickListener(v -> courseDialog(c));
         priceRow.addView(buy, new LinearLayout.LayoutParams(dp(138), dp(48)));
@@ -484,13 +532,22 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
     private void showFree() {
         shell("Free");
         LinearLayout p = page();
+        FrameLayout heroWrap = new FrameLayout(this);
         LinearLayout hero = gradientCard();
-        hero.addView(chip("100% FREE • DAY 1-3", Color.BLACK, GOLD));
+        hero.addView(chip("✦ 100% FREE • DAY 1-3", Color.BLACK, GOLD));
         hero.addView(space(10));
         hero.addView(bold("Pehle seekho,\nphir faisla karo", 27, TEXT));
         hero.addView(space(6));
-        hero.addView(txt("3 din ki free classes me stock market ki neev samjho — bina paisa lagaye, asaan Hindi me.", 13.5f, Color.rgb(210, 214, 226)));
-        p.addView(hero);
+        hero.addView(txt("3 din ki free classes me stock market ki neev samjho — bina paisa lagaye, asaan Hindi me.", 13.5f, Color.rgb(215, 219, 232)));
+        hero.addView(space(14));
+        hero.addView(statsRow());
+        heroWrap.addView(hero, new FrameLayout.LayoutParams(-1, -2));
+        ChartView freeChart = new ChartView(this);
+        freeChart.setAlpha(0.30f);
+        FrameLayout.LayoutParams fcLp = new FrameLayout.LayoutParams(-1, dp(120), Gravity.BOTTOM);
+        fcLp.setMargins(dp(6), 0, dp(6), dp(72));
+        heroWrap.addView(freeChart, fcLp);
+        p.addView(heroWrap);
         p.addView(space(20));
 
         String[][] days = {
@@ -503,7 +560,8 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
             LinearLayout row = hRow();
             TextView num = bold(d[0].replace("DAY ", ""), 20, Color.BLACK);
             num.setGravity(Gravity.CENTER);
-            num.setBackground(oval(GOLD));
+            num.setBackground(ringOval());
+            num.setElevation(dp(8));
             row.addView(num, new LinearLayout.LayoutParams(dp(48), dp(48)));
             LinearLayout texts = new LinearLayout(this);
             texts.setOrientation(LinearLayout.VERTICAL);
@@ -552,6 +610,7 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
         note.setGravity(Gravity.CENTER);
         p.addView(note);
         content.addView(scroll(p));
+        animatePage(p);
     }
 
     // ---------- PROFILE ----------
@@ -562,13 +621,15 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
         p.addView(bold("Profile", 28, TEXT));
         p.addView(space(16));
 
+        FrameLayout headWrap = new FrameLayout(this);
         LinearLayout head = gradientCard();
         LinearLayout row = hRow();
         row.setGravity(Gravity.CENTER_VERTICAL);
         TextView avatar = bold(initials(displayName()), 24, Color.BLACK);
         avatar.setGravity(Gravity.CENTER);
-        avatar.setBackground(oval(GOLD));
-        row.addView(avatar, new LinearLayout.LayoutParams(dp(66), dp(66)));
+        avatar.setBackground(ringOval());
+        avatar.setElevation(dp(10));
+        row.addView(avatar, new LinearLayout.LayoutParams(dp(70), dp(70)));
         LinearLayout texts = new LinearLayout(this);
         texts.setOrientation(LinearLayout.VERTICAL);
         texts.setPadding(dp(16), 0, 0, 0);
@@ -578,7 +639,15 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
         texts.addView(chip("STOCK SCORCHER STUDENT", GOLD, CARD_2));
         row.addView(texts, new LinearLayout.LayoutParams(0, -2, 1));
         head.addView(row);
-        p.addView(head);
+        head.addView(space(16));
+        head.addView(statsRow());
+        headWrap.addView(head, new FrameLayout.LayoutParams(-1, -2));
+        ChartView profileChart = new ChartView(this);
+        profileChart.setAlpha(0.25f);
+        FrameLayout.LayoutParams pcLp = new FrameLayout.LayoutParams(-1, dp(96), Gravity.BOTTOM);
+        pcLp.setMargins(dp(6), 0, dp(6), dp(64));
+        headWrap.addView(profileChart, pcLp);
+        p.addView(headWrap);
         p.addView(space(14));
 
         LinearLayout access = card();
@@ -609,6 +678,7 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
         p.addView(ver);
 
         content.addView(scroll(p));
+        animatePage(p);
         loadAccess(courseLine, memberLine);
     }
 
@@ -725,6 +795,7 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
         TextView loading = txt("Articles load ho rahe hain…", 14, MUTED);
         p.addView(loading);
         content.addView(scroll(p));
+        animatePage(p);
         run(() -> {
             try {
                 org.json.JSONArray blogs = api.getFirestoreCollection("blogs");
@@ -1047,9 +1118,16 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
     // ---------- Premium splash ----------
     private void showSplash() {
         root = new FrameLayout(this);
-        root.setBackgroundColor(BG);
+        root.setBackground(ambientBg());
         setContentView(root);
         applySystemInsets(root);
+        GlowView splashGlow = new GlowView(this);
+        root.addView(splashGlow, new FrameLayout.LayoutParams(-1, dp(460), Gravity.TOP));
+        ChartView splashChart = new ChartView(this);
+        splashChart.setAlpha(0.5f);
+        FrameLayout.LayoutParams scLp = new FrameLayout.LayoutParams(-1, dp(190), Gravity.BOTTOM);
+        scLp.setMargins(dp(18), 0, dp(18), dp(54));
+        root.addView(splashChart, scLp);
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setGravity(Gravity.CENTER);
@@ -1119,19 +1197,210 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
         LinearLayout c = new LinearLayout(this);
         c.setOrientation(LinearLayout.VERTICAL);
         c.setPadding(dp(18), dp(18), dp(18), dp(18));
-        c.setBackground(roundStroke(CARD, 22, STROKE));
+        c.setBackground(glassBg(24, Color.argb(242,19,23,35), Color.rgb(52,58,78)));
+        c.setElevation(dp(7));
         return c;
+    }
+    private GradientDrawable glassBg(int radius, int base, int stroke) {
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[]{Color.argb(250,30,35,52), base, Color.argb(245,11,14,22)});
+        g.setCornerRadius(dp(radius));
+        g.setStroke(dp(1), stroke);
+        return g;
+    }
+    private GradientDrawable goldGradient(int radius) {
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{Color.rgb(253,224,71), GOLD, GOLD_D});
+        g.setCornerRadius(dp(radius));
+        g.setStroke(dp(1), Color.rgb(255,236,150));
+        return g;
+    }
+    private GradientDrawable ambientBg() {
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{Color.rgb(18,17,12), BG, Color.rgb(5,7,12)});
+        return g;
+    }
+    private GradientDrawable ringOval() {
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[]{Color.rgb(253,224,71), GOLD, GOLD_D});
+        g.setShape(GradientDrawable.OVAL);
+        g.setStroke(dp(2), Color.rgb(255,240,170));
+        return g;
+    }
+    private View statsRow() {
+        LinearLayout row = hRow();
+        String[][] stats = {{"21", "Modules"}, {"Day 1-3", "FREE Classes"}, {"Hindi", "Asaan Bhasha"}};
+        for (int i = 0; i < stats.length; i++) {
+            LinearLayout box = new LinearLayout(this);
+            box.setOrientation(LinearLayout.VERTICAL);
+            box.setGravity(Gravity.CENTER);
+            box.setPadding(dp(6), dp(12), dp(6), dp(12));
+            box.setBackground(glassBg(18, Color.argb(210,16,19,29), Color.rgb(92,76,20)));
+            box.setElevation(dp(6));
+            TextView v = bold(stats[i][0], 17, GOLD); v.setGravity(Gravity.CENTER);
+            TextView l = txt(stats[i][1], 10.5f, MUTED); l.setGravity(Gravity.CENTER);
+            box.addView(v); box.addView(l);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
+            if (i > 0) lp.setMargins(dp(10), 0, 0, 0);
+            row.addView(box, lp);
+        }
+        return row;
+    }
+    private View dailyLessonCard() {
+        String[][] lessons = {
+            {"Support aur Resistance", "Chart par wo jagah jahan price rukta ya mudta hai — pehchanna seekho."},
+            {"Stop Loss kyun zaroori hai", "Galat trade me nuksaan chhota rakhna hi asli skill hai."},
+            {"Candlestick ki bhasha", "Ek candle buyer aur seller ki ladai ki kahani batati hai."},
+            {"Position Size", "Kitna paisa lagana hai, ye faisla emotion se nahi, plan se hota hai."},
+            {"Trend pehchano", "Upar, neeche ya sideway — pehle direction, phir decision."},
+            {"Risk pehle, reward baad me", "Har trade se pehle ye socho: galat hua to kitna jayega?"},
+            {"Journal likho", "Apni galtiyan likhne wala student hi tez seekhta hai."}
+        };
+        int idx = (int) ((System.currentTimeMillis() / 86400000L) % lessons.length);
+        LinearLayout c = card();
+        c.setBackground(glassBg(24, Color.argb(245,24,22,14), GOLD_D));
+        LinearLayout top = hRow(); top.setGravity(Gravity.CENTER_VERTICAL);
+        top.addView(chip("☀ AAJ KA LESSON", Color.BLACK, GOLD));
+        TextView day = txt("Roz 2 minute", 11, MUTED); day.setGravity(Gravity.END);
+        top.addView(day, new LinearLayout.LayoutParams(0, -2, 1));
+        c.addView(top); c.addView(space(10));
+        c.addView(bold(lessons[idx][0], 19, TEXT));
+        c.addView(space(4));
+        c.addView(txt(lessons[idx][1], 13, MUTED));
+        c.addView(space(12));
+        Button b = secondaryBtn("Free Class se Shuru Karo  →");
+        b.setGravity(Gravity.CENTER);
+        b.setOnClickListener(v -> showTab("Free"));
+        c.addView(b, new LinearLayout.LayoutParams(-1, dp(48)));
+        return c;
+    }
+    private View learningPath() {
+        String[][] phases = {
+            {"1", "Neev", "Market, Demat, order types"},
+            {"2", "Chart Samjho", "Candlestick, support-resistance, trend"},
+            {"3", "Risk Control", "Stop loss, position size, journal"},
+            {"4", "Practice", "Paper trading aur revision quiz"}
+        };
+        LinearLayout c = card();
+        for (int i = 0; i < phases.length; i++) {
+            LinearLayout row = hRow();
+            LinearLayout rail = new LinearLayout(this);
+            rail.setOrientation(LinearLayout.VERTICAL);
+            rail.setGravity(Gravity.CENTER_HORIZONTAL);
+            TextView num = bold(phases[i][0], 15, Color.BLACK);
+            num.setGravity(Gravity.CENTER);
+            num.setBackground(ringOval());
+            num.setElevation(dp(6));
+            rail.addView(num, new LinearLayout.LayoutParams(dp(38), dp(38)));
+            if (i < phases.length - 1) {
+                View line = new View(this);
+                line.setBackground(round(Color.rgb(92,76,20), 2));
+                LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(dp(3), dp(34));
+                llp.gravity = Gravity.CENTER_HORIZONTAL;
+                llp.setMargins(0, dp(4), 0, dp(4));
+                rail.addView(line, llp);
+            }
+            row.addView(rail, new LinearLayout.LayoutParams(dp(44), -2));
+            LinearLayout texts = new LinearLayout(this);
+            texts.setOrientation(LinearLayout.VERTICAL);
+            texts.setPadding(dp(12), dp(2), 0, dp(14));
+            texts.addView(bold(phases[i][1], 16, TEXT));
+            texts.addView(txt(phases[i][2], 12.5f, MUTED));
+            row.addView(texts, new LinearLayout.LayoutParams(0, -2, 1));
+            c.addView(row);
+        }
+        return c;
+    }
+    private void animatePage(LinearLayout p) {
+        for (int i = 0; i < p.getChildCount(); i++) {
+            View v = p.getChildAt(i);
+            v.setAlpha(0f);
+            v.setTranslationY(dp(26));
+            v.animate().alpha(1f).translationY(0f)
+                    .setStartDelay(Math.min(i * 45L, 360L))
+                    .setDuration(420)
+                    .setInterpolator(new DecelerateInterpolator())
+                    .start();
+        }
+    }
+    // Animated candlestick + rising line art (decorative, education brand feel)
+    private class ChartView extends View {
+        private float progress = 0f;
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        ChartView(android.content.Context ctx) {
+            super(ctx);
+            ValueAnimator a = ValueAnimator.ofFloat(0f, 1f);
+            a.setDuration(1600);
+            a.setInterpolator(new DecelerateInterpolator());
+            a.addUpdateListener(an -> { progress = (float) an.getAnimatedValue(); invalidate(); });
+            post(a::start);
+        }
+        @Override protected void onDraw(Canvas canvas) {
+            super.onDraw(canvas);
+            float w = getWidth(), h = getHeight();
+            if (w <= 0 || h <= 0) return;
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(1f);
+            paint.setColor(Color.argb(36, 250, 204, 21));
+            for (int i = 1; i < 4; i++) canvas.drawLine(0, h * i / 4f, w, h * i / 4f, paint);
+            float[] closes = {0.78f,0.72f,0.76f,0.62f,0.66f,0.52f,0.56f,0.42f,0.46f,0.32f,0.36f,0.22f};
+            int n = closes.length;
+            float step = w / n;
+            int shown = Math.max(1, (int) Math.ceil(n * progress));
+            Path line = new Path();
+            for (int i = 0; i < shown; i++) {
+                float cx = step * i + step / 2f;
+                float closeY = h * closes[i];
+                float openY = h * Math.min(0.92f, closes[i] + (i % 2 == 0 ? 0.10f : -0.07f));
+                boolean up = closeY < openY;
+                int col = up ? GREEN : RED;
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(dp(2));
+                paint.setColor(Color.argb(190, Color.red(col), Color.green(col), Color.blue(col)));
+                canvas.drawLine(cx, Math.min(openY, closeY) - dp(9), cx, Math.max(openY, closeY) + dp(9), paint);
+                paint.setStyle(Paint.Style.FILL);
+                paint.setColor(Color.argb(215, Color.red(col), Color.green(col), Color.blue(col)));
+                float bw = Math.min(dp(13), step * 0.42f);
+                canvas.drawRoundRect(new RectF(cx - bw/2, Math.min(openY, closeY), cx + bw/2, Math.max(openY, closeY)), dp(3), dp(3), paint);
+                if (i == 0) line.moveTo(cx, closeY); else line.lineTo(cx, closeY);
+            }
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeCap(Paint.Cap.ROUND);
+            paint.setStrokeJoin(Paint.Join.ROUND);
+            paint.setColor(Color.argb(70, 250, 204, 21));
+            paint.setStrokeWidth(dp(7));
+            canvas.drawPath(line, paint);
+            paint.setColor(Color.argb(235, 250, 204, 21));
+            paint.setStrokeWidth(dp(3));
+            canvas.drawPath(line, paint);
+        }
+    }
+    // Soft gold glow orbs behind the header
+    private class GlowView extends View {
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        GlowView(android.content.Context ctx) { super(ctx); }
+        @Override protected void onDraw(Canvas canvas) {
+            super.onDraw(canvas);
+            float w = getWidth();
+            paint.setStyle(Paint.Style.FILL);
+            for (int i = 5; i >= 1; i--) {
+                paint.setColor(Color.argb(7, 250, 204, 21));
+                canvas.drawCircle(w * 0.88f, dp(30), dp(46) * i, paint);
+                paint.setColor(Color.argb(5, 52, 211, 153));
+                canvas.drawCircle(w * 0.06f, dp(150), dp(38) * i, paint);
+            }
+        }
     }
     private LinearLayout gradientCard() {
         LinearLayout c = new LinearLayout(this);
         c.setOrientation(LinearLayout.VERTICAL);
         c.setPadding(dp(20), dp(20), dp(20), dp(20));
         GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{Color.rgb(42, 36, 12), Color.rgb(20, 22, 32), Color.rgb(13, 16, 24)});
-        g.setCornerRadius(dp(24));
-        g.setStroke(dp(1), Color.rgb(92, 76, 20));
+                new int[]{Color.rgb(58, 48, 14), Color.rgb(24, 25, 38), Color.rgb(10, 13, 22)});
+        g.setCornerRadius(dp(28));
+        g.setStroke(dp(1), Color.rgb(140, 112, 28));
         c.setBackground(g);
-        c.setElevation(dp(6));
+        c.setElevation(dp(16));
         return c;
     }
     private LinearLayout dialogBox() {
@@ -1217,10 +1486,11 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
         GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
                 new int[]{Color.rgb(253, 224, 71), GOLD, GOLD_D});
         g.setCornerRadius(dp(16));
+        g.setStroke(dp(1), Color.rgb(255,236,150));
         b.setBackground(g);
         b.setMinHeight(0);
         b.setPadding(dp(16), 0, dp(16), 0);
-        b.setElevation(dp(4));
+        b.setElevation(dp(10));
         return b;
     }
     private Button secondaryBtn(String text) {
