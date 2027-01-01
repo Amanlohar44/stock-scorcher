@@ -362,7 +362,7 @@ export default function Blog() {
     try {
       if (db) {
         await addDoc(collection(db, 'subscribers'), {
-          email: newsletterEmail,
+          email: newsletterEmail.trim().toLowerCase(),
           subscribedAt: serverTimestamp(),
           source: 'Stock Scorcher Blog'
         });
@@ -1019,6 +1019,7 @@ export default function Blog() {
                       type="text"
                       placeholder="Your Name"
                       value={newComment.name}
+                      maxLength={80}
                       onChange={(e) => setNewComment({...newComment, name: e.target.value})}
                       className="bg-black border border-white/10 focus:border-[#EAB308] text-white px-4 py-3 rounded-xl text-sm outline-none transition-colors sm:w-1/3"
                       required
@@ -1027,6 +1028,7 @@ export default function Blog() {
                       type="text"
                       placeholder="Share your thoughts on this analysis..."
                       value={newComment.text}
+                      maxLength={2000}
                       onChange={(e) => setNewComment({...newComment, text: e.target.value})}
                       className="bg-black border border-white/10 focus:border-[#EAB308] text-white px-4 py-3 rounded-xl text-sm outline-none transition-colors flex-1"
                       required

@@ -6,10 +6,11 @@ import {
   TrendingUp, Activity, ChevronRight, AlertTriangle,
   History, X, IndianRupee
 } from 'lucide-react';
-import { 
-  doc, getDoc, collection, getDocs, onSnapshot, 
-  addDoc, updateDoc, increment, serverTimestamp 
+import {
+  doc, getDoc, collection, getDocs, onSnapshot
 } from "firebase/firestore";
+import axios from "axios";
+import { PARTNER_API_BASE_URL } from "../utils/partner";
 import { onAuthStateChanged } from "firebase/auth";
 import { useNavigate } from "react-router-dom";
 
@@ -49,6 +50,7 @@ export default function MemberDashboard() {
   // Withdrawal States
   const [showWithdrawModal, setShowWithdrawModal] = useState(false);
   const [withdrawAmount, setWithdrawAmount] = useState('');
+  const [withdrawUpi, setWithdrawUpi] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
 
   useEffect(() => {
@@ -133,37 +135,29 @@ export default function MemberDashboard() {
       return;
     }
 
+    if (!/^[\w.-]{2,}@[a-zA-Z][a-zA-Z0-9.-]{1,}$/.test(withdrawUpi.trim())) {
+      showToast("Sahi UPI ID daalein (jaise naam@okhdfcbank)");
+      return;
+    }
+
     setIsProcessing(true);
     try {
-      // 1. Create a withdrawal request document
-      await addDoc(collection(db, "withdrawals"), {
-        uid: user.uid,
-        partnerId: user.uid,
-        partnerName: userData?.fullName || "Partner",
-        partnerEmail: user.email,
-        email: user.email,
-        name: userData?.fullName || "Partner",
-        amount: amount,
-        // Same lowercase status + source/refund markers as partner-dashboard
-        // withdrawals, so admin list + reject-refund work for both flows.
-        status: "pending",
-        source: "affiliate",
-        refundTarget: "affiliates.pendingPayout",
-        requestedAt: serverTimestamp(),
-        paymentMethod: "Bank Transfer" // You can expand this later
-      });
-
-      // 2. Deduct amount from user's affiliate pending payout
-      await updateDoc(doc(db, "affiliates", user.uid), {
-        pendingPayout: increment(-amount)
-      });
+      // Backend transaction: deducts affiliates.pendingPayout and creates
+      // the pending withdrawal request (client writes are denied by rules).
+      const token = await user.getIdToken();
+      await axios.post(
+        `${PARTNER_API_BASE_URL}/api/affiliates/withdraw`,
+        { amount, upiId: withdrawUpi.trim() },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
 
       setShowWithdrawModal(false);
       setWithdrawAmount('');
+      setWithdrawUpi('');
       showToast("Withdrawal request submitted successfully!");
     } catch (error) {
       console.error("Withdrawal Error:", error);
-      showToast("Failed to process request. Try again.");
+      showToast(error.response?.data?.error || "Failed to process request. Try again.");
     } finally {
       setIsProcessing(false);
     }
@@ -504,10 +498,22 @@ export default function MemberDashboard() {
                   </div>
                   <p className="text-[11px] text-zinc-500 mt-2">Minimum withdrawal is ₹500. Processing takes 2-3 business days.</p>
                 </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2">UPI ID (payout ke liye)</label>
+                  <input
+                    type="text"
+                    required
+                    value={withdrawUpi}
+                    onChange={(e) => setWithdrawUpi(e.target.value)}
+                    placeholder="jaise naam@okhdfcbank"
+                    className="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 font-bold text-white focus:outline-none focus:border-red-600 focus:ring-1 focus:ring-red-600 transition-all"
+                  />
+                </div>
                 
                 <button 
                   type="submit" 
-                  disabled={isProcessing || !withdrawAmount || Number(withdrawAmount) > affiliateData?.pendingPayout}
+                  disabled={isProcessing || !withdrawAmount || !withdrawUpi.trim() || Number(withdrawAmount) > affiliateData?.pendingPayout}
                   className="w-full py-3.5 bg-red-600 text-white rounded-xl font-bold transition-colors hover:bg-red-700 disabled:opacity-50 flex justify-center items-center gap-2"
                 >
                   {isProcessing ? (

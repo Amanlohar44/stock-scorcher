@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { getStoredReferralCode } from "../utils/partner";
+import { getStoredReferralCode, PARTNER_API_BASE_URL } from "../utils/partner";
 import axios from "axios";
 import { Helmet } from "react-helmet-async";
 import { Link, useNavigate } from "react-router-dom";
@@ -12,7 +12,7 @@ import {
   FaTag
 } from "react-icons/fa";
 import { auth, db } from "../firebase";
-import { doc, getDoc, collection, query, where, getDocs, setDoc, updateDoc, increment } from "firebase/firestore";
+import { doc, getDoc, collection, query, where, getDocs } from "firebase/firestore";
 import { validateCoupon } from "../utils/payments";
 
 
@@ -140,10 +140,11 @@ export default function Courses() {
         return;
       }
 
-      const discountPercent = couponData.discountPercent || couponData.discount || couponData.percentage || 0; 
-      const discountAmount = couponData.discountAmount || couponData.amount || 0;
+      const discountType = couponData.type || (couponData.discountAmount || couponData.amount ? "flat" : "percentage");
+      const discountPercent = couponData.discountPercent || couponData.discount || couponData.percentage || 0;
+      const discountAmount = couponData.discountAmount || couponData.amount || couponData.discount || 0;
 
-      setAppliedCoupons({ ...appliedCoupons, [plan.id]: { code, couponId, discountPercent, discountAmount } });
+      setAppliedCoupons({ ...appliedCoupons, [plan.id]: { code, couponId, discountType, discountPercent, discountAmount } });
       setCouponMessages({ ...couponMessages, [plan.id]: { text: `Coupon applied successfully!`, type: "success" } });
     } catch (err) {
       console.error("Error applying coupon:", err);
@@ -155,7 +156,9 @@ export default function Courses() {
     let price = plan.price;
     const applied = appliedCoupons[plan.id];
     if (applied) {
-      if (applied.discountPercent) {
+      if (applied.discountType === "flat") {
+        price = price - applied.discountAmount;
+      } else if (applied.discountPercent) {
         price = price - (price * applied.discountPercent) / 100;
       } else if (applied.discountAmount) {
         price = price - applied.discountAmount;
@@ -190,12 +193,18 @@ export default function Courses() {
     const finalAmount = getFinalPrice(plan);
 
     console.log("Amount:", finalAmount);
+    const token = await user.getIdToken();
+    const authHeaders = { headers: { Authorization: `Bearer ${token}` } };
     const { data } = await axios.post(
-  "https://stock-scorcher-backend.onrender.com/create-order",
+  `${PARTNER_API_BASE_URL}/create-order`,
   {
+    purchaseType: "course",
+    planId: plan.id,
+    couponCode: appliedCoupons[plan.id]?.code || null,
     amount: finalAmount,
     partnerId: getStoredReferralCode(),
-  }
+  },
+  authHeaders
 );
 
     const options = {
@@ -210,76 +219,26 @@ order_id: data.id,
       
 handler: async function (response) {
   try {
+    // Backend verifies Razorpay signature and writes purchases/memberships
+    // entitlement itself (Firestore rules deny client paid/active writes).
     const verify = await axios.post(
-      "https://stock-scorcher-backend.onrender.com/verify-payment",
+      `${PARTNER_API_BASE_URL}/verify-payment`,
       {
         razorpay_order_id: response.razorpay_order_id,
         razorpay_payment_id: response.razorpay_payment_id,
         razorpay_signature: response.razorpay_signature,
-        email: user.email,
-        amount: finalAmount,
+        purchaseType: "course",
+        planId: plan.id,
+        couponCode: appliedCoupons[plan.id]?.code || null,
+        amount: data.finalAmount ?? finalAmount,
         partnerId: getStoredReferralCode(),
-      }
+      },
+      authHeaders
     );
 
     if (!verify.data.success) {
       alert("Payment Verification Failed");
       return;
-    }
-
-    await setDoc(
-      doc(db, "purchases", user.uid),
-      {
-        uid: user.uid,
-        email: user.email,
-
-        planId: plan.id,
-        planName: plan.name,
-
-        originalPrice: plan.price,
-        paidAmount: finalAmount,
-        course: finalAmount,
-        appliedCoupon: appliedCoupons[plan.id]?.code || null,
-        referredBy: getStoredReferralCode(),
-
-        paymentId: response.razorpay_payment_id,
-        orderId: response.razorpay_order_id,
-
-        purchased: true,
-        paymentStatus: "paid",
-        purchasedAt: new Date().toISOString(),
-      },
-      { merge: true }
-    );
-
-    // Record coupon usage so max-use limits and admin counts stay accurate.
-    if (appliedCoupons[plan.id]?.couponId) {
-      try {
-        await updateDoc(doc(db, "coupons", appliedCoupons[plan.id].couponId), {
-          usedCount: increment(1),
-        });
-      } catch (couponErr) {
-        console.error("Coupon usage update failed:", couponErr);
-      }
-    }
-
-    // Pro Membership
-    if (plan.id === "pro-mentorship") {
-      const expiry = new Date();
-      expiry.setFullYear(expiry.getFullYear() + 1);
-
-      await setDoc(
-        doc(db, "memberships", user.uid),
-        {
-          uid: user.uid,
-          email: user.email,
-          plan: "1 Year VIP Membership",
-          status: "active",
-          expiresAt: expiry.toISOString(),
-          purchasedAt: new Date().toISOString(),
-        },
-        { merge: true }
-      );
     }
 
     alert("🎉 Payment Successful");
