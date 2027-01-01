@@ -356,5 +356,173 @@ app.post("/api/admin/withdrawal-action", verifyToken, async (req, res) => {
   } catch (error) { res.status(400).json({ error: error.message }); }
 });
 
+// Free Classes API
+// Client-side Firestore reads/writes to freeClassRequests (and modules for
+// approved videos) are blocked by Firestore rules, so this flow goes through
+// the backend (Admin SDK) like partners/withdrawals above.
+// Flow: login -> email request (pending) -> admin approval -> Day 1-3 videos.
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+function serializeFreeClassRequest(doc) {
+  const data = doc.data();
+  const out = { id: doc.id, ...data };
+  for (const key of ["requestedAt", "approvedAt", "rejectedAt", "updatedAt"]) {
+    if (out[key] && typeof out[key].toDate === "function") {
+      out[key] = out[key].toDate().toISOString();
+    }
+  }
+  out.status = String(out.status || "pending").toLowerCase();
+  return out;
+}
+
+function freeClassRequestTime(req) {
+  const t = req?.requestedAt;
+  if (!t) return 0;
+  if (typeof t.toMillis === "function") return t.toMillis();
+  const parsed = new Date(t).getTime();
+  return Number.isNaN(parsed) ? 0 : parsed;
+}
+
+async function latestFreeClassRequest(uid) {
+  const snapshot = await firestore.collection("freeClassRequests")
+    .where("uid", "==", uid).get();
+  if (snapshot.empty) return null;
+  return snapshot.docs
+    .sort((a, b) => freeClassRequestTime(b.data()) - freeClassRequestTime(a.data()))[0];
+}
+
+app.post("/api/free-classes/request", verifyToken, async (req, res) => {
+  try {
+    const email = String(req.body.email || "").trim().toLowerCase();
+    const name = String(req.body.name || "").trim().slice(0, 100);
+    if (!EMAIL_RE.test(email)) {
+      return res.status(400).json({ error: "Sahi email address daalein." });
+    }
+    const latest = await latestFreeClassRequest(req.user.uid);
+    if (latest) {
+      const status = String(latest.data().status || "pending").toLowerCase();
+      if (status === "pending" || status === "approved") {
+        return res.status(200).json({
+          message: status === "approved"
+            ? "Aapki free class access pehle se approved hai."
+            : "Aapki request pehle se pending hai.",
+          alreadyExists: true,
+          request: serializeFreeClassRequest(latest),
+        });
+      }
+      // Rejected ke baad dobara request allowed hai (neeche naya doc banta hai).
+    }
+    const requestRef = firestore.collection("freeClassRequests").doc();
+    const requestData = {
+      uid: req.user.uid,
+      email,
+      name,
+      status: "pending",
+      requestedAt: FieldValue.serverTimestamp(),
+    };
+    await requestRef.set(requestData);
+    // Weekly free lesson list me bhi jodo (best effort — request isse fail nahi hogi)
+    try {
+      await firestore.collection("subscribers").add({
+        email,
+        subscribedAt: FieldValue.serverTimestamp(),
+        source: "Free Classes Request",
+      });
+    } catch (subErr) {
+      console.warn("Subscriber add failed (request saved):", subErr.message);
+    }
+    res.status(201).json({
+      message: "Request bhej di gayi hai!",
+      alreadyExists: false,
+      request: {
+        id: requestRef.id,
+        uid: req.user.uid,
+        email,
+        name,
+        status: "pending",
+        requestedAt: new Date().toISOString(),
+      },
+    });
+  } catch (error) { res.status(500).json({ error: "Request nahi bhej payi. Thodi der me dobara try karein." }); }
+});
+
+app.get("/api/free-classes/my-status", verifyToken, async (req, res) => {
+  try {
+    const latest = await latestFreeClassRequest(req.user.uid);
+    res.status(200).json({
+      request: latest ? serializeFreeClassRequest(latest) : null,
+    });
+  } catch (error) { res.status(500).json({ error: "Failed to check free class status" }); }
+});
+
+app.get("/api/free-classes/videos", verifyToken, async (req, res) => {
+  try {
+    const latest = await latestFreeClassRequest(req.user.uid);
+    const status = latest
+      ? String(latest.data().status || "pending").toLowerCase()
+      : null;
+    if (status !== "approved") {
+      return res.status(403).json({ error: "Free classes ke liye pehle approval chahiye." });
+    }
+    // Sirf Day 1-3 ke title + video bhejo (pdf/paid links kabhi nahi).
+    // Saare modules padh kar filter karte hain kyunki purane docs me day
+    // string bhi ho sakta hai; modules kul ~21 hi hain.
+    const snapshot = await firestore.collection("modules").get();
+    const videos = snapshot.docs
+      .map((doc) => ({ id: doc.id, ...doc.data() }))
+      .filter((m) => [1, 2, 3].includes(Number(m.day)))
+      .sort((a, b) => Number(a.day) - Number(b.day))
+      .map((m) => ({
+        id: m.id,
+        day: Number(m.day),
+        title: m.title || "",
+        video: m.video || "",
+      }));
+    res.status(200).json({ videos });
+  } catch (error) { res.status(500).json({ error: "Failed to load free classes" }); }
+});
+
+app.get("/api/admin/free-class-requests", verifyToken, async (req, res) => {
+  try {
+    if (req.user.email !== ADMIN_EMAIL) return res.status(403).json({ error: "Admin only" });
+    const snapshot = await firestore.collection("freeClassRequests").get();
+    const requests = snapshot.docs
+      .sort((a, b) => freeClassRequestTime(b.data()) - freeClassRequestTime(a.data()))
+      .map(serializeFreeClassRequest);
+    res.status(200).json(requests);
+  } catch (error) { res.status(500).json({ error: "Failed to fetch free class requests" }); }
+});
+
+app.post("/api/admin/free-class-action", verifyToken, async (req, res) => {
+  try {
+    if (req.user.email !== ADMIN_EMAIL) return res.status(403).json({ error: "Admin only" });
+    const { requestId, action } = req.body;
+    if (!requestId || !["approved", "rejected"].includes(action)) {
+      return res.status(400).json({ error: "Invalid free class action" });
+    }
+    const requestRef = firestore.collection("freeClassRequests").doc(requestId);
+    const result = await firestore.runTransaction(async (transaction) => {
+      const rDoc = await transaction.get(requestRef);
+      if (!rDoc.exists) throw new Error("Free class request not found");
+      const currentStatus = String(rDoc.data().status || "pending").toLowerCase();
+      if (currentStatus === action) {
+        return { status: action, alreadyDone: true };
+      }
+      // Pending -> approved/rejected, aur galti sudharne ke liye
+      // approved <-> rejected correction bhi allowed hai.
+      transaction.update(requestRef, {
+        status: action,
+        ...(action === "approved"
+          ? { approvedAt: FieldValue.serverTimestamp() }
+          : { rejectedAt: FieldValue.serverTimestamp() }),
+        updatedAt: FieldValue.serverTimestamp(),
+        reviewedBy: req.user.email,
+      });
+      return { status: action, alreadyDone: false };
+    });
+    res.status(200).json({ message: "Updated", ...result });
+  } catch (error) { res.status(400).json({ error: error.message }); }
+});
+
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => { console.log(`🚀 Server Running on Port ${PORT}`); });
