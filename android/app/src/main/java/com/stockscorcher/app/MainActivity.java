@@ -179,7 +179,8 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
             });
             bottom.addView(item, new LinearLayout.LayoutParams(0, dp(56), 1));
         }
-        root.addView(bottom, new LinearLayout.LayoutParams(-1, dp(72)));
+        FrameLayout.LayoutParams bottomLp = new FrameLayout.LayoutParams(-1, dp(72), Gravity.BOTTOM);
+        root.addView(bottom, bottomLp);
     }
 
     private void showHome() {
@@ -190,7 +191,7 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
         TextView hello = title("Hello, " + displayName() + " 👋", 29);
         hello.setPadding(0, dp(3), 0, 0);
         p.addView(hello);
-        p.addView(label("Your personal trading learning hub.", 14, MUTED));
+        p.addView(label("Aaj kya seekhna hai? Pehle seekho, phir samjho.", 14, MUTED));
         p.addView(space(18));
 
         // Featured slider.
@@ -216,6 +217,27 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
         all.setOnClickListener(v -> showCourses());
         membership.setOnClickListener(v -> showMembership());
         p.addView(actionRow);
+
+        p.addView(space(18));
+        FrameLayout freeCard = card(); LinearLayout fi = inside(); freeCard.addView(fi);
+        fi.addView(label("FREE CLASSES", 10, GOLD));
+        fi.addView(title("Day 1-3 Free Classes", 19));
+        fi.addView(label("Pehle basics seekho, phir course ka faisla karo.", 13, MUTED));
+        fi.addView(space(8));
+        Button freeGo = primaryButton("Free Classes Kholo");
+        fi.addView(freeGo, new LinearLayout.LayoutParams(-1, dp(48)));
+        freeGo.setOnClickListener(v -> openUrl("https://www.stockscorcher.com/free-classes"));
+        p.addView(freeCard);
+        p.addView(space(10));
+        FrameLayout quizCard = card(); LinearLayout qi = inside(); quizCard.addView(qi);
+        qi.addView(label("REVISION QUIZ", 10, GOLD));
+        qi.addView(title("Har Day ke baad Quiz", 19));
+        qi.addView(label("Website dashboard me module kholo, neeche quiz milega.", 13, MUTED));
+        qi.addView(space(8));
+        Button quizGo = secondaryButton("Quiz ke liye Dashboard Kholo");
+        qi.addView(quizGo, new LinearLayout.LayoutParams(-1, dp(48)));
+        quizGo.setOnClickListener(v -> openUrl("https://www.stockscorcher.com/dashboard"));
+        p.addView(quizCard);
 
         p.addView(space(24));
         p.addView(sectionTitle("Your Access", "Quick status for courses and premium membership."));
@@ -271,7 +293,7 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
         }
         p.addView(social);
         p.addView(space(14));
-        TextView footer = label("Stock Scorcher  •  Trade with a plan, not emotion.", 11, MUTED);
+        TextView footer = label("Stock Scorcher  •  Learn | Analyze | Grow - Education only.", 11, MUTED);
         footer.setGravity(Gravity.CENTER);
         p.addView(footer, new LinearLayout.LayoutParams(-1, dp(36)));
 
@@ -296,7 +318,7 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
         base("Membership");
         LinearLayout p = page();
         p.addView(title("Membership", 30));
-        p.addView(label("Premium market tools, signals and private access.", 14, MUTED));
+        p.addView(label("Learning tools, calculators aur practice features.", 14, MUTED));
         p.addView(space(16));
 
         FrameLayout status = card();
@@ -326,7 +348,7 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
                 String exp = ApiClient.fieldString(doc, "expiryDate");
                 runUi(() -> {
                     if (ApiClient.hasActiveMembership(doc)) {
-                        sh.setText("Membership Active");
+                        sh.setText("VIP Membership Active");
                         sd.setText((plan.isEmpty() ? "Premium Access" : plan) + (exp.isEmpty() ? "" : "  •  expires " + exp.substring(0, Math.min(10, exp.length()))));
                         dash.setVisibility(View.VISIBLE);
                     } else {
@@ -563,7 +585,7 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
             });
             return;
         } else if ("Reviews".equals(what)) {
-            p.addView(label("Reviews jald aa rahe hain. Pehle Free Day 1-3 Classes try karo.", 14, MUTED));
+            p.addView(label("Reviews jald aa rahe hain. Pehle Free Day 1-3 Classes try karo, phir apna anubhav share karo.", 14, MUTED));
         } else if ("FAQ".equals(what)) {
             faq(p, "How do purchases work?", "Payments are processed securely and your verified purchase is saved to your Stock Scorcher account.");
             faq(p, "Will app and website access match?", "Yes. The mobile UI is separate, while account, course ownership and membership records stay synced.");
@@ -736,9 +758,9 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
         sc.addView(p); authRoot.addView(sc, new LinearLayout.LayoutParams(-1, -1));
 
         ImageView logo = new ImageView(this); logo.setImageResource(R.drawable.stock_scorcher_logo); logo.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-        p.addView(logo, new LinearLayout.LayoutParams(-1, dp(86)));
+        LinearLayout.LayoutParams logoLp2 = new LinearLayout.LayoutParams(dp(110), dp(110)); logoLp2.gravity = Gravity.CENTER_HORIZONTAL; p.addView(logo, logoLp2);
         TextView h = title("Welcome to Stock Scorcher", 28); h.setGravity(Gravity.CENTER); p.addView(h);
-        TextView sub = label(fromPurchase ? "Login to continue with your purchase." : "Your professional trading companion.", 14, MUTED); sub.setGravity(Gravity.CENTER); p.addView(sub);
+        TextView sub = label(fromPurchase ? "Login to continue with your purchase." : "Stock market education in Hindi. No tips, no return promises.", 14, MUTED); sub.setGravity(Gravity.CENTER); p.addView(sub);
         p.addView(space(20));
 
         EditText name = input("Name (for new account)"); EditText email = input("Email"); EditText pass = input("Password"); pass.setInputType(0x81);
@@ -749,6 +771,16 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
         p.addView(login, new LinearLayout.LayoutParams(-1, dp(54))); p.addView(space(8));
         p.addView(signup, new LinearLayout.LayoutParams(-1, dp(54))); p.addView(space(8));
         p.addView(forgot, new LinearLayout.LayoutParams(-1, dp(54)));
+        p.addView(space(18));
+        Button freeBtn = primaryButton("Free Day 1-3 Classes - Pehle Seekho");
+        p.addView(freeBtn, new LinearLayout.LayoutParams(-1, dp(54)));
+        freeBtn.setOnClickListener(v -> openUrl("https://www.stockscorcher.com/free-classes"));
+        p.addView(space(14));
+        TextView feat = label("21-Day Structured Modules  |  Hindi + English\nRisk Management  |  Live Doubt Sessions\nHar Day ke baad Revision Quiz", 13, MUTED);
+        feat.setGravity(Gravity.CENTER); feat.setLineSpacing(dp(4), 1f); p.addView(feat);
+        p.addView(space(14));
+        TextView disc = label("Educational content only, not financial advice.", 11, MUTED);
+        disc.setGravity(Gravity.CENTER); p.addView(disc);
         login.setOnClickListener(v -> authAction(false, name, email, pass));
         signup.setOnClickListener(v -> authAction(true, name, email, pass));
         forgot.setOnClickListener(v -> run(() -> { try { api.resetPassword(email.getText().toString().trim()); runUi(() -> showMessage("Email Sent", "Password reset instructions have been sent if the email is registered.")); } catch(Exception e) { runUi(() -> showMessage("Reset Failed", e.getMessage())); } }));
@@ -808,7 +840,7 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
     private void openSocial(String s) { if ("Instagram".equals(s)) openUrl("https://www.instagram.com/stockscorcher2027/"); else if ("YouTube".equals(s)) openUrl("https://youtube.com/@stockscorcherofficial"); else openUrl("https://t.me/stockscorcher"); }
     private void openUrl(String u) { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u))); } catch(Exception e) { showMessage("Unable to open link", u); } }
 
-    private LinearLayout page() { LinearLayout p = new LinearLayout(this); p.setOrientation(LinearLayout.VERTICAL); p.setPadding(dp(18), dp(14), dp(18), dp(34)); return p; }
+    private LinearLayout page() { LinearLayout p = new LinearLayout(this); p.setOrientation(LinearLayout.VERTICAL); p.setPadding(dp(18), dp(14), dp(18), dp(96)); return p; }
     private ScrollView scroll(View v) { ScrollView s = new ScrollView(this); s.setFillViewport(true); s.setClipToPadding(false); s.setPadding(0, 0, 0, dp(2)); s.addView(v); return s; }
     private FrameLayout card() { FrameLayout f = new FrameLayout(this); f.setBackground(round(SURFACE, 22)); f.setPadding(dp(15), dp(15), dp(15), dp(15)); return f; }
     private LinearLayout inside() { LinearLayout l = new LinearLayout(this); l.setOrientation(LinearLayout.VERTICAL); return l; }
