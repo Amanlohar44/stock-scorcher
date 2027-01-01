@@ -1,4 +1,5 @@
 import axios from "axios";
+import { getStoredReferralCode } from "../utils/partner";
 
 import { auth, db } from "../firebase";
 import { doc, setDoc } from "firebase/firestore";
@@ -27,6 +28,7 @@ export default function Pricing() {
         "https://stock-scorcher-backend.onrender.com/create-order",
         {
           amount: finalAmount,
+          partnerId: getStoredReferralCode(),
         }
       );
 
@@ -65,6 +67,7 @@ export default function Pricing() {
                 razorpay_signature: response.razorpay_signature,
                 email: auth.currentUser?.email,
                 amount: finalAmount,
+                partnerId: getStoredReferralCode(),
               }
             );
 
@@ -83,6 +86,7 @@ export default function Pricing() {
                     originalPrice: amount,
                     paidAmount: finalAmount,
 
+                    referredBy: getStoredReferralCode(),
                     purchased: true,
                     paymentStatus: "paid",
 
