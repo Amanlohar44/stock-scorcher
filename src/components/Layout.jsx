@@ -39,7 +39,7 @@ export default function Layout({ children }) {
     <div className="min-h-screen bg-[#030303] text-white selection:bg-yellow-400 selection:text-black flex flex-col">
       <Navbar />
 
-      <main className="min-w-0 w-full flex-1">
+      <main className="min-w-0 w-full flex-1 overflow-x-clip">
         {children}
       </main>
 

@@ -5,30 +5,12 @@ import { motion } from "framer-motion";
 
 export default function Testimonials() {
   const initialReviews = [
-    {
-      name: "Manish Patel",
-      role: "Professional Trader",
-      image: "MP",
-      course: "Price Action",
-      rating: 5,
-      text: "Stock Scorcher completely changed my trading mindset. The AI scanners and structured strategies helped me become a confident trader.",
-    },
-    {
-      name: "Priya Verma",
-      role: "Beginner Trader",
-      image: "P",
-      course: "Swing Track",
-      rating: 5,
-      text: "Started from zero knowledge. The recorded classes and mentorship made everything simple and practical.",
-    },
-    {
-      name: "Amit Patel",
-      role: "Investor",
-      image: "A",
-      course: "Risk Mastery",
-      rating: 5,
-      text: "Portfolio tracking and premium community are amazing. Worth every rupee for serious traders.",
-    },
+    { name: "Chart Reading", role: "Learning Outcome", image: "CR", course: "Price Action", rating: 5,
+      text: "Support, resistance aur candlestick structure ko bina guess kiye padhna seekho — pehle concept, phir practice." },
+    { name: "Risk First", role: "Learning Outcome", image: "RF", course: "Risk Management", rating: 5,
+      text: "Position size aur stop-loss pehle tay karo, taaki ek galat trade poora account na bigade." },
+    { name: "Discipline", role: "Learning Outcome", image: "D", course: "Trading Mindset", rating: 5,
+      text: "Random entries ki jagah checklist aur journal — process par focus, profit ke vaadon par nahi." },
   ];
 
   const [reviews, setReviews] = useState(() => {
@@ -72,9 +54,9 @@ export default function Testimonials() {
             transition={{ delay: 0.1 }}
             className="mt-6 text-4xl sm:text-5xl md:text-6xl font-black text-white tracking-tight"
           >
-            Student{" "}
+            Seekhne par{" "}
             <span className="bg-gradient-to-r from-yellow-300 via-yellow-400 to-orange-400 bg-clip-text text-transparent">
-              Learner Feedback
+              Focus
             </span>
           </motion.h2>
 
@@ -85,7 +67,7 @@ export default function Testimonials() {
             transition={{ delay: 0.2 }}
             className="mt-4 max-w-2xl mx-auto text-base sm:text-lg text-zinc-400 font-light"
           >
-            Feedback from learners about clarity, structure, and disciplined risk management. Individual results vary; education does not guarantee profits.
+            Hum nakli reviews nahi dikhate. Ye wo skills hain jinpar course focus karta hai — individual results alag hote hain, education profit ki guarantee nahi deti.
           </motion.p>
         </div>
 
@@ -134,7 +116,7 @@ export default function Testimonials() {
               </div>
 
               <div className="mt-8 pt-4 border-t border-white/5 flex items-center justify-between text-xs text-zinc-600 font-medium">
-                <span>Stock Scorcher Learner</span>
+                <span>Stock Scorcher Curriculum</span>
                 <span className="text-yellow-400">Education Only</span>
               </div>
             </motion.div>
@@ -152,7 +134,7 @@ export default function Testimonials() {
             to="/reviews"
             className="inline-flex items-center gap-3 rounded-2xl border border-yellow-400/30 bg-yellow-400/10 hover:bg-yellow-400 px-8 py-4 text-sm font-extrabold text-yellow-400 hover:text-black transition-all duration-300 shadow-[0_0_30px_rgba(250,204,21,0.15)] cursor-pointer"
           >
-            View All Reviews & Submit Yours <ArrowRight size={18} />
+            Apna Honest Review Likho <ArrowRight size={18} />
           </Link>
         </motion.div>
 

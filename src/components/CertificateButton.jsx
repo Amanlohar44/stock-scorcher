@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { downloadCertificate } from "../utils/generateCertificate";
 import { auth, db } from "../firebase";
-import { doc, setDoc } from "firebase/firestore";
+import { doc, getDoc, setDoc } from "firebase/firestore";
 import { Loader2, Award } from "lucide-react";
 
 export default function CertificateButton() {
@@ -16,35 +16,49 @@ export default function CertificateButton() {
 
       if (!user) {
         alert("Please log in to download your certificate.");
-        setLoading(false);
         return;
       }
 
-      const name =
-        user.displayName ||
-        user.email?.split("@")[0] ||
-        "Student";
+      // Use the profile name the student saved, not just the auth name.
+      let name = user.displayName || user.email?.split("@")[0] || "Student";
+      try {
+        const profileSnap = await getDoc(doc(db, "users", user.uid));
+        if (profileSnap.exists()) {
+          name = profileSnap.data().fullName || profileSnap.data().displayName || name;
+        }
+      } catch {
+        // Profile lookup is best-effort; auth name still works.
+      }
 
-      const certificateId =
-        "SSC-" + Date.now().toString().slice(-8);
+      // Reuse the same certificate ID on every download instead of
+      // creating a new certificate record each time.
+      const progressRef = doc(db, "progress", user.uid);
+      const progressSnap = await getDoc(progressRef);
+      let certificateId = progressSnap.exists() ? progressSnap.data().certificateId : null;
 
-      await setDoc(doc(db, "certificates", certificateId), {
-        certificateId,
-        studentName: name,
-        email: user.email,
-        course: "Stock Market Mastery Course",
-        completionDate: new Date().toLocaleDateString("en-GB"),
-        issuedBy: "Stock Scorcher",
-        founder: "Aman Lohar",
-        createdAt: new Date(),
-      });
+      if (!certificateId) {
+        certificateId = "SSC-" + Date.now().toString().slice(-8);
+        await setDoc(doc(db, "certificates", certificateId), {
+          certificateId,
+          studentName: name,
+          email: user.email,
+          course: "Stock Market Mastery Course",
+          completionDate: new Date().toLocaleDateString("en-GB"),
+          issuedBy: "Stock Scorcher",
+          founder: "Aman Lohar",
+          createdAt: new Date(),
+        });
+        await setDoc(progressRef, { certificateId }, { merge: true });
+      }
 
       await downloadCertificate(name, certificateId);
 
-      alert("✅ Certificate Downloaded Successfully");
+      alert(`✅ Certificate Downloaded Successfully\nCertificate ID: ${certificateId}`);
     } catch (error) {
       console.error(error);
-      alert("Something went wrong while generating your certificate.");
+      alert(
+        "Certificate generate nahi ho paya. Course 100% complete aur final test pass hona chahiye — phir dobara try karein."
+      );
     } finally {
       setLoading(false);
     }

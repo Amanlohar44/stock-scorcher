@@ -3,12 +3,13 @@ export default function ProgressBar({
   completedLessons = [],
   totalLessons = 0,
 }) {
-  const percentage =
-    progress !== undefined
-      ? progress
+  const rawPercentage =
+    progress !== undefined && progress !== null && !Number.isNaN(Number(progress))
+      ? Number(progress)
       : totalLessons > 0
       ? Math.round((completedLessons.length / totalLessons) * 100)
       : 0;
+  const percentage = Math.min(100, Math.max(0, Math.round(rawPercentage)));
 
   return (
     <div className="w-full bg-zinc-950 rounded-2xl p-5 border border-yellow-500/20 shadow-xl mb-6">

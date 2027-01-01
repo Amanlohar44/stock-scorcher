@@ -60,7 +60,9 @@ export default function LessonList({
 
                       <button
                         type="button"
+                        disabled={!lesson.video}
                         onClick={() => {
+                          if (!lesson.video) return;
                           setCurrentVideo(lesson.video);
                           setCurrentLesson(lesson.id);
                           setShowPlayer(true);
@@ -71,6 +73,9 @@ export default function LessonList({
                       </button>
                     </div>
 
+                    {!lesson.video && (
+                      <p className="text-zinc-500 text-xs italic">Video jald upload hoga.</p>
+                    )}
                     {lesson.pdf && (
                       <div className="flex flex-wrap gap-3 pt-3 border-t border-white/5">
                         <a

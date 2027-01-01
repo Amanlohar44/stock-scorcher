@@ -22,6 +22,21 @@ export default function Faq() {
         "Yes. Every student gets professionally designed PDF notes, cheat sheets, and exclusive trading resources.",
     },
     {
+      question: "Free classes kaise milti hain?",
+      answer:
+        "Website par login karke Free Classes page se email request bhejo. Approval ke baad Day 1–3 ki free video classes khul jati hain — koi payment nahi lagta.",
+    },
+    {
+      question: "Kya aap buy/sell tips ya guaranteed returns dete hain?",
+      answer:
+        "Nahi. Stock Scorcher sirf education hai — hum SEBI-registered investment advisor nahi hain, koi tip, call ya profit ki guarantee nahi dete. Market me risk hota hai.",
+    },
+    {
+      question: "Course kis language me hai?",
+      answer:
+        "Lessons simple Hindi + English (Hinglish) me hain, taaki beginners ko concepts aasani se samajh aayein.",
+    },
+    {
       question: "Do you provide live classes & mentorship?",
       answer:
         "Yes. Pro Mentorship students receive live interactive sessions, Q&A support, portfolio reviews, and daily market discussions.",
@@ -92,7 +107,7 @@ export default function Faq() {
                   }`}
                 >
                   <button
-                    onClick={() => setOpen(isOpen ? null : index)}
+                    onClick={() => setOpen(isOpen ? null : index)} aria-expanded={isOpen}
                     className="flex w-full items-center justify-between p-6 sm:p-7 text-left cursor-pointer"
                   >
                     <h3 className="text-lg sm:text-xl font-extrabold text-white tracking-tight pr-4">

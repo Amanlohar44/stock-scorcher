@@ -690,7 +690,7 @@ export default function StockSearch() {
             AI Market Search
           </h2>
           <p className="text-xs sm:text-sm text-zinc-400 font-medium">
-            Search Stocks, Crypto, and Forex markets with real-time institutional intelligence.
+            Search stocks, crypto and forex symbols and open their chart. Prices are provided by TradingView and may be delayed.
           </p>
         </div>
 

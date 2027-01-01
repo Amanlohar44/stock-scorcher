@@ -5,6 +5,13 @@ export default function CoursePlayer({
   onComplete,
 }) {
   const isCompleted = completedLessons?.includes(currentLesson);
+  const embedUrl = (() => {
+    if (!currentVideo || typeof currentVideo !== "string") return currentVideo;
+    const yt = currentVideo.match(
+      /(?:youtube\.com\/(?:watch\?v=|shorts\/|live\/)|youtu\.be\/)([\w-]{6,})/
+    );
+    return yt ? `https://www.youtube.com/embed/${yt[1]}?rel=0` : currentVideo;
+  })();
   const isValidLesson = currentLesson !== undefined && currentLesson !== null;
 
   return (
@@ -26,9 +33,10 @@ export default function CoursePlayer({
         {currentVideo ? (
           <div className="aspect-video w-full bg-black">
             <iframe
-              src={currentVideo}
+              src={embedUrl}
               title="Course Video"
               className="w-full h-full border-0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
             />
           </div>

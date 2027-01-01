@@ -80,6 +80,16 @@ export default function Footer() {
               </li>
               
               <li>
+                <Link to="/calculators" onClick={scrollToTop} className="text-zinc-400 hover:text-yellow-400 transition-colors">
+                  Calculators (SIP, Position Size)
+                </Link>
+              </li>
+              <li>
+                <Link to="/free-classes" onClick={scrollToTop} className="text-zinc-400 hover:text-yellow-400 transition-colors">
+                  Free Classes (Day 1–3)
+                </Link>
+              </li>
+              <li>
                 <Link to="/reviews" onClick={scrollToTop} className="text-zinc-400 hover:text-yellow-400 transition-colors">
                   Student Reviews ⭐
                 </Link>
