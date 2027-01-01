@@ -75,6 +75,10 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Locale;
 import java.io.InputStream;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -114,6 +118,94 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
         toast(darkMode ? "Dark mode on 🌙" : "Light mode on ☀");
         if (api.isLoggedIn()) navigate(currentScreen.isEmpty() ? "Home" : currentScreen, false);
         else showAuth();
+    }
+
+    // ---------- Hindi / English (basic) ----------
+    private boolean hindiMode = true;
+    private String t(String hi, String en) { return hindiMode ? hi : en; }
+    private void toggleLanguage() {
+        hindiMode = !hindiMode;
+        getSharedPreferences("learning", MODE_PRIVATE).edit().putBoolean("language_hi", hindiMode).apply();
+        toast(hindiMode ? "Bhasha: Hindi" : "Language: English");
+        if (api != null && api.isLoggedIn()) navigate(currentScreen.isEmpty() ? "Home" : currentScreen, false);
+        else showAuth();
+    }
+
+    // ---------- In-app update ----------
+    // Keep in sync with android/app/build.gradle (versionCode 4 / versionName 2.2).
+    private static final int APP_VERSION_CODE = 4;
+    private static final String APP_VERSION_NAME = "2.2";
+    private static final String UPDATE_URL = "https://stockscorcher.com/app-version.json";
+    private boolean updateChecked = false, updateChecking = false, updateAvailable = false;
+    private String updateVersion = "", updateApkUrl = "", updateNotes = "";
+    private void checkForUpdate(boolean manual) {
+        if (updateChecking) { if (manual) toast(t("Update check ho raha hai…", "Checking for update…")); return; }
+        updateChecking = true;
+        run(() -> {
+            boolean found = false; String ver = "", apk = "", notes = "", err = null;
+            HttpURLConnection c = null;
+            try {
+                c = (HttpURLConnection) new URL(UPDATE_URL).openConnection();
+                c.setConnectTimeout(8000); c.setReadTimeout(8000);
+                c.setRequestProperty("Accept", "application/json");
+                if (c.getResponseCode() != 200) throw new Exception("HTTP " + c.getResponseCode());
+                StringBuilder sb = new StringBuilder();
+                try (BufferedReader br = new BufferedReader(new InputStreamReader(c.getInputStream(), "UTF-8"))) {
+                    String line; while ((line = br.readLine()) != null) sb.append(line);
+                }
+                JSONObject o = new JSONObject(sb.toString());
+                int code = o.optInt("versionCode", 0);
+                ver = o.optString("versionName", o.optString("version", ""));
+                apk = o.optString("apkUrl", o.optString("downloadUrl", ""));
+                notes = o.optString("notes", o.optString("message", ""));
+                found = code > APP_VERSION_CODE && !apk.isEmpty();
+            } catch (Exception e) { err = e.getMessage(); }
+            finally { if (c != null) c.disconnect(); }
+            final boolean f = found; final String v = ver, a = apk, n = notes, e2 = err;
+            runUi(() -> {
+                updateChecking = false; updateChecked = true;
+                updateAvailable = f; updateVersion = v; updateApkUrl = a; updateNotes = n;
+                if (manual) {
+                    if (f) showUpdateDialog();
+                    else if (e2 != null) message(t("Update check nahi hua", "Update check failed"),
+                            t("Internet check karke phir try karo.", "Check your internet and try again."));
+                    else message(t("App up to date hai ✓", "App is up to date ✓"),
+                            t("Tum latest version (" + APP_VERSION_NAME + ") use kar rahe ho.",
+                              "You are using the latest version (" + APP_VERSION_NAME + ")."));
+                } else if (f && "Home".equals(currentScreen)) {
+                    showHome(); // banner dikhao; updateChecked=true hai, loop nahi hoga
+                }
+            });
+        });
+    }
+    private void showUpdateDialog() {
+        String msg = t("Naya version " + updateVersion + " aa gaya hai. Abhi wala: " + APP_VERSION_NAME + ".",
+                       "New version " + updateVersion + " is available. Current: " + APP_VERSION_NAME + ".");
+        if (!updateNotes.isEmpty()) msg += "\n\n" + updateNotes;
+        new AlertDialog.Builder(this)
+                .setTitle(t("⬆ App Update Available", "⬆ App Update Available"))
+                .setMessage(msg)
+                .setPositiveButton(t("Download Karo", "Download"), (d, w) -> openUrl(updateApkUrl))
+                .setNegativeButton(t("Baad Me", "Later"), null)
+                .show();
+    }
+    private View updateBanner() {
+        LinearLayout c = card();
+        c.setBackground(glassBg(24, darkMode ? Color.rgb(42,32,8) : Color.rgb(255,247,224), GOLD));
+        c.addView(bold(t("⬆ Naya App Update — v" + updateVersion, "⬆ New App Update — v" + updateVersion), 16, TEXT));
+        c.addView(space(4));
+        c.addView(txt(updateNotes.isEmpty()
+                ? t("Latest version download karo, purana app apne aap badal jayega.",
+                    "Download the latest version; it will replace the old app.")
+                : updateNotes, 13, MUTED));
+        c.addView(space(12));
+        Button dl = primaryBtn(t("Update Download Karo  →", "Download Update  →"));
+        dl.setOnClickListener(v -> openUrl(updateApkUrl));
+        c.addView(dl, new LinearLayout.LayoutParams(-1, dp(50)));
+        LinearLayout wrap = new LinearLayout(this);
+        wrap.setOrientation(LinearLayout.VERTICAL);
+        wrap.addView(c); wrap.addView(space(16));
+        return wrap;
     }
 
     private static final String SITE = "https://www.stockscorcher.com";
@@ -179,6 +271,7 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         darkMode = getSharedPreferences("learning", MODE_PRIVATE).getBoolean("dark_mode", false);
+        hindiMode = getSharedPreferences("learning", MODE_PRIVATE).getBoolean("language_hi", true);
         applyPalette();
         Window w = getWindow();
         w.setStatusBarColor(BG);
@@ -187,6 +280,7 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
         Checkout.preload(getApplicationContext());
         if (prefs().getBoolean("reminder_enabled", false)) scheduleReminder(this);
         showSplash();
+        checkForUpdate(false); // silent; banner Home par dikhega agar naya version ho
     }
 
     @Override public void onBackPressed() {
@@ -265,6 +359,11 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
         brand.addView(bold("Stock Scorcher", 17, TEXT));
         brand.addView(txt("Learn • Analyze • Grow", 11, MUTED));
         header.addView(brand, new LinearLayout.LayoutParams(0, -2, 1));
+        TextView shareBtn = txt("⤴", 17, TEXT);
+        shareBtn.setGravity(Gravity.CENTER); shareBtn.setBackground(round(CARD_2, 20));
+        shareBtn.setOnClickListener(v -> shareApp());
+        LinearLayout.LayoutParams sbLp = new LinearLayout.LayoutParams(dp(40), dp(40)); sbLp.setMargins(0, 0, dp(10), 0);
+        header.addView(shareBtn, sbLp);
         TextView themeBtn = txt(darkMode ? "☀" : "🌙", 17, TEXT);
         themeBtn.setGravity(Gravity.CENTER); themeBtn.setBackground(round(CARD_2, 20));
         themeBtn.setOnClickListener(v -> toggleTheme());
@@ -299,7 +398,10 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
             if (sel) { item.setBackground(goldGradient(22)); item.setElevation(dp(8)); }
             TextView ic = txt(icons[i], 17, sel ? Color.BLACK : MUTED);
             ic.setGravity(Gravity.CENTER);
-            TextView tx = txt(label, 10.5f, sel ? Color.BLACK : MUTED);
+            String disp = "Free".equals(label) ? t("Free", "Free")
+                    : "Courses".equals(label) ? t("Courses", "Courses")
+                    : "Profile".equals(label) ? t("Profile", "Profile") : t("Home", "Home");
+            TextView tx = txt(disp, 10.5f, sel ? Color.BLACK : MUTED);
             tx.setGravity(Gravity.CENTER);
             tx.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
             item.addView(ic, new LinearLayout.LayoutParams(-1, dp(24)));
@@ -323,12 +425,13 @@ private void showHome() {
         LinearLayout p = page();
         LinearLayout greet = hRow(); greet.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout gt = new LinearLayout(this); gt.setOrientation(LinearLayout.VERTICAL);
-        gt.addView(eyebrow("NAMASTE 🙏  •  SEEKHNA SHURU KARO"));
-        gt.addView(bold("Hello, " + firstName(), 27, TEXT));
+        gt.addView(eyebrow(t("NAMASTE 🙏  •  SEEKHNA SHURU KARO", "HELLO 🙏  •  START LEARNING")));
+        gt.addView(bold(t("Namaste, ", "Hello, ") + firstName(), 27, TEXT));
         greet.addView(gt, new LinearLayout.LayoutParams(0,-2,1));
         greet.addView(streakChip());
         p.addView(greet);
         p.addView(space(14));
+        if (updateAvailable) p.addView(updateBanner());
         p.addView(searchBar());
         p.addView(space(14));
         p.addView(categoryChips());
@@ -339,7 +442,7 @@ private void showHome() {
         p.addView(space(16));
         p.addView(liveClassPreviewCard());
         p.addView(space(22));
-        p.addView(sectionHead("My Learning", "Sab dekho", this::showMyLearning));
+        p.addView(sectionHead(t("Meri Learning", "My Learning"), t("Sab dekho", "See all"), this::showMyLearning));
         p.addView(space(10));
         HorizontalScrollView slider = new HorizontalScrollView(this);
         slider.setHorizontalScrollBarEnabled(false); slider.setClipToPadding(false);
@@ -367,11 +470,11 @@ private void showHome() {
         FrameLayout.LayoutParams chartLp=new FrameLayout.LayoutParams(-1,dp(140),Gravity.BOTTOM);
         chartLp.setMargins(dp(6),0,dp(6),dp(64)); heroWrap.addView(chart,chartLp);
         p.addView(heroWrap); p.addView(space(14)); p.addView(statsRow()); p.addView(space(22));
-        p.addView(sectionHead("Popular Courses", "Sab dekho", ()->showTab("Courses"))); p.addView(space(10));
+        p.addView(sectionHead(t("Popular Courses", "Popular Courses"), t("Sab dekho", "See all"), ()->showTab("Courses"))); p.addView(space(10));
         for (Course c: courses) { p.addView(courseCard(c,false)); p.addView(space(14)); }
         p.addView(space(8)); p.addView(instructorCard()); p.addView(space(20));
         p.addView(dailyLessonCard()); p.addView(space(22));
-        p.addView(sectionHead("Tumhara Learning Path", null, null)); p.addView(space(10)); p.addView(learningPath()); p.addView(space(22));
+        p.addView(sectionHead(t("Tumhara Learning Path", "Your Learning Path"), null, null)); p.addView(space(10)); p.addView(learningPath()); p.addView(space(22));
         LinearLayout row1=hRow();
         row1.addView(quickCard("✎","Revision Quiz","Har Day ke baad",()->navigate("Quiz",true)),halfLp(false));
         row1.addView(quickCard("☰","Blog","Roz ke articles",this::showBlog),halfLp(true));
@@ -393,9 +496,9 @@ private void showHome() {
         LinearLayout row=hRow(); row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(dp(6),dp(6),dp(6),dp(6)); row.setBackground(roundStroke(CARD,20,STROKE)); row.setElevation(dp(6));
         TextView icon=txt("⌕",22,GOLD_D); icon.setGravity(Gravity.CENTER); row.addView(icon,new LinearLayout.LayoutParams(dp(42),dp(46)));
-        EditText q=input("Course, topic ya Day search karo…"); q.setText(searchQuery); q.setBackground(round(Color.TRANSPARENT,14));
+        EditText q=input(t("Course, topic ya Day search karo…", "Search course, topic or Day…")); q.setText(searchQuery); q.setBackground(round(Color.TRANSPARENT,14));
         row.addView(q,new LinearLayout.LayoutParams(0,dp(46),1));
-        Button go=primaryBtn("Search"); row.addView(go,new LinearLayout.LayoutParams(dp(86),dp(46)));
+        Button go=primaryBtn(t("Khojo", "Search")); row.addView(go,new LinearLayout.LayoutParams(dp(86),dp(46)));
         go.setOnClickListener(v->{ searchQuery=q.getText().toString().trim(); showTab("Courses"); });
         return row;
     }
@@ -878,7 +981,14 @@ private void showCourses() {
                 () -> navigate("Certificate", true)));
         p.addView(menuRow("🔔", "Roz Learning Reminder", reminderStatusText(), this::toggleReminder));
         p.addView(menuRow("✆", "WhatsApp Support", "Madad ke liye message karo", () -> openUrl(WHATSAPP_URL)));
-        p.addView(menuRow("⤴", "App Share Karo", "Doston ko bhejo", this::shareApp));
+        p.addView(menuRow("⤴", t("App Share Karo", "Share the App"),
+                t("Doston ko bhejo — free classes ke saath", "Send to friends — with free classes"), this::shareApp));
+        p.addView(menuRow("🌐", t("Bhasha: Hindi", "Language: English"),
+                t("English me badalne ke liye dabao", "Tap to switch to Hindi"), this::toggleLanguage));
+        p.addView(menuRow("⬆", t("App Update Check Karo", "Check for App Update"),
+                updateAvailable ? t("Naya version v" + updateVersion + " available hai", "New version v" + updateVersion + " available")
+                        : t("Abhi version " + APP_VERSION_NAME + " hai", "Current version " + APP_VERSION_NAME),
+                () -> { if (updateAvailable) showUpdateDialog(); else checkForUpdate(true); }));
         p.addView(menuRow(darkMode ? "☀" : "🌙", darkMode ? "Light Mode Karo" : "Dark Mode Karo",
                 darkMode ? "Safed professional theme" : "Kaali premium theme", this::toggleTheme));
         p.addView(space(8));
@@ -886,7 +996,7 @@ private void showCourses() {
         logout.setOnClickListener(v -> confirmLogout());
         p.addView(logout, new LinearLayout.LayoutParams(-1, dp(52)));
         p.addView(space(16));
-        TextView ver = txt("Stock Scorcher • Learn | Analyze | Grow\nEducational content only, not financial advice.", 11, MUTED);
+        TextView ver = txt("Stock Scorcher v" + APP_VERSION_NAME + " • Learn | Analyze | Grow\nEducational content only, not financial advice.", 11, MUTED);
         ver.setGravity(Gravity.CENTER);
         ver.setLineSpacing(dp(3), 1f);
         p.addView(ver);
@@ -1131,6 +1241,13 @@ private void showCourses() {
         });
 
         p.addView(reminderCard()); p.addView(space(10));
+        p.addView(menuRow("🌐", t("Bhasha: Hindi", "Language: English"),
+                t("English me badalne ke liye dabao", "Tap to switch to Hindi"), this::toggleLanguage));
+        p.addView(menuRow("⤴", t("App Share Karo", "Share the App"),
+                t("Doston ko bhejo — free classes ke saath", "Send to friends — with free classes"), this::shareApp));
+        p.addView(menuRow("⬆", t("App Update Check Karo", "Check for App Update"),
+                t("Abhi version " + APP_VERSION_NAME + " hai", "Current version " + APP_VERSION_NAME),
+                () -> { if (updateAvailable) showUpdateDialog(); else checkForUpdate(true); }));
         p.addView(menuRow(darkMode ? "☀" : "🌙", darkMode ? "Light Mode Karo" : "Dark Mode Karo",
                 darkMode ? "Safed professional theme" : "Kaali premium theme", this::toggleTheme));
         Button logout = dangerBtn("Logout");
@@ -3234,13 +3351,16 @@ private void showCourses() {
         else openUrl("https://t.me/stockscorcher");
     }
     private void shareApp() {
-        shareText("Stock market seekhna hai? Stock Scorcher app try karo — free Day 1-3 classes ke saath: " + SITE);
+        shareText(t("Stock market seekhna hai? Stock Scorcher app try karo — free Day 1-3 classes ke saath, Hindi me. Koi tip nahi, sirf education: ",
+                    "Want to learn the stock market? Try the Stock Scorcher app — free Day 1-3 classes, in Hindi. No tips, education only: ") + SITE);
     }
     private void shareText(String text) {
         Intent i = new Intent(Intent.ACTION_SEND);
         i.setType("text/plain");
+        i.putExtra(Intent.EXTRA_SUBJECT, "Stock Scorcher");
         i.putExtra(Intent.EXTRA_TEXT, text);
-        startActivity(Intent.createChooser(i, "Share Stock Scorcher"));
+        try { startActivity(Intent.createChooser(i, t("Stock Scorcher share karo", "Share Stock Scorcher"))); }
+        catch (Exception e) { toast(t("Share nahi hua", "Could not share")); }
     }
 
     // ---------- Roz Learning Reminder (local notification) ----------
