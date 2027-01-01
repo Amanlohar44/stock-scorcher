@@ -28,6 +28,9 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.razorpay.Checkout;
@@ -128,12 +131,24 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
         else { lastBack = now; Toast.makeText(this, "Band karne ke liye phir back dabao", Toast.LENGTH_SHORT).show(); }
     }
 
+    // Edge-to-edge (targetSdk 36): pad root by status/nav bar insets so
+    // header sits below the status bar and bottom nav above system nav.
+    private void applySystemInsets(View v) {
+        ViewCompat.setOnApplyWindowInsetsListener(v, (view, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            return insets;
+        });
+        ViewCompat.requestApplyInsets(v);
+    }
+
     // ---------- Shell: header + content + floating bottom nav ----------
     private void shell(String active) {
         tab = active;
         root = new FrameLayout(this);
         root.setBackgroundColor(BG);
         setContentView(root);
+        applySystemInsets(root);
 
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
@@ -872,6 +887,7 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
         root = new FrameLayout(this);
         root.setBackgroundColor(BG);
         setContentView(root);
+        applySystemInsets(root);
 
         ScrollView sc = new ScrollView(this);
         sc.setFillViewport(true);
@@ -1033,6 +1049,7 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
         root = new FrameLayout(this);
         root.setBackgroundColor(BG);
         setContentView(root);
+        applySystemInsets(root);
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setGravity(Gravity.CENTER);

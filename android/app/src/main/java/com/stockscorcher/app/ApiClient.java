@@ -97,7 +97,7 @@ public class ApiClient {
         if (System.currentTimeMillis() < expiresAt - 60_000L) return token;
 
         String refresh = prefs.getString("refreshToken", null);
-        if (refresh == null) return token;
+        if (refresh == null || refresh.isEmpty()) return token;
         String form = "grant_type=refresh_token&refresh_token=" + URLEncoder.encode(refresh, "UTF-8");
         JSONObject refreshed = postForm("https://securetoken.googleapis.com/v1/token?key=" + FIREBASE_API_KEY, form);
         String newToken = refreshed.optString("id_token", token);
@@ -280,15 +280,24 @@ public class ApiClient {
     }
 
     private void saveSession(JSONObject result) {
+        // accounts:update returns NO idToken/refreshToken/expiresIn.
+        // Only overwrite fields that are actually present, otherwise the
+        // saved token gets wiped and every Firestore read fails.
+        SharedPreferences.Editor e = prefs.edit();
         String idToken = result.optString("idToken", "");
+        if (!idToken.isEmpty()) {
+            e.putString("idToken", idToken);
+            long seconds = result.optLong("expiresIn", 3600);
+            e.putLong("expiresAt", System.currentTimeMillis() + seconds * 1000L);
+        }
         String refreshToken = result.optString("refreshToken", "");
+        if (!refreshToken.isEmpty()) e.putString("refreshToken", refreshToken);
         String uid = result.optString("localId", "");
+        if (!uid.isEmpty()) e.putString("uid", uid);
         String email = result.optString("email", "");
-        String display = result.optString("displayName", "");
-        long seconds = result.optLong("expiresIn", 3600);
-        prefs.edit().putString("idToken", idToken).putString("refreshToken", refreshToken)
-                .putString("uid", uid).putString("email", email).putString("displayName", display)
-                .putLong("expiresAt", System.currentTimeMillis() + seconds * 1000L).apply();
+        if (!email.isEmpty()) e.putString("email", email);
+        if (result.has("displayName")) e.putString("displayName", result.optString("displayName", ""));
+        e.apply();
     }
 
     private static JSONObject str(String value) throws Exception { return new JSONObject().put("stringValue", value == null ? "" : value); }
