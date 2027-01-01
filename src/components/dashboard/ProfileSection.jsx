@@ -14,10 +14,12 @@ import {
 
 import { auth, db } from "../../firebase";
 import { doc, getDoc, setDoc } from "firebase/firestore";
+import { compressImageToDataUrl } from "../../utils/compressImage";
 
 export default function ProfileSection({ user, progress = 0, completedLessons = [], modulesList = [] }) {
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const [profile, setProfile] = useState({
     fullName: "",
@@ -66,27 +68,23 @@ export default function ProfileSection({ user, progress = 0, completedLessons = 
   };
 
   // Handle direct image upload from gallery/device
-  const handleImageUpload = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      if (file.size > 2 * 1024 * 1024) {
-        alert("Image size should be less than 2MB");
-        return;
-      }
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setProfile((prev) => ({
-          ...prev,
-          photoURL: reader.result, // Base64 string for direct preview & saving
-        }));
-      };
-      reader.readAsDataURL(file);
+  const handleImageUpload = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      // Firestore rules cap photoURL size, so compress/resize before save.
+      const photoURL = await compressImageToDataUrl(file);
+      setProfile((prev) => ({ ...prev, photoURL }));
+    } catch (err) {
+      alert(err.message || "Photo could not be processed. Please try another image.");
     }
   };
 
   const saveProfile = async () => {
     try {
       if (!auth.currentUser) return;
+      setSaving(true);
       const uid = auth.currentUser.uid;
 
       await setDoc(doc(db, "users", uid), profile, { merge: true });
@@ -94,7 +92,9 @@ export default function ProfileSection({ user, progress = 0, completedLessons = 
       alert("✅ Profile Updated Successfully");
       setEditing(false);
     } catch (err) {
-      alert(err.message);
+      alert("Profile save nahi ho paya. Dobara try karein.");
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -302,9 +302,10 @@ export default function ProfileSection({ user, progress = 0, completedLessons = 
           {editing && (
             <button
               onClick={saveProfile}
-              className="mt-8 w-full bg-green-500 text-black py-3.5 rounded-2xl font-extrabold text-xs hover:bg-green-400 transition-all shadow-[0_0_20px_rgba(34,197,94,0.25)] flex items-center justify-center gap-2 cursor-pointer active:scale-95"
+              disabled={saving}
+              className="mt-8 w-full bg-green-500 disabled:opacity-50 text-black py-3.5 rounded-2xl font-extrabold text-xs hover:bg-green-400 transition-all shadow-[0_0_20px_rgba(34,197,94,0.25)] flex items-center justify-center gap-2 cursor-pointer active:scale-95"
             >
-              <FaSave /> Save Changes
+              <FaSave /> {saving ? "Saving..." : "Save Changes"}
             </button>
           )}
 

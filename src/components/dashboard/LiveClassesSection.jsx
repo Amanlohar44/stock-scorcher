@@ -12,17 +12,28 @@ export default function LiveClassesSection() {
       try {
         // Admin schedules into "liveClasses"; older sessions live in
         // "liveSessions". Read both so students see every class.
-        const [adminSnapshot, legacySnapshot] = await Promise.all([
+        const results = await Promise.allSettled([
           getDocs(collection(db, "liveClasses")),
           getDocs(collection(db, "liveSessions")),
         ]);
         const byId = new Map();
-        [...legacySnapshot.docs, ...adminSnapshot.docs].forEach((docSnap) => {
-          byId.set(docSnap.id, { id: docSnap.id, ...docSnap.data() });
+        results.forEach((result) => {
+          if (result.status !== "fulfilled") return;
+          result.value.docs.forEach((docSnap) => {
+            byId.set(docSnap.id, { id: docSnap.id, ...docSnap.data() });
+          });
         });
-        const sessions = [...byId.values()].sort((a, b) =>
-          `${a.date || ""} ${a.time || ""}`.localeCompare(`${b.date || ""} ${b.time || ""}`)
-        );
+        const now = new Date();
+        const sessionTime = (x) => {
+          const t = new Date(`${x.date}T${x.time || "00:00"}`).getTime();
+          return Number.isNaN(t) ? Number.MAX_SAFE_INTEGER : t;
+        };
+        const sessions = [...byId.values()].sort((a, b) => {
+          const aPast = sessionTime(a) < now.getTime();
+          const bPast = sessionTime(b) < now.getTime();
+          if (aPast !== bPast) return aPast ? 1 : -1;
+          return aPast ? sessionTime(b) - sessionTime(a) : sessionTime(a) - sessionTime(b);
+        });
         setLiveSessions(sessions);
       } catch (error) {
         console.error("Error fetching live sessions:", error);
@@ -108,9 +119,13 @@ export default function LiveClassesSection() {
                 <span className="w-full bg-zinc-800 text-zinc-400 py-3.5 rounded-2xl font-extrabold text-xs text-center">
                   Session Completed
                 </span>
+              ) : !(session.meetingUrl || session.link) ? (
+                <span className="w-full bg-zinc-800 text-zinc-400 py-3.5 rounded-2xl font-extrabold text-xs text-center">
+                  Join link jald milega
+                </span>
               ) : (
               <a
-                href={session.meetingUrl || session.link || "#"}
+                href={session.meetingUrl || session.link}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full bg-yellow-400 text-black py-3.5 rounded-2xl font-extrabold text-xs hover:bg-yellow-300 transition-all duration-300 text-center flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(250,204,21,0.25)] hover:scale-[1.02] cursor-pointer"

@@ -11,6 +11,8 @@ export default function CertificateSection({ progress = 0 }) {
   const [selectedAnswers, setSelectedAnswers] = useState({});
   const [quizSubmitted, setQuizSubmitted] = useState(false);
   const [score, setScore] = useState(0);
+  const [studentName, setStudentName] = useState("");
+  const [certificateId, setCertificateId] = useState("");
 
   const user = auth.currentUser;
   const isCourseCompleted = progress >= 100;
@@ -25,6 +27,13 @@ export default function CertificateSection({ progress = 0 }) {
         const docSnap = await getDoc(docRef);
         if (docSnap.exists() && docSnap.data().testPassed) {
           setTestPassed(true);
+        }
+        if (docSnap.exists() && docSnap.data().certificateId) {
+          setCertificateId(docSnap.data().certificateId);
+        }
+        const profileSnap = await getDoc(doc(db, "users", user.uid));
+        if (profileSnap.exists()) {
+          setStudentName(profileSnap.data().fullName || profileSnap.data().displayName || "");
         }
       } catch (err) {
         console.error("Error fetching test status:", err);
@@ -193,6 +202,7 @@ export default function CertificateSection({ progress = 0 }) {
                   onClick={() => {
                     const user = auth.currentUser;
                     const name =
+                      studentName ||
                       user?.displayName ||
                       user?.email?.split("@")[0] ||
                       "Student";
@@ -205,6 +215,14 @@ export default function CertificateSection({ progress = 0 }) {
 
                 <div className="flex-1 sm:flex-none">
                   <CertificateButton />
+                  {certificateId && (
+                    <a
+                      href={`/verify-certificate?id=${certificateId}`}
+                      className="block text-center text-[11px] font-bold text-yellow-400 hover:text-yellow-300 mt-2"
+                    >
+                      Certificate ID: {certificateId} — Verify Karo
+                    </a>
+                  )}
                 </div>
               </>
             )}

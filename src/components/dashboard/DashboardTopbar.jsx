@@ -85,7 +85,6 @@ export default function DashboardTopbar({ user, setSidebarOpen, setActive }) {
             className="relative rounded-xl border border-white/10 bg-white/5 p-2.5 text-zinc-300 hover:text-yellow-400 hover:border-yellow-400/40 transition-all duration-300 cursor-pointer shadow-md active:scale-95"
           >
             <FaBell size={17} />
-            <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-yellow-400 animate-pulse"></span>
           </button>
 
           {/* Notification Dropdown Box */}
@@ -93,14 +92,13 @@ export default function DashboardTopbar({ user, setSidebarOpen, setActive }) {
             <div className="absolute right-0 mt-3 w-72 sm:w-80 rounded-2xl bg-[#0a0a0a] border border-yellow-500/30 shadow-2xl p-4 z-50">
               <div className="flex items-center justify-between pb-3 border-b border-white/10">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-yellow-400">Notifications</h3>
-                <span className="text-[10px] text-zinc-400 bg-white/5 px-2 py-0.5 rounded-full">1 New</span>
+                <span className="text-[10px] text-zinc-400 bg-white/5 px-2 py-0.5 rounded-full">Tip</span>
               </div>
 
               <div className="mt-3 space-y-2.5">
                 <div className="p-2.5 rounded-xl bg-yellow-400/5 border border-yellow-400/10 text-left">
-                  <p className="text-xs font-bold text-white">🎉 Welcome to Stock Scorcher!</p>
-                  <p className="text-[11px] text-zinc-400 mt-0.5">Explore your course modules and start learning today.</p>
-                  <span className="text-[9px] text-zinc-500 mt-1 block">Just now</span>
+                  <p className="text-xs font-bold text-white">🎉 Stock Scorcher me swagat hai!</p>
+                  <p className="text-[11px] text-zinc-400 mt-0.5">Apne course modules explore karo aur aaj se seekhna shuru karo.</p>
                 </div>
               </div>
             </div>
