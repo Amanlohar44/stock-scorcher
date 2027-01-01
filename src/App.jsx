@@ -30,6 +30,7 @@ import Community from "./pages/Community";
 import ResearchVault from "./pages/ResearchVault";
 import Blog from "./pages/Blog";
 import FreeTools from "./pages/FreeTools";
+import FreePreview from "./pages/FreePreview";
 import Contact from "./components/Contact";
 import Layout from "./components/Layout";
 import ScrollToHash from "./components/ScrollToHash";
@@ -119,6 +120,7 @@ function WebsiteRoutes() {
         <Route path="/about" element={<About />} />
         <Route path="/blog" element={<Blog />} />
         <Route path="/free-tools" element={<FreeTools />} />
+        <Route path="/free-preview" element={<FreePreview />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/membership" element={<Membership />} />
         
