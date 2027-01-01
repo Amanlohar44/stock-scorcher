@@ -30,7 +30,7 @@ export default function AboutFounder() {
             </h2>
 
             <p className="text-sm sm:text-base lg:text-lg leading-relaxed sm:leading-8 text-zinc-400">
-              Founder of <span className="text-yellow-400 font-bold">Stock Scorcher</span>, dedicated to helping traders master the Stock Market, Swing Trading, Investing, Risk Management, and AI-Powered Trading with practical, real-world strategies.
+              Founder of <span className="text-yellow-400 font-bold">Stock Scorcher</span>, dedicated to teaching stock-market concepts, price action, swing-trading frameworks, and risk management in simple, practical language — education only, with no buy/sell tips or return promises.
             </p>
 
             {/* Stats Grid */}
@@ -38,19 +38,19 @@ export default function AboutFounder() {
 
               <div className="rounded-2xl border border-yellow-500/20 bg-zinc-950/80 p-5 sm:p-6 backdrop-blur-xl shadow-lg">
                 <h3 className="text-2xl sm:text-3xl font-black text-yellow-400">
-                  100+
+                  21
                 </h3>
                 <p className="mt-1 text-xs sm:text-sm font-semibold text-zinc-400">
-                  Active Students
+                  Structured Modules
                 </p>
               </div>
 
               <div className="rounded-2xl border border-yellow-500/20 bg-zinc-950/80 p-5 sm:p-6 backdrop-blur-xl shadow-lg">
                 <h3 className="text-2xl sm:text-3xl font-black text-yellow-400">
-                  AI
+                  12
                 </h3>
                 <p className="mt-1 text-xs sm:text-sm font-semibold text-zinc-400">
-                  Powered Platform
+                  Free Risk Tools
                 </p>
               </div>
 
@@ -59,16 +59,16 @@ export default function AboutFounder() {
                   Live
                 </h3>
                 <p className="mt-1 text-xs sm:text-sm font-semibold text-zinc-400">
-                  Expert Mentorship
+                  Doubt Sessions
                 </p>
               </div>
 
               <div className="rounded-2xl border border-yellow-500/20 bg-zinc-950/80 p-5 sm:p-6 backdrop-blur-xl shadow-lg">
                 <h3 className="text-2xl sm:text-3xl font-black text-yellow-400">
-                  Premium
+                  Hindi +
                 </h3>
                 <p className="mt-1 text-xs sm:text-sm font-semibold text-zinc-400">
-                  Masterclass Courses
+                  English Learning
                 </p>
               </div>
 

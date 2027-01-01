@@ -51,7 +51,7 @@ const ROUTE_META = {
   "/reviews": {
     title: "Student Reviews & Learner Feedback | Stock Scorcher",
     description:
-      "Read verified learner reviews and student feedback on Stock Scorcher's Price Action courses, risk management modules, and AI market scanners.",
+      "Read learner reviews and student feedback on Stock Scorcher's Price Action courses, risk management modules, and AI market scanners.",
     keywords:
       "Stock Scorcher Reviews, Aman Lohar Course Review, Trading Course Feedback India",
   },
@@ -141,7 +141,7 @@ const ORG_SCHEMA = {
     addressCountry: "IN",
   },
   email: "stockscorcher@gmail.com",
-  sameAs: ["https://www.instagram.com/stockscorcher"],
+  sameAs: ["https://www.instagram.com/stockscorcher2027", "https://youtube.com/@stockscorcherofficial"],
 };
 
 const WEBSITE_SCHEMA = {
