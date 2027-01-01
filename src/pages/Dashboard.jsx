@@ -16,6 +16,7 @@ import DashboardStats from "../components/dashboard/DashboardStats";
 import CoursePlayer from "../components/CoursePlayer";
 import LessonNotes from "../components/dashboard/LessonNotes";
 import AllNotesSection from "../components/dashboard/AllNotesSection";
+import ModuleQuiz from "../components/dashboard/ModuleQuiz";
 
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -31,6 +32,7 @@ export default function Dashboard() {
   const [progress, setProgress] = useState(0);
   const [lastLesson, setLastLesson] = useState(0);
   const [completedLessons, setCompletedLessons] = useState([]);
+  const [quizResults, setQuizResults] = useState({});
   const [active, setActive] = useState("dashboard");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   
@@ -78,6 +80,9 @@ export default function Dashboard() {
           const data = progressSnap.data();
           setLastLesson(Number.isInteger(data.currentLesson) ? data.currentLesson : 0);
           fetchedCompleted = Array.isArray(data.completedLessons) ? data.completedLessons : [];
+          setQuizResults(
+            data.quizResults && typeof data.quizResults === "object" ? data.quizResults : {}
+          );
         }
 
         if (isAdmin) {
@@ -197,6 +202,19 @@ export default function Dashboard() {
     } catch (error) {
       console.error("Error updating progress:", error);
     }
+  };
+
+  // Revision quiz ka result progress doc me hi save hota hai (quizResults map,
+  // module ki firebaseId key). Quiz sirf revision hai — progress/certificate
+  // is par nirbhar nahi hai.
+  const handleSaveQuizResult = async (moduleKey, result) => {
+    if (!user || !moduleKey) return;
+    setQuizResults((prev) => ({ ...prev, [moduleKey]: result }));
+    await setDoc(
+      doc(db, "progress", user.uid),
+      { quizResults: { [moduleKey]: result }, updatedAt: new Date() },
+      { merge: true }
+    );
   };
 
   if (loading) {
@@ -319,11 +337,18 @@ export default function Dashboard() {
                                   <span className="px-3 py-1 rounded-full bg-yellow-400/10 text-yellow-400 text-xs font-extrabold uppercase tracking-wider">
                                     Day {Number(mod.day) || idx + 1}
                                   </span>
-                                  {completedLessons.includes(idx) && (
-                                    <span className="text-green-400 text-xs font-bold bg-green-500/10 px-2.5 py-1 rounded-full">
-                                      Completed ✓
-                                    </span>
-                                  )}
+                                  <span className="flex items-center gap-1.5">
+                                    {quizResults[mod.firebaseId] && (
+                                      <span className="text-yellow-300 text-xs font-bold bg-yellow-400/10 px-2.5 py-1 rounded-full">
+                                        📝 Quiz {quizResults[mod.firebaseId].bestPercent ?? quizResults[mod.firebaseId].percent ?? 0}%
+                                      </span>
+                                    )}
+                                    {completedLessons.includes(idx) && (
+                                      <span className="text-green-400 text-xs font-bold bg-green-500/10 px-2.5 py-1 rounded-full">
+                                        Completed ✓
+                                      </span>
+                                    )}
+                                  </span>
                                 </div>
                                 <h3 className="text-lg font-bold text-white group-hover:text-yellow-400 transition-colors">
                                   {mod.title || mod.name || `Day ${idx + 1} Masterclass`}
@@ -428,6 +453,15 @@ export default function Dashboard() {
                             )}
                           </div>
                         </div>
+
+                        <ModuleQuiz
+                          key={selectedDay.firebaseId || selectedDay.id}
+                          moduleData={selectedDay}
+                          savedResult={quizResults[selectedDay.firebaseId]}
+                          onSave={(result) =>
+                            handleSaveQuizResult(selectedDay.firebaseId, result)
+                          }
+                        />
                       </div>
                     )}
 
