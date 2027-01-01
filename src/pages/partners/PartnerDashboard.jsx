@@ -13,6 +13,8 @@ export default function PartnerDashboard() {
   const [withdrawAmount, setWithdrawAmount] = useState("");
   const [withdrawMsg, setWithdrawMsg] = useState("");
   const [withdrawing, setWithdrawing] = useState(false);
+  const [withdrawals, setWithdrawals] = useState([]);
+  const [withdrawalsError, setWithdrawalsError] = useState("");
 
   useEffect(() => {
     const auth = getAuth();
@@ -29,6 +31,15 @@ export default function PartnerDashboard() {
         );
         if (res.data?.exists) {
           setPartner(res.data.data);
+          try {
+            const wRes = await axios.get(
+              `${PARTNER_API_BASE_URL}/api/partners/withdrawals`,
+              { headers: { Authorization: `Bearer ${token}` } }
+            );
+            setWithdrawals(Array.isArray(wRes.data) ? wRes.data : []);
+          } catch {
+            setWithdrawalsError("Withdrawal history load nahi ho payi. Page refresh karein.");
+          }
         } else {
           setPartner(null);
         }
@@ -115,6 +126,10 @@ export default function PartnerDashboard() {
       setWithdrawMsg("Sahi amount daalein.");
       return;
     }
+    if (amount < 500) {
+      setWithdrawMsg("Minimum withdrawal amount ₹500 hai.");
+      return;
+    }
     if (amount > (partner.walletBalance || 0)) {
       setWithdrawMsg("Amount wallet balance se zyada hai.");
       return;
@@ -129,6 +144,16 @@ export default function PartnerDashboard() {
         { headers: { Authorization: `Bearer ${token}` } }
       );
       setPartner((p) => ({ ...p, walletBalance: (p.walletBalance || 0) - amount }));
+      setWithdrawals((prev) => [
+        {
+          id: `local-${Date.now()}`,
+          amount,
+          status: "pending",
+          requestedAt: new Date().toISOString(),
+          payoutDetails: partner.payoutDetails,
+        },
+        ...prev,
+      ]);
       setWithdrawAmount("");
       setWithdrawMsg("Withdrawal request bhej di gayi hai. Status: pending.");
     } catch (err) {
@@ -222,6 +247,10 @@ export default function PartnerDashboard() {
               Withdraw Commission
             </h2>
             <p className="text-xs text-zinc-500">
+              Minimum withdrawal ₹500 hai. Request ke baad admin approve karke
+              payout bhejega; reject hone par amount wallet me wapas aa jayega.
+            </p>
+            <p className="text-xs text-zinc-500">
               Payout UPI par bheja jayega:{" "}
               <span className="font-mono text-zinc-300">
                 {partner.payoutDetails?.upiId || "—"}
@@ -230,7 +259,7 @@ export default function PartnerDashboard() {
             <form onSubmit={handleWithdraw} className="flex flex-col sm:flex-row gap-3">
               <input
                 type="number"
-                min="1"
+                min="500"
                 value={withdrawAmount}
                 onChange={(e) => setWithdrawAmount(e.target.value)}
                 placeholder="Amount (₹)"
@@ -246,6 +275,63 @@ export default function PartnerDashboard() {
             </form>
             {withdrawMsg && (
               <p className="text-xs font-bold text-zinc-300">{withdrawMsg}</p>
+            )}
+          </div>
+        )}
+
+        {isApproved && (
+          <div className="bg-zinc-950 border border-white/10 rounded-[2rem] p-6 sm:p-8 space-y-4">
+            <h2 className="font-black uppercase tracking-wider text-sm">
+              Withdrawal History
+            </h2>
+            {withdrawalsError && (
+              <p className="text-xs font-bold text-red-400">{withdrawalsError}</p>
+            )}
+            {withdrawals.length === 0 && !withdrawalsError ? (
+              <p className="text-xs text-zinc-500">
+                Abhi tak koi withdrawal request nahi hai. Wallet me ₹500 ya
+                zyada hote hi upar se request bhej sakte hain.
+              </p>
+            ) : (
+              <div className="space-y-3">
+                {withdrawals.map((w) => {
+                  const status = String(w.status || "pending").toLowerCase();
+                  const date = w.requestedAt
+                    ? new Date(w.requestedAt).toLocaleDateString("en-IN", {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                      })
+                    : "—";
+                  return (
+                    <div
+                      key={w.id}
+                      className="flex items-center justify-between gap-3 bg-black border border-white/10 rounded-2xl px-4 py-3"
+                    >
+                      <div>
+                        <div className="font-black text-amber-400">
+                          ₹{(Number(w.amount) || 0).toLocaleString()}
+                        </div>
+                        <div className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">
+                          {date}
+                          {w.payoutDetails?.upiId ? ` • ${w.payoutDetails.upiId}` : ""}
+                        </div>
+                      </div>
+                      <span
+                        className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider border ${
+                          status === "paid"
+                            ? "bg-green-500/10 text-green-400 border-green-500/30"
+                            : status === "rejected"
+                              ? "bg-red-500/10 text-red-400 border-red-500/30"
+                              : "bg-orange-500/10 text-orange-400 border-orange-500/30"
+                        }`}
+                      >
+                        {status}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
             )}
           </div>
         )}
