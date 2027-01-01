@@ -64,7 +64,7 @@ export default function MemberTopbar({ toggleSidebar }) {
             Stock Scorcher <span className="text-yellow-400">Portal</span>
           </h2>
           <p className="hidden text-[10px] sm:text-xs text-zinc-400 uppercase tracking-widest font-semibold sm:block">
-            AI Trading & Masterclass
+            Stock Market Education
           </p>
         </div>
       </div>
@@ -85,14 +85,14 @@ export default function MemberTopbar({ toggleSidebar }) {
           </button>
         )}
 
-        {/* Pro Dashboard Link */}
+        {/* Member Dashboard Link */}
         {!isDashboard && (
           <button
             onClick={() => navigate("/member-dashboard")}
             className="hidden sm:flex items-center gap-2 rounded-xl border border-yellow-500/20 px-3.5 py-2 text-xs font-bold text-yellow-400 transition hover:bg-yellow-400/10 cursor-pointer"
           >
             <FaTachometerAlt />
-            Pro Dashboard
+            Member Dashboard
           </button>
         )}
 
@@ -134,7 +134,7 @@ export default function MemberTopbar({ toggleSidebar }) {
                 className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-zinc-300 hover:bg-yellow-400/10 hover:text-yellow-400 transition cursor-pointer text-left"
               >
                 <FaTachometerAlt className="text-yellow-400 text-sm" />
-                Pro Dashboard
+                Member Dashboard
               </button>
 
               <button

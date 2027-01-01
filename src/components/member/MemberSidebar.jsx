@@ -21,7 +21,7 @@ export default function MemberSidebar({ open, setOpen }) {
 
   const menuItems = [
     {
-      name: "Elite Dashboard",
+      name: "Member Dashboard",
       icon: <FaCrown />,
       path: "/member-dashboard",
     },
@@ -36,12 +36,12 @@ export default function MemberSidebar({ open, setOpen }) {
       path: "/stock-analysis",
     },
     {
-      name: "Elite Stock Scanner",
+      name: "Stock Scanner (Demo)",
       icon: <FaFilter />,
       path: "/stock-scanner",
     },
     {
-      name: "AI Analysis",
+      name: "Stock Analysis",
       icon: <FaRobot />,
       path: "/stock-analysis#ai-analysis",
     },
@@ -61,7 +61,7 @@ export default function MemberSidebar({ open, setOpen }) {
       path: "/watchlist",
     },
     {
-      name: "Pro Masterclass",
+      name: "Courses",
       icon: <FaGraduationCap />,
       path: "/courses",
     },
@@ -125,7 +125,7 @@ export default function MemberSidebar({ open, setOpen }) {
               Stock Scorcher
             </h2>
             <p className="mt-2 text-xs tracking-[0.25em] text-gray-500">
-              ELITE MEMBER
+              MEMBER AREA
             </p>
           </button>
 
@@ -184,10 +184,10 @@ export default function MemberSidebar({ open, setOpen }) {
 
         <div className="mt-4 rounded-2xl border border-yellow-500/20 bg-gradient-to-br from-yellow-400/10 to-transparent p-4">
           <p className="font-bold text-yellow-400 text-xs sm:text-sm">
-            Elite Terminal 👑
+            Seekhne ke Tools
           </p>
           <p className="mt-1 text-xs leading-5 text-gray-400">
-            Full access to structured trading scanners and study tools.
+            Course, watchlist, paper trading aur study tools ek jagah.
           </p>
         </div>
 
