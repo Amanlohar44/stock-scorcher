@@ -111,7 +111,7 @@ export default function About() {
               >
                 {[
                   { val: "21", label: "Structured Modules" },
-                  { val: "12+", label: "Free Trading Tools" },
+                  { val: "Free", label: "Trading Tools" },
                   { val: "Live", label: "Doubt Sessions" },
                   { val: "0", label: "Tips or Return Promises" }
                 ].map((stat, idx) => (

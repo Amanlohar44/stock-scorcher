@@ -207,7 +207,7 @@ export default function Home() {
                 </h2>
 
                 <p className="text-zinc-400 text-sm sm:text-base font-medium leading-relaxed">
-                  Access 12 free pro tools — Position Size, NSE &amp; F&amp;O Brokerage Calculator, Stock Average, Pivot &amp; Fibonacci Finder, Auto-Saved Trade Journal, Live Market Sessions &amp; Candlestick Cheat Sheets.
+                  Access free pro tools — Position Size, NSE &amp; F&amp;O Brokerage Calculator, Stock Average, Pivot &amp; Fibonacci Finder, Auto-Saved Trade Journal, Live Market Sessions &amp; Candlestick Cheat Sheets.
                 </p>
               </div>
 
