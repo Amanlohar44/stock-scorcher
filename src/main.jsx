@@ -6,8 +6,11 @@ import { registerSW } from "virtual:pwa-register";
 import App from "./App";
 import "./index.css";
 
-registerSW({
+const updateSW = registerSW({
   immediate: true,
+  onNeedRefresh() {
+    updateSW(true);
+  },
 });
 
 ReactDOM.createRoot(document.getElementById("root")).render(

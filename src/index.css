@@ -5,6 +5,8 @@ html {
 html,
 body {
   overflow-x: clip;
+  background: #030303;
+  color: #ffffff;
 }
 @keyframes ticker {
   from {

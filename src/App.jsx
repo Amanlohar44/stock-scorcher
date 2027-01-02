@@ -40,6 +40,7 @@ import RouteSEO from "./components/RouteSEO";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AdminRoute from "./components/AdminRoute";
 import PremiumRoute from "./components/Protected/PremiumRoute";
+import ErrorBoundary from "./components/ErrorBoundary";
 const AiAssistant = lazy(() => import("./pages/AiAssistant"));
 const Faq = lazy(() => import("./components/Faq"));
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
@@ -318,7 +319,7 @@ function AppContent() {
       <ScrollToHash />
       <ReferralTracker />
 
-      <Suspense fallback={<div style={{minHeight:"60vh",display:"grid",placeItems:"center"}}>Loading…</div>}>{isAdminRoute ? <AdminRoutes /> : <WebsiteRoutes />}</Suspense>
+      <ErrorBoundary><Suspense fallback={<div style={{minHeight:"60vh",display:"grid",placeItems:"center",background:"#030303",color:"#fff"}}>Loading…</div>}>{isAdminRoute ? <AdminRoutes /> : <WebsiteRoutes />}</Suspense></ErrorBoundary>
     </>
   );
 }
