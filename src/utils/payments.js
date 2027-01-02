@@ -63,3 +63,20 @@ export function validateCoupon(coupon, price) {
   }
   return null;
 }
+
+// Coupon preview backend se hota hai (exact code match), taaki signed-in
+// user Firestore se saare coupon codes list na kar sake. Final price
+// hamesha backend /create-order hi tay karta hai.
+export async function fetchCouponByCode(code, apiBaseUrl) {
+  const clean = String(code || "").trim().toUpperCase();
+  if (!clean) return null;
+  const res = await fetch(`${apiBaseUrl}/api/coupons/validate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ code: clean }),
+  });
+  if (res.status === 404) return null;
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || "Error verifying coupon");
+  return data.coupon || null;
+}
