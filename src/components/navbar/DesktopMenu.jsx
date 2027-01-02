@@ -36,10 +36,11 @@ export default function DesktopMenu() {
 
   return (
     <>
-      <nav className="hidden lg:flex items-center gap-5 xl:gap-7 text-xs font-bold uppercase tracking-wider">
+      <nav className="hidden lg:flex items-center gap-4 xl:gap-6 text-xs font-bold uppercase tracking-wider">
         <Link to="/" className={`transition-colors hover:text-yellow-400 ${isActive("/") ? "text-yellow-400 font-black" : "text-zinc-300"}`}>Home</Link>
         <Link to="/courses" className={`transition-colors hover:text-yellow-400 ${isActive("/courses") ? "text-yellow-400 font-black" : "text-zinc-300"}`}>Courses</Link>
         <Link to="/free-tools" className={`inline-flex items-center gap-1.5 transition-colors hover:text-yellow-400 ${isActive("/free-tools") ? "text-yellow-400 font-black" : "text-zinc-300"}`}>Free Tools <span className="rounded-full bg-yellow-400 px-1.5 py-0.5 text-[9px] font-black text-black leading-none">FREE</span></Link>
+        <Link to="/store" className={`inline-flex items-center gap-1.5 transition-colors hover:text-yellow-400 ${isActive("/store") ? "text-yellow-400 font-black" : "text-zinc-300"}`}>Digital Store <span className="rounded-full bg-yellow-400 px-1.5 py-0.5 text-[9px] font-black text-black leading-none">₹99</span></Link>
         <Link to="/reviews" className={`transition-colors hover:text-yellow-400 ${isActive("/reviews") ? "text-yellow-400 font-black" : "text-zinc-300"}`}>Reviews ⭐</Link>
         <Link to="/blog" className={`transition-colors hover:text-yellow-400 ${isActive("/blog") ? "text-yellow-400 font-black" : "text-zinc-300"}`}>Blog</Link>
         <Link to="/membership" className={`transition-colors hover:text-yellow-400 ${isActive("/membership") ? "text-yellow-400 font-black" : "text-zinc-300"}`}>Pro Membership</Link>
