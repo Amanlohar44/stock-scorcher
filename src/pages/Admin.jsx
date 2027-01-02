@@ -56,6 +56,7 @@ export default function Admin() {
   const [freeClassRequests, setFreeClassRequests] = useState([]);
   const [freeClassError, setFreeClassError] = useState("");
   const [freeClassActionId, setFreeClassActionId] = useState(null);
+  const [adminDataErrors, setAdminDataErrors] = useState([]);
   const [totalRevenue, setTotalRevenue] = useState(0);
   // In-page confirmation modal: native confirm auto-dismiss ho sakta hai,
   // isliye approve/delete jaise action yahi se confirm hote hain.
@@ -153,72 +154,95 @@ export default function Admin() {
   }, []);
 
   const loadDashboard = async () => {
-    try {
-      const moduleSnapshot = await getDocs(collection(db, "modules"));
-      const moduleData = moduleSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+    // Har section independent load hota hai: ek collection permission/network
+    // se fail ho to baaki students/modules/blogs blank nahi honge, aur error
+    // screen par dikhega (pehle ek hi try/catch tha, purchases fail hote hi
+    // coupons/liveClasses/blogs/backend sab ruk jate the aur admin 0 dikhata tha).
+    const errors = [];
+    const loadSection = async (label, fn) => {
+      try {
+        await fn();
+      } catch (err) {
+        console.error(label, err);
+        errors.push(`${label}: ${err?.code || err?.message || "load failed"}`);
+      }
+    };
+    const docsOf = (snap) => snap.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+    const blogTime = (b) => {
+      const raw = b?.createdAt;
+      if (typeof raw?.toMillis === "function") return raw.toMillis();
+      if (typeof raw?.seconds === "number") return raw.seconds * 1000;
+      const parsed = raw ? new Date(raw).getTime() : 0;
+      return Number.isNaN(parsed) ? 0 : parsed;
+    };
+
+    await loadSection("Modules", async () => {
+      const moduleData = docsOf(await getDocs(collection(db, "modules")));
       moduleData.sort((a, b) => { const dayA = Number(a.day) || Number.MAX_SAFE_INTEGER; const dayB = Number(b.day) || Number.MAX_SAFE_INTEGER; if (dayA !== dayB) return dayA - dayB; return String(a.title || "").localeCompare(String(b.title || "")); });
       setModules(moduleData);
+    });
 
-      const purchaseSnapshot = await getDocs(collection(db, "purchases"));
-      const purchaseData = purchaseSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+    await loadSection("Students/Purchases", async () => {
+      const purchaseData = docsOf(await getDocs(collection(db, "purchases")));
       setStudents(purchaseData);
-
       // Only completed payments count as revenue; pending orders are excluded.
       const revenue = purchaseData
         .filter(isPaidPurchase)
         .reduce((sum, item) => sum + getPurchaseAmount(item), 0);
       setTotalRevenue(revenue);
+    });
 
-      const couponSnapshot = await getDocs(collection(db, "coupons"));
-      setCoupons(couponSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })));
+    await loadSection("Coupons", async () => {
+      setCoupons(docsOf(await getDocs(collection(db, "coupons"))));
+    });
 
-      const liveSnapshot = await getDocs(collection(db, "liveClasses"));
-      const liveData = liveSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+    await loadSection("Live Classes", async () => {
+      const liveData = docsOf(await getDocs(collection(db, "liveClasses")));
       liveData.sort((a, b) => `${a.date || ""} ${a.time || ""}`.localeCompare(`${b.date || ""} ${b.time || ""}`));
       setLiveClasses(liveData);
+    });
 
-      const blogSnapshot = await getDocs(collection(db, "blogs"));
-      // Sort blogs newest first
-      const sortedBlogs = blogSnapshot.docs
-        .map((doc) => ({ id: doc.id, ...doc.data() }))
-        .sort((a, b) => b.createdAt?.toMillis() - a.createdAt?.toMillis());
+    await loadSection("Blogs", async () => {
+      const sortedBlogs = docsOf(await getDocs(collection(db, "blogs")))
+        .sort((a, b) => blogTime(b) - blogTime(a));
       setBlogs(sortedBlogs);
+    });
 
-      try {
-        const token = await auth.currentUser.getIdToken();
-        const res = await axios.get(`${API_BASE_URL}/api/admin/partners`, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
+    // Backend sections bhi alag-alag: partners fail ho to free-class requests
+    // phir bhi load hongi.
+    let token = null;
+    await loadSection("Backend login token", async () => {
+      token = await auth.currentUser.getIdToken();
+    });
+    if (token) {
+      const authHeaders = { headers: { Authorization: `Bearer ${token}` } };
+      await loadSection("Partners", async () => {
+        const res = await axios.get(`${API_BASE_URL}/api/admin/partners`, authHeaders);
         setPartners(Array.isArray(res.data) ? res.data : []);
         setPartnersError("");
-        try {
-          const wRes = await axios.get(`${API_BASE_URL}/api/admin/withdrawals`, {
-            headers: { Authorization: `Bearer ${token}` }
-          });
-          setWithdrawals(Array.isArray(wRes.data) ? wRes.data : []);
-          setWithdrawalsError("");
-        } catch (wErr) {
-          console.error(wErr);
-          setWithdrawalsError("Withdrawal requests load nahi ho payi. Backend connection check karein aur page refresh karein.");
-        }
-        try {
-          const fcRes = await axios.get(`${API_BASE_URL}/api/admin/free-class-requests`, {
-            headers: { Authorization: `Bearer ${token}` }
-          });
-          setFreeClassRequests(Array.isArray(fcRes.data) ? fcRes.data : []);
-          setFreeClassError("");
-        } catch (fcErr) {
-          console.error(fcErr);
-          setFreeClassError("Free class requests load nahi ho payi. Backend connection check karein aur page refresh karein.");
-        }
-      } catch (e) {
-        console.error(e);
-        setPartnersError("Partner data load nahi ho paya. Backend connection check karein aur page refresh karein.");
-      }
-
-    } catch (err) {
-      console.error(err);
+      });
+      await loadSection("Withdrawals", async () => {
+        const wRes = await axios.get(`${API_BASE_URL}/api/admin/withdrawals`, authHeaders);
+        setWithdrawals(Array.isArray(wRes.data) ? wRes.data : []);
+        setWithdrawalsError("");
+      });
+      await loadSection("Free Class Requests", async () => {
+        const fcRes = await axios.get(`${API_BASE_URL}/api/admin/free-class-requests`, authHeaders);
+        setFreeClassRequests(Array.isArray(fcRes.data) ? fcRes.data : []);
+        setFreeClassError("");
+      });
     }
+
+    if (errors.some((e) => e.startsWith("Partners"))) {
+      setPartnersError("Partner data load nahi ho paya. Backend connection check karein aur page refresh karein.");
+    }
+    if (errors.some((e) => e.startsWith("Withdrawals"))) {
+      setWithdrawalsError("Withdrawal requests load nahi ho payi. Backend connection check karein aur page refresh karein.");
+    }
+    if (errors.some((e) => e.startsWith("Free Class Requests"))) {
+      setFreeClassError("Free class requests load nahi ho payi. Backend connection check karein aur page refresh karein.");
+    }
+    setAdminDataErrors(errors);
   };
 
   const handlePartnerUpdate = async (partnerDocId, newStatus, newPercent) => {
@@ -600,6 +624,19 @@ export default function Admin() {
         <AdminTopbar user={auth.currentUser} handleLogout={handleLogout} mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} />
 
         <div className="p-4 md:p-6 lg:p-8">
+          {adminDataErrors.length > 0 && (
+            <div className="mb-6 bg-red-500/10 border border-red-500/40 text-red-300 text-xs font-bold rounded-2xl p-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <span>⚠️ Kuch admin data load nahi hua — data delete nahi hai, permission/connection issue hai:</span>
+                <button onClick={loadDashboard} className="bg-red-500 text-white px-4 py-2 rounded-xl font-black uppercase tracking-wider hover:bg-red-400 transition-colors cursor-pointer">
+                  Dobara Load Karo
+                </button>
+              </div>
+              <ul className="mt-2 list-disc pl-5 font-normal">
+                {adminDataErrors.map((e) => <li key={e}>{e}</li>)}
+              </ul>
+            </div>
+          )}
           {active === "dashboard" && (
             <>
               <div className="mb-6 flex justify-between items-center bg-zinc-950 border border-yellow-500/30 p-4 rounded-2xl shadow-lg">
