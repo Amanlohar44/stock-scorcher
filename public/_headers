@@ -6,3 +6,11 @@
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   Cross-Origin-Opener-Policy: same-origin-allow-popups
   Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' https://checkout.razorpay.com https://pagead2.googlesyndication.com https://s3.tradingview.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://stock-scorcher-backend.onrender.com https://checkout.razorpay.com https://api.razorpay.com https://finnhub.io https://api.twelvedata.com https://generativelanguage.googleapis.com https://api.emailjs.com wss://*.firebaseio.com; frame-src https://checkout.razorpay.com https://api.razorpay.com https://www.youtube.com https://www.tradingview.com https://*.firebaseapp.com; worker-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+
+/sitemap.xml
+  Content-Type: application/xml; charset=utf-8
+  Cache-Control: public, max-age=3600
+
+/robots.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=3600
