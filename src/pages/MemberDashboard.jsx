@@ -686,7 +686,7 @@ export default function MemberDashboard() {
                         <p><span className="text-zinc-500">Jagah:</span> <strong>{[userData.city, userData.state].filter(Boolean).join(", ")}</strong></p>
                       )}
                     </div>
-                    <button onClick={() => navigate("/member-profile")}
+                    <button onClick={() => navigate("/profile")}
                       className="mt-5 px-5 py-2.5 bg-zinc-800 text-white rounded-xl font-bold text-sm hover:bg-zinc-700">
                       Profile Edit Karo
                     </button>
