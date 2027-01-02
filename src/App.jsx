@@ -19,7 +19,7 @@ const PaymentSuccess = lazy(() => import("./pages/PaymentSuccess"));
 const VerifyCertificate = lazy(() => import("./pages/VerifyCertificate"));
 const Membership = lazy(() => import("./pages/Membership"));
 const MemberDashboard = lazy(() => import("./pages/MemberDashboard"));
-const MemberProfile = lazy(() => import("./pages/MemberProfile"));
+const UserProfile = lazy(() => import("./pages/UserProfile"));
 const StockAnalysis = lazy(() => import("./pages/StockAnalysis"));
 const PaperTrading = lazy(() => import("./pages/PaperTrading"));
 const Portfolio = lazy(() => import("./pages/Portfolio"));
@@ -212,12 +212,29 @@ function WebsiteRoutes() {
           }
         />
 
+        {/* Ek hi user profile har registered student ke liye */}
+        <Route
+          path="/profile"
+          element={
+            <ProtectedRoute>
+              <UserProfile />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/settings"
+          element={
+            <ProtectedRoute>
+              <UserProfile />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="/member-profile"
           element={
-            <PremiumRoute>
-              <MemberProfile />
-            </PremiumRoute>
+            <ProtectedRoute>
+              <UserProfile />
+            </ProtectedRoute>
           }
         />
 
