@@ -36,6 +36,7 @@ const Calculators = lazy(() => import("./pages/Calculators"));
 const DigitalStore = lazy(() => import("./pages/DigitalStore"));
 const Contact = lazy(() => import("./components/Contact"));
 import Layout from "./components/Layout";
+import ThemeToggle from "./components/ThemeToggle";
 import ScrollToHash from "./components/ScrollToHash";
 import RouteSEO from "./components/RouteSEO";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -323,6 +324,7 @@ function AppContent() {
   return (
     <>
       <RouteSEO />
+      <ThemeToggle variant="floating" />
       <ScrollToHash />
       <ReferralTracker />
 
