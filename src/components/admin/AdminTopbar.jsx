@@ -1,4 +1,5 @@
-import { FaBell, FaUserCircle, FaBars } from "react-icons/fa";
+import { FaBell, FaBars } from "react-icons/fa";
+import ProfileMenu from "../ProfileMenu";
 
 export default function AdminTopbar({
   user,
@@ -39,16 +40,11 @@ export default function AdminTopbar({
           <FaBell size={16} />
         </button>
 
-        <div className="hidden lg:flex items-center gap-3 border-l border-white/10 pl-4">
-          <FaUserCircle className="text-3xl text-yellow-400" />
-          <div>
-            <h2 className="font-bold text-xs uppercase tracking-wider text-white">
-              {user?.displayName || user?.email?.split("@")[0]}
-            </h2>
-            <p className="text-[10px] text-zinc-400 uppercase tracking-widest font-semibold">
-              Administrator
-            </p>
-          </div>
+        <div className="flex items-center gap-3 border-l border-white/10 pl-4">
+          <ProfileMenu showName />
+          <p className="hidden text-[10px] text-zinc-400 uppercase tracking-widest font-semibold lg:block">
+            Administrator
+          </p>
         </div>
 
         <button
