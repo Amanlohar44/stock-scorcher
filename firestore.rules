@@ -137,8 +137,10 @@ service cloud.firestore {
         || (isOwner(uid)
             && request.resource.data.keys().hasOnly(
                  ["uid", "displayName", "fullName", "email", "role",
-                  "isPremium", "createdAt", "phone", "country", "state",
-                  "city", "photoURL", "watchlist", "paperTrading"])
+                  "isPremium", "createdAt", "phone", "whatsapp", "country",
+                  "state", "city", "bio", "language", "experienceLevel",
+                  "learningGoal", "instagram", "notifications", "updatedAt",
+                  "photoURL", "watchlist", "paperTrading"])
             && request.resource.data.get("uid", uid) == uid
             && ownEmail(request.resource.data.get("email", request.auth.token.email))
             && request.resource.data.get("role", "student") == "student"
@@ -146,8 +148,14 @@ service cloud.firestore {
       allow update: if isAdmin()
         || (isOwner(uid)
             && changedKeys().hasOnly(
-                 ["displayName", "fullName", "phone", "country", "state",
-                  "city", "photoURL", "watchlist", "paperTrading"])
+                 ["displayName", "fullName", "phone", "whatsapp", "country",
+                  "state", "city", "bio", "language", "experienceLevel",
+                  "learningGoal", "instagram", "notifications", "updatedAt",
+                  "photoURL", "watchlist", "paperTrading"])
+            && (!changedKeys().hasAny(["bio"])
+                || request.resource.data.get("bio", "").size() <= 300)
+            && (!changedKeys().hasAny(["notifications"])
+                || request.resource.data.get("notifications", {}) is map)
             && (!changedKeys().hasAny(["photoURL"])
                 || request.resource.data.get("photoURL", "").size() < 900000));
       allow delete: if isAdmin();
