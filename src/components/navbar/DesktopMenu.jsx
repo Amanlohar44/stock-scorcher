@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { LayoutDashboard, LogOut, Crown, GraduationCap, ArrowRight, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import ThemeToggle from "../ThemeToggle";
 
 export default function DesktopMenu() {
   const location = useLocation();
@@ -48,6 +49,8 @@ export default function DesktopMenu() {
         <Link to="/faq" className={`transition-colors hover:text-yellow-400 ${isActive("/faq") ? "text-yellow-400 font-black" : "text-zinc-300"}`}>FAQ</Link>
         <Link to="/about" className={`transition-colors hover:text-yellow-400 ${isActive("/about") ? "text-yellow-400 font-black" : "text-zinc-300"}`}>About Us</Link>
         <Link to="/contact" className={`transition-colors hover:text-yellow-400 ${isActive("/contact") ? "text-yellow-400 font-black" : "text-zinc-300"}`}>Contact</Link>
+
+        <ThemeToggle />
 
         {/* Conditional Auth Button / Dashboard */}
         {isLoggedIn ? (

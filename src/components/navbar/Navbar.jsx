@@ -6,6 +6,7 @@ import Logo from "./Logo";
 import DesktopMenu from "./DesktopMenu";
 import MobileMenu from "./MobileMenu";
 import ErrorBoundary from "../ErrorBoundary";
+import ThemeToggle from "../ThemeToggle";
 
 export default function Navbar() {
   const navigate = useNavigate();
@@ -72,6 +73,8 @@ export default function Navbar() {
                 Dashboard
               </button>
             )}
+
+            <ThemeToggle />
 
             <button
               onClick={() => setOpen(true)}
