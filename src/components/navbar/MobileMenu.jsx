@@ -17,7 +17,9 @@ import {
   Crown,
   GraduationCap,
   ShoppingBag,
-  ArrowRight
+  ArrowRight,
+  UserRound,
+  Settings
 } from "lucide-react";
 
 export default function MobileMenu({ open, setOpen }) {
@@ -129,6 +131,9 @@ export default function MobileMenu({ open, setOpen }) {
                   </Link>
                   <Link to="/contact" onClick={closeMenu} className="flex items-center gap-3 rounded-xl p-3 text-zinc-300 hover:bg-yellow-400/10 hover:text-yellow-400 transition-all">
                     <PhoneCall size={18} className="text-yellow-400" /> Contact Us
+                  </Link>
+                  <Link to="/profile" onClick={closeMenu} className="flex items-center gap-3 rounded-xl border border-yellow-500/20 bg-yellow-400/10 p-3 text-yellow-400 transition-all">
+                    <UserRound size={18} /> My Profile & Settings <Settings size={15} className="ml-auto" />
                   </Link>
                 </div>
               </div>

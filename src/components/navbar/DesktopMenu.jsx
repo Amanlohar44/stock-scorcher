@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { LayoutDashboard, LogOut, Crown, GraduationCap, ArrowRight, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import ThemeToggle from "../ThemeToggle";
+import ProfileMenu from "../ProfileMenu";
 
 export default function DesktopMenu() {
   const location = useLocation();
@@ -51,6 +52,7 @@ export default function DesktopMenu() {
         <Link to="/contact" className={`transition-colors hover:text-yellow-400 ${isActive("/contact") ? "text-yellow-400 font-black" : "text-zinc-300"}`}>Contact</Link>
 
         <ThemeToggle />
+        <ProfileMenu showName />
 
         {/* Conditional Auth Button / Dashboard */}
         {isLoggedIn ? (
@@ -60,13 +62,6 @@ export default function DesktopMenu() {
               className="flex items-center gap-1.5 rounded-xl bg-yellow-400 px-4 py-2.5 text-xs font-black text-black transition-all hover:bg-yellow-300 shadow-[0_0_20px_rgba(250,204,21,0.3)] uppercase tracking-wider cursor-pointer"
             >
               <LayoutDashboard size={14} /> Dashboard
-            </button>
-            <button
-              onClick={handleLogout}
-              title="Logout"
-              className="flex items-center justify-center rounded-xl border border-red-500/30 bg-red-500/10 p-2.5 text-red-400 hover:bg-red-500 hover:text-white transition-all cursor-pointer"
-            >
-              <LogOut size={16} />
             </button>
           </div>
         ) : (

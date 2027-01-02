@@ -7,6 +7,7 @@ import DesktopMenu from "./DesktopMenu";
 import MobileMenu from "./MobileMenu";
 import ErrorBoundary from "../ErrorBoundary";
 import ThemeToggle from "../ThemeToggle";
+import ProfileMenu from "../ProfileMenu";
 
 export default function Navbar() {
   const navigate = useNavigate();
@@ -65,14 +66,7 @@ export default function Navbar() {
 
           {/* Mobile Menu Toggle & Dashboard Button */}
           <div className="flex items-center gap-3 lg:hidden">
-            {isLoggedIn && (
-              <button
-                onClick={handleDashboardClick}
-                className="bg-yellow-400 text-black px-3.5 py-2.5 rounded-xl font-extrabold text-[11px] uppercase tracking-wider shadow-lg cursor-pointer"
-              >
-                Dashboard
-              </button>
-            )}
+            <ProfileMenu compact />
 
             <ThemeToggle />
 
