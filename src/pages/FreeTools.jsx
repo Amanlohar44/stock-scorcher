@@ -726,6 +726,7 @@ export default function FreeTools() {
   // ALL 12 TOOLS DIRECTORY
   // ==========================
   const allTools = [
+    { id: "all-calculators", label: "20 Calculators", cat: "calculators", icon: Calculator, href: "/calculators" },
     { id: "position", label: "Position Size", cat: "calculators", icon: Calculator },
     { id: "brokerage", label: "NSE Brokerage", cat: "calculators", icon: Percent },
     { id: "average", label: "Stock Average", cat: "calculators", icon: Layers },
@@ -759,7 +760,7 @@ export default function FreeTools() {
           >
             <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-yellow-500/10 border border-yellow-500/20 text-yellow-400 text-[11px] font-black uppercase tracking-widest">
               <Sparkles size={14} />
-              12 Free Pro Trading Tools • 100% Free Forever
+              Free Pro Trading Tools + 20 Calculators • 100% Free
             </span>
 
             <h1 className="text-4xl sm:text-5xl font-black tracking-tight leading-tight">
@@ -776,11 +777,32 @@ export default function FreeTools() {
             </p>
           </motion.div>
 
+          {/* 20 CALCULATORS HUB BANNER */}
+          <Link
+            to="/calculators"
+            className="mb-8 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-[2rem] border border-yellow-500/30 bg-gradient-to-r from-yellow-500/10 via-[#0a0a0a] to-[#0a0a0a] p-6 sm:p-8 text-left hover:border-yellow-400/60 transition"
+          >
+            <div>
+              <span className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest text-yellow-400">
+                <Calculator size={15} /> 20 Free Calculators
+              </span>
+              <h2 className="mt-2 text-xl sm:text-2xl font-black">
+                SIP, CAGR, Brokerage, EMI, FD, Tax, Ratios &amp; More
+              </h2>
+              <p className="mt-1 text-sm text-zinc-400">
+                Saare 20 calculators ek hi page par — bina login, bilkul free. Education only, koi tip ya return promise nahi.
+              </p>
+            </div>
+            <span className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-yellow-400 px-5 py-3 text-xs font-black uppercase tracking-widest text-black">
+              Calculators Kholo <ArrowRight size={15} />
+            </span>
+          </Link>
+
           {/* CATEGORY FILTER PILLS */}
           <div className="flex flex-wrap justify-center gap-2 mb-5">
             {[
-              { id: "all", label: "All 12 Tools" },
-              { id: "calculators", label: "Calculators (6)" },
+              { id: "all", label: "All Tools" },
+              { id: "calculators", label: "Calculators" },
               { id: "utilities", label: "Journal & Live (3)" },
               { id: "knowledge", label: "Guides & Vault (3)" },
             ].map((c) => (
@@ -809,6 +831,19 @@ export default function FreeTools() {
             {visibleTabs.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
+              if (tab.href) {
+                return (
+                  <Link
+                    key={tab.id}
+                    to={tab.href}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer bg-yellow-400/10 text-yellow-300 border border-yellow-500/40 hover:bg-yellow-400 hover:text-black"
+                  >
+                    <Icon size={15} />
+                    {tab.label}
+                    <ArrowRight size={14} />
+                  </Link>
+                );
+              }
               return (
                 <button
                   key={tab.id}
@@ -2411,7 +2446,7 @@ export default function FreeTools() {
                   to="/calculators"
                   className="ml-6 inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest text-yellow-400 hover:text-yellow-300"
                 >
-                  SIP & Position Calculators
+                  20 Free Calculators — SIP, CAGR, Brokerage, Tax & More
                   <ArrowRight size={15} />
                 </Link>
               </div>

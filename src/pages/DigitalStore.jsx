@@ -143,6 +143,7 @@ export default function DigitalStore() {
 
   const downloadItem = async (item, filename) => {
     if (!user) { navigate("/login"); return; }
+    if (!owned) { setMessage("Pehle ₹99 bundle kharido, phir download milega."); return; }
     setBusy(item);
     setMessage("");
     try {
