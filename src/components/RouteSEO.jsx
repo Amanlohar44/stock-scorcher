@@ -2,8 +2,9 @@ import React from "react";
 import { Helmet } from "react-helmet-async";
 import { useLocation } from "react-router-dom";
 
-const SITE_URL = "https://stockscorcher.com";
-const DEFAULT_IMAGE = "https://stockscorcher.com/logo.png";
+const SITE_URL = "https://www.stockscorcher.com";
+const DEFAULT_IMAGE = "https://www.stockscorcher.com/og-image.png";
+const LOGO_IMAGE = "https://www.stockscorcher.com/logo.png";
 
 const ROUTE_META = {
   "/": {
@@ -147,9 +148,12 @@ const NOINDEX_PREFIXES = [
 const ORG_SCHEMA = {
   "@context": "https://schema.org",
   "@type": "EducationalOrganization",
+  "@id": `${SITE_URL}/#organization`,
   name: "Stock Scorcher",
-  url: SITE_URL,
-  logo: DEFAULT_IMAGE,
+  alternateName: ["StockScorcher", "stockscorcher.com"],
+  url: `${SITE_URL}/`,
+  logo: { "@type": "ImageObject", url: LOGO_IMAGE, width: 512, height: 512 },
+  image: DEFAULT_IMAGE,
   founder: {
     "@type": "Person",
     name: "Aman Lohar",
@@ -168,9 +172,12 @@ const ORG_SCHEMA = {
 const WEBSITE_SCHEMA = {
   "@context": "https://schema.org",
   "@type": "WebSite",
+  "@id": `${SITE_URL}/#website`,
   name: "Stock Scorcher",
-  url: SITE_URL,
+  alternateName: ["StockScorcher", "stockscorcher.com"],
+  url: `${SITE_URL}/`,
   inLanguage: ["hi-IN", "en-IN"],
+  publisher: { "@id": `${SITE_URL}/#organization` },
 };
 
 const FREE_TOOLS_SCHEMA = {
@@ -269,6 +276,8 @@ export default function RouteSEO() {
       <meta property="og:description" content={meta.description} />
       <meta property="og:url" content={canonicalUrl} />
       <meta property="og:image" content={DEFAULT_IMAGE} />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
       <meta property="og:image:alt" content="Stock Scorcher — Stock Market Education by Aman Lohar" />
       <link rel="alternate" hrefLang="en-IN" href={canonicalUrl} />
       <link rel="alternate" hrefLang="x-default" href={canonicalUrl} />
