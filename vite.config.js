@@ -19,6 +19,10 @@ export default defineConfig({
   skipWaiting: true,
   clientsClaim: true,
   maximumFileSizeToCacheInBytes: 700 * 1024, globIgnores: ["**/Admin-*.js","**/Dashboard-*.js","**/AiMarketingCenter-*.js"],
+  // Static files (sitemap/robots/app-version/images/downloads) must go to
+  // the server, not the SPA shell — otherwise /sitemap.xml shows SPA 404
+  // in any browser where the service worker is active.
+  navigateFallbackDenylist: [/^\/sitemap\.xml$/, /^\/robots\.txt$/, /^\/app-version\.json$/, /\.(?:xml|txt|json|webmanifest|png|jpe?g|svg|ico|pdf|csv)$/i],
 },
 
       manifest: {
