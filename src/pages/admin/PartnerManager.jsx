@@ -88,12 +88,12 @@ export default function PartnerManager() {
                     <td className="p-4">
                       <input
                         type="number" min="0" max="100"
-                        defaultValue={partner.commissionPercentage || 20}
+                        defaultValue={partner.commissionPercentage || 30}
                         id={`pm-comm-${partner.id}`}
                         className="bg-[#0A0A0A] border border-[#2A2A2A] text-white text-xs rounded p-1 w-16 text-center focus:border-[#D4AF37] outline-none"
                       />
                       <button
-                        onClick={() => updatePartner(partner, { commissionPercentage: Number(document.getElementById(`pm-comm-${partner.id}`).value) || 20 })}
+                        onClick={() => updatePartner(partner, { commissionPercentage: Number(document.getElementById(`pm-comm-${partner.id}`).value) || 30 })}
                         className="ml-2 bg-[#D4AF37]/10 text-[#D4AF37] border border-[#D4AF37]/30 text-xs px-2 py-1 rounded"
                       >Save</button>
                     </td>
