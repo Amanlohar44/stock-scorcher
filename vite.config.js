@@ -15,6 +15,9 @@ export default defineConfig({
       registerType: "autoUpdate",
 
       workbox: {
+  cleanupOutdatedCaches: true,
+  skipWaiting: true,
+  clientsClaim: true,
   maximumFileSizeToCacheInBytes: 700 * 1024, globIgnores: ["**/Admin-*.js","**/Dashboard-*.js","**/AiMarketingCenter-*.js"],
 },
 
