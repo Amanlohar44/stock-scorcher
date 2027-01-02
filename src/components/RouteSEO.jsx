@@ -1,6 +1,7 @@
 import React from "react";
 import { Helmet } from "react-helmet-async";
 import { useLocation } from "react-router-dom";
+import { CALCULATORS, getCalculator } from "../data/calculators";
 
 const SITE_URL = "https://www.stockscorcher.com";
 const DEFAULT_IMAGE = "https://www.stockscorcher.com/og-image.png";
@@ -37,11 +38,11 @@ const ROUTE_META = {
       "Position Size Calculator India, NSE Brokerage Calculator, F&O Charges Calculator, Stock Average Calculator, Pivot Point Calculator, Fibonacci Retracement Calculator, Free Trade Journal, Candlestick Cheat Sheet",
   },
   "/calculators": {
-    title: "Free Trading Calculators — Position Size, SIP, Brokerage | Stock Scorcher",
+    title: "20 Free Trading & Investment Calculators | Stock Scorcher",
     description:
-      "Free calculators bina login: position size, SIP, lumpsum, brokerage aur risk calculators. Share market seekhne walo ke liye asaan tools. Education only.",
+      "20 free calculators bina login: position size, SIP, lumpsum, CAGR, brokerage, EMI, FD, tax aur ratios — har calculator ka alag page, formula aur example ke saath. Education only.",
     keywords:
-      "position size calculator, SIP calculator, brokerage calculator India, trading calculator free, Stock Scorcher calculators",
+      "free trading calculators India, SIP calculator, position size calculator, brokerage calculator, CAGR calculator, EMI calculator, Stock Scorcher calculators",
   },
   "/courses": {
     title: "21-Day Stock Market Course in Hindi | Stock Scorcher",
@@ -207,7 +208,7 @@ const FREE_TOOLS_SCHEMA = {
     priceCurrency: "INR",
   },
   description:
-    "12 free trading calculators and utilities including Position Size Calculator, NSE & F&O Brokerage Calculator, Stock Average, Pivot & Fibonacci Finder, and Trade Journal.",
+    "20 free trading and investment calculators including Position Size, SIP, CAGR, Brokerage, EMI, FD, Tax and Ratios, plus trade journal, pivot & Fibonacci tools and candlestick cheat sheet.",
 };
 
 const COURSES_SCHEMA = {
@@ -262,12 +263,74 @@ export default function RouteSEO() {
     (prefix) => cleanPath === prefix || cleanPath.startsWith(prefix + "/")
   );
 
-  const meta = ROUTE_META[cleanPath] || {
-    title: "Stock Scorcher | Practical Trading Education & AI Tools",
-    description:
-      "Learn structured price action, risk management, and AI-assisted chart scanning with Stock Scorcher by Aman Lohar.",
-    keywords: "Stock Scorcher, Aman Lohar, Trading Education India, AI Stock Scanners",
-  };
+  // Har calculator ka alag SEO page: /calculators/<slug>
+  const calcSlug = cleanPath.startsWith("/calculators/")
+    ? cleanPath.slice("/calculators/".length)
+    : null;
+  const calcTool = calcSlug ? getCalculator(calcSlug) : null;
+
+  const meta = calcTool
+    ? {
+        title: `${calcTool.name} — Free Online Calculator | Stock Scorcher`,
+        description: `${calcTool.desc} Bilkul free, bina login — formula, example aur FAQ ke saath. Education only, no tips.`,
+        keywords: `${calcTool.keywords}, free calculator India, Stock Scorcher`,
+      }
+    : ROUTE_META[cleanPath] || {
+        title: "Stock Scorcher | Practical Trading Education & AI Tools",
+        description:
+          "Learn structured price action, risk management, and AI-assisted chart scanning with Stock Scorcher by Aman Lohar.",
+        keywords: "Stock Scorcher, Aman Lohar, Trading Education India, AI Stock Scanners",
+      };
+
+  const calcSchema = calcTool
+    ? [
+        {
+          "@context": "https://schema.org",
+          "@type": "SoftwareApplication",
+          name: `${calcTool.name} — Stock Scorcher`,
+          applicationCategory: "FinanceApplication",
+          operatingSystem: "Web",
+          url: `${SITE_URL}/calculators/${calcTool.slug}`,
+          description: calcTool.desc,
+          offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
+          publisher: { "@id": `${SITE_URL}/#organization` },
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: calcTool.faqs.map(([q, a]) => ({
+            "@type": "Question",
+            name: q,
+            acceptedAnswer: { "@type": "Answer", text: a },
+          })),
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+            { "@type": "ListItem", position: 2, name: "Free Trading Tools", item: `${SITE_URL}/free-tools` },
+            { "@type": "ListItem", position: 3, name: "Calculators", item: `${SITE_URL}/calculators` },
+            { "@type": "ListItem", position: 4, name: calcTool.name, item: `${SITE_URL}/calculators/${calcTool.slug}` },
+          ],
+        },
+      ]
+    : null;
+
+  const calculatorsHubSchema =
+    cleanPath === "/calculators"
+      ? {
+          "@context": "https://schema.org",
+          "@type": "ItemList",
+          name: "Stock Scorcher Free Calculators",
+          itemListElement: CALCULATORS.map((c, i) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            name: c.name,
+            url: `${SITE_URL}/calculators/${c.slug}`,
+          })),
+        }
+      : null;
 
   const canonicalUrl = `${SITE_URL}${cleanPath === "/" ? "/" : cleanPath}`;
 
@@ -319,6 +382,13 @@ export default function RouteSEO() {
       {cleanPath === "/faq" && (
         <script type="application/ld+json">{JSON.stringify(FAQ_SCHEMA)}</script>
       )}
+      {calculatorsHubSchema && (
+        <script type="application/ld+json">{JSON.stringify(calculatorsHubSchema)}</script>
+      )}
+      {calcSchema &&
+        calcSchema.map((schema, i) => (
+          <script key={i} type="application/ld+json">{JSON.stringify(schema)}</script>
+        ))}
     </Helmet>
   );
 }
