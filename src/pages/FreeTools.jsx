@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import { CALCULATORS } from "../data/calculators";
 import { motion } from "framer-motion";
 import {
   Calculator,
@@ -777,26 +778,46 @@ export default function FreeTools() {
             </p>
           </motion.div>
 
-          {/* 20 CALCULATORS HUB BANNER */}
-          <Link
-            to="/calculators"
-            className="mb-8 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-[2rem] border border-yellow-500/30 bg-gradient-to-r from-yellow-500/10 via-[#0a0a0a] to-[#0a0a0a] p-6 sm:p-8 text-left hover:border-yellow-400/60 transition"
-          >
-            <div>
-              <span className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest text-yellow-400">
-                <Calculator size={15} /> 20 Free Calculators
-              </span>
-              <h2 className="mt-2 text-xl sm:text-2xl font-black">
-                SIP, CAGR, Brokerage, EMI, FD, Tax, Ratios &amp; More
-              </h2>
-              <p className="mt-1 text-sm text-zinc-400">
-                Saare 20 calculators ek hi page par — bina login, bilkul free. Education only, koi tip ya return promise nahi.
-              </p>
+          {/* 20 CALCULATORS — HAR CALCULATOR KA ALAG PAGE */}
+          <section className="mb-10 rounded-[2rem] border border-yellow-500/30 bg-gradient-to-b from-yellow-500/10 via-[#0a0a0a] to-[#0a0a0a] p-6 sm:p-8">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div>
+                <span className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest text-yellow-400">
+                  <Calculator size={15} /> 20 Free Calculators
+                </span>
+                <h2 className="mt-2 text-xl sm:text-2xl font-black">
+                  SIP, CAGR, Brokerage, EMI, FD, Tax, Ratios &amp; More
+                </h2>
+                <p className="mt-1 text-sm text-zinc-400 max-w-2xl">
+                  Har calculator ka apna alag page — formula, example aur FAQ ke saath.
+                  Bina login, bilkul free. Education only, koi tip ya return promise nahi.
+                </p>
+              </div>
+              <Link
+                to="/calculators"
+                className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-yellow-400 px-5 py-3 text-xs font-black uppercase tracking-widest text-black hover:bg-yellow-300 transition"
+              >
+                Saare Calculators <ArrowRight size={15} />
+              </Link>
             </div>
-            <span className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-yellow-400 px-5 py-3 text-xs font-black uppercase tracking-widest text-black">
-              Calculators Kholo <ArrowRight size={15} />
-            </span>
-          </Link>
+            <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              {CALCULATORS.map((c) => (
+                <Link
+                  key={c.slug}
+                  to={`/calculators/${c.slug}`}
+                  className="group rounded-2xl border border-white/10 bg-black/60 p-4 text-left hover:border-yellow-400/60 hover:bg-yellow-500/5 transition"
+                >
+                  <span className="text-[10px] font-black uppercase tracking-widest text-yellow-400">
+                    {c.cat} • Free
+                  </span>
+                  <span className="mt-1 flex items-center justify-between gap-2 font-extrabold text-sm leading-snug">
+                    {c.name}
+                    <ArrowRight size={14} className="shrink-0 text-yellow-400 group-hover:translate-x-1 transition" />
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
 
           {/* CATEGORY FILTER PILLS */}
           <div className="flex flex-wrap justify-center gap-2 mb-5">
