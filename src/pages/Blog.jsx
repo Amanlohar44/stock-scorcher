@@ -9,7 +9,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 
 // Firebase Imports
 import { collection, addDoc, serverTimestamp, query, orderBy, getDocs, doc, updateDoc, increment, where } from 'firebase/firestore';
-import { db } from '../firebase'; 
+import { db } from '../firebase';
+import { sanitizeHtml } from '../utils/sanitizeHtml';
 
 const customEase = [0.22, 1, 0.36, 1];
 const fadeUp = {
@@ -50,7 +51,7 @@ const renderContent = (content) => {
   if (!content) return null;
   const hasHTML = /<[a-z][\s\S]*>/i.test(content);
   if (hasHTML) {
-    return <div dangerouslySetInnerHTML={{ __html: content }} />;
+    return <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(content) }} />;
   }
   return <div className="whitespace-pre-line">{content}</div>;
 };

@@ -32,6 +32,7 @@ import ModuleList from "../components/admin/ModuleList";
 import StudentTable from "../components/admin/StudentTable";
 import CouponManager from "../components/admin/CouponManager";
 import { getPurchaseAmount, isPaidPurchase, isCouponExpired } from "../utils/payments";
+import { sanitizeHtml } from "../utils/sanitizeHtml";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://stock-scorcher-backend.onrender.com";
 
@@ -934,7 +935,7 @@ export default function Admin() {
                             <h4 className="font-black text-white text-base tracking-tight">{blog.title}</h4>
                             <div 
                               className="text-xs text-zinc-400 mt-1 line-clamp-2 font-light"
-                              dangerouslySetInnerHTML={{ __html: blog.description }} 
+                              dangerouslySetInnerHTML={{ __html: sanitizeHtml(blog.description) }} 
                             />
                           </div>
                         </div>

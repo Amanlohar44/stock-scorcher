@@ -10,9 +10,8 @@ import {
   FaCrown,
   FaTag
 } from "react-icons/fa";
-import { auth, db } from "../firebase";
-import { doc, getDoc, collection, query, where, getDocs } from "firebase/firestore";
-import { validateCoupon } from "../utils/payments";
+import { auth } from "../firebase";
+import { validateCoupon, fetchCouponByCode } from "../utils/payments";
 
 
 
@@ -110,24 +109,8 @@ export default function Courses() {
     }
 
     try {
-      const couponsRef = collection(db, "coupons");
-      const q = query(couponsRef, where("code", "==", code));
-      const querySnapshot = await getDocs(q);
-
-      let couponData = null;
-      let couponId = null;
-
-      if (!querySnapshot.empty) {
-        couponData = querySnapshot.docs[0].data();
-        couponId = querySnapshot.docs[0].id;
-      } else {
-        const docRef = doc(db, "coupons", code);
-        const docSnap = await getDoc(docRef);
-        if (docSnap.exists()) {
-          couponData = docSnap.data();
-          couponId = docSnap.id;
-        }
-      }
+      const couponData = await fetchCouponByCode(code, PARTNER_API_BASE_URL);
+      const couponId = couponData?.code || null;
 
       if (!couponData) {
         setCouponMessages({ ...couponMessages, [plan.id]: { text: "Invalid coupon code", type: "error" } });

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { generateDailyContentPackage } from '../services/aiMarketingService';
+import { sanitizeHtml } from '../utils/sanitizeHtml';
 
 export default function AiMarketingCenter() {
   const [isAutopilotOn, setIsAutopilotOn] = useState(false);
@@ -167,7 +168,7 @@ export default function AiMarketingCenter() {
                     <p className="text-sm font-bold text-gray-500 mb-1">Title: {contentPackage.blog.title}</p>
                     <p className="text-xs bg-gray-200 text-gray-700 px-2 py-1 rounded inline-block mb-4">{contentPackage.blog.category}</p>
                     <div className="h-48 overflow-y-auto bg-gray-50 p-3 rounded text-sm text-gray-700 border" 
-                         dangerouslySetInnerHTML={{ __html: contentPackage.blog.descriptionHtml }} />
+                         dangerouslySetInnerHTML={{ __html: sanitizeHtml(contentPackage.blog.descriptionHtml) }} />
                   </div>
 
                   {/* INSTAGRAM PREVIEW */}
