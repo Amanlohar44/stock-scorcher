@@ -463,7 +463,7 @@ app.post("/verify-payment", paymentLimiter, verifyToken, async (req, res) => {
 
       if (partnerDoc?.exists && partnerDoc.data().status === "approved" && !saleDoc.exists
           && partnerRef.id !== uid) { // khud ki kharid par commission nahi
-        const commissionPercentage = Math.min(100, Math.max(0, Number(partnerDoc.data().commissionPercentage) || 20));
+        const commissionPercentage = Math.min(100, Math.max(0, Number(partnerDoc.data().commissionPercentage) || 30));
         const commissionAmount = (paidAmount * commissionPercentage) / 100;
         transaction.set(saleRef, {
           orderId: razorpay_order_id,
@@ -600,7 +600,7 @@ app.post("/api/partners/apply", strictLimiter, verifyToken, async (req, res) => 
     const shortUid = uid.substring(0, 6).toUpperCase();
     await partnerRef.set({
       uid, email, personalInfo: { name: fullName }, phone, promotionMethod, payoutDetails,
-      partnerId: `SSC${shortUid}`, status: "pending", commissionPercentage: 20, 
+      partnerId: `SSC${shortUid}`, status: "pending", commissionPercentage: 30, 
       walletBalance: 0, totalEarned: 0, totalSalesCount: 0, appliedAt: FieldValue.serverTimestamp()
     });
     res.status(201).json({ message: "Submitted" });
@@ -806,7 +806,7 @@ app.post("/api/admin/approve-partner", verifyToken, async (req, res) => {
     }
     await firestore.collection("partners").doc(String(partnerId)).update({
       status: status,
-      commissionPercentage: commissionPercentage || 20,
+      commissionPercentage: commissionPercentage || 30,
       updatedAt: FieldValue.serverTimestamp()
     });
     res.status(200).json({ message: "Updated" });
