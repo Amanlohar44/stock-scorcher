@@ -738,7 +738,7 @@ export default function MemberDashboard() {
                       </h3>
                       <p className="text-zinc-400 text-sm mb-1">
                         Partner code: <strong className="text-white">{partner.partnerId || "—"}</strong>
-                        {" "}• Commission rate: <strong className="text-white">{partner.commissionPercentage || 20}%</strong>
+                        {" "}• Commission rate: <strong className="text-white">{partner.commissionPercentage || 30}%</strong>
                       </p>
                       <p className="text-zinc-500 text-xs mb-5">
                         {partnerStatus === "approved"

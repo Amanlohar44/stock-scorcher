@@ -735,7 +735,7 @@ export default function Home() {
               <p className="relative z-10 text-zinc-400 text-sm sm:text-lg max-w-3xl mx-auto font-medium mb-12 leading-relaxed">
                 Are you a finance creator, educator, or student? Join our
                 partner program for free, get your referral link, and earn
-                transparent tier commissions on verified course enrollments — Gold (10%), Silver (20%), and Platinum (30%).
+                a flat 30% commission on verified paid course and membership enrollments.
               </p>
 
               <div className="relative z-10 flex flex-col sm:flex-row items-center justify-center gap-4">

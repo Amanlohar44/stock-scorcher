@@ -716,7 +716,7 @@ export default function Admin() {
                               <input 
                                 type="number" 
                                 id={`comm-${partner.id || partner.partnerId}`}
-                                defaultValue={partner.commissionPercentage || 20}
+                                defaultValue={partner.commissionPercentage || 30}
                                 className="bg-black border border-white/10 text-white text-xs rounded-lg p-2 w-16 text-center focus:border-yellow-400 outline-none font-bold"
                               />
                               <span className="text-zinc-500 text-xs font-bold">%</span>
@@ -736,7 +736,7 @@ export default function Admin() {
                           <td className="p-4 text-right flex flex-col gap-2 justify-end">
                             {partner.status !== 'approved' && (
                               <button 
-                                onClick={() => handlePartnerUpdate(partner.id || partner.partnerId, 'approved', partner.commissionPercentage || 20)}
+                                onClick={() => handlePartnerUpdate(partner.id || partner.partnerId, 'approved', partner.commissionPercentage || 30)}
                                 className="bg-green-500/10 text-green-400 hover:bg-green-500 hover:text-black border border-green-500/30 text-xs font-bold px-3 py-1.5 rounded-lg transition-all cursor-pointer"
                               >
                                 Approve
@@ -744,7 +744,7 @@ export default function Admin() {
                             )}
                             {partner.status !== 'rejected' && (
                               <button 
-                                onClick={() => handlePartnerUpdate(partner.id || partner.partnerId, 'rejected', partner.commissionPercentage || 20)}
+                                onClick={() => handlePartnerUpdate(partner.id || partner.partnerId, 'rejected', partner.commissionPercentage || 30)}
                                 className="bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white border border-red-500/30 text-xs font-bold px-3 py-1.5 rounded-lg transition-all cursor-pointer"
                               >
                                 Reject
