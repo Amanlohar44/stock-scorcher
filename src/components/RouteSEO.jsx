@@ -30,9 +30,9 @@ const ROUTE_META = {
     keywords: "stock market glossary Hindi, trading terms Hinglish, share market words",
   },
   "/free-tools": {
-    title: "12 Free Trading Tools & Calculators (NSE, F&O, Crypto) | Stock Scorcher",
+    title: "Free Trading Tools & 20 Calculators (NSE, F&O, Crypto) | Stock Scorcher",
     description:
-      "Use 12 free trading tools with no login: Position Size Calculator, NSE & F&O Brokerage Calculator, Stock Average, Pivot & Fibonacci Finder, Compounding, Auto-Saved Trade Journal, Live Market Sessions & Candlestick Cheat Sheet.",
+      "Use free trading tools and 20 calculators with no login: Position Size Calculator, NSE & F&O Brokerage Calculator, Stock Average, Pivot & Fibonacci Finder, Compounding, Auto-Saved Trade Journal, Live Market Sessions & Candlestick Cheat Sheet.",
     keywords:
       "Position Size Calculator India, NSE Brokerage Calculator, F&O Charges Calculator, Stock Average Calculator, Pivot Point Calculator, Fibonacci Retracement Calculator, Free Trade Journal, Candlestick Cheat Sheet",
   },
