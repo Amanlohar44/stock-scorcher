@@ -28,7 +28,7 @@ export default function MemberSidebar({ open, setOpen }) {
     {
       name: "Profile",
       icon: <FaUser />,
-      path: "/member-profile",
+      path: "/profile",
     },
     {
       name: "Live Market",

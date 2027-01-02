@@ -1,43 +1,15 @@
-import { useState, useRef, useEffect } from "react";
 import {
-  FaUserCircle,
   FaBars,
   FaHome,
   FaTachometerAlt,
   FaGraduationCap,
-  FaSignOutAlt,
-  FaUser,
 } from "react-icons/fa";
 import { useNavigate, useLocation } from "react-router-dom";
-import { signOut } from "firebase/auth";
-import { auth } from "../../firebase";
+import ProfileMenu from "../ProfileMenu";
 
 export default function MemberTopbar({ toggleSidebar }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-  const dropdownRef = useRef(null);
-
-  // Close dropdown on outside click
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-        setDropdownOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  const handleLogout = async () => {
-    try {
-      await signOut(auth);
-      navigate("/login");
-    } catch (error) {
-      console.error("Logout Error:", error);
-    }
-  };
-
   const isDashboard =
     location.pathname === "/member-dashboard" ||
     location.pathname === "/dashboard";
@@ -106,64 +78,7 @@ export default function MemberTopbar({ toggleSidebar }) {
           <span className="sm:hidden">Home</span>
         </button>
 
-        {/* USER PROFILE & DROPDOWN */}
-        <div className="relative" ref={dropdownRef}>
-          <button
-            onClick={() => setDropdownOpen(!dropdownOpen)}
-            aria-label="User Profile Menu"
-            className="rounded-full transition hover:scale-105 cursor-pointer flex items-center justify-center bg-yellow-400/10 border border-yellow-400/30 h-10 w-10 text-yellow-400 shadow-lg"
-          >
-            <FaUserCircle className="text-2xl" />
-          </button>
-
-          {/* Dropdown Box */}
-          {dropdownOpen && (
-            <div className="absolute right-0 mt-3 w-56 rounded-2xl border border-yellow-500/30 bg-zinc-950 p-2 shadow-2xl backdrop-blur-xl animate-in fade-in duration-200 z-50">
-              <div className="px-3 py-2.5 border-b border-white/10 mb-1">
-                <p className="text-xs text-zinc-400 font-medium">Signed in as</p>
-                <p className="text-xs font-bold text-white truncate mt-0.5">
-                  {auth.currentUser?.email || "Trader"}
-                </p>
-              </div>
-
-              <button
-                onClick={() => {
-                  setDropdownOpen(false);
-                  navigate("/member-dashboard");
-                }}
-                className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-zinc-300 hover:bg-yellow-400/10 hover:text-yellow-400 transition cursor-pointer text-left"
-              >
-                <FaTachometerAlt className="text-yellow-400 text-sm" />
-                Member Dashboard
-              </button>
-
-              <button
-                onClick={() => {
-                  setDropdownOpen(false);
-                  navigate("/dashboard");
-                }}
-                className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-zinc-300 hover:bg-yellow-400/10 hover:text-yellow-400 transition cursor-pointer text-left"
-              >
-                <FaGraduationCap className="text-yellow-400 text-sm" />
-                Course Dashboard
-              </button>
-
-              <div className="my-1 border-t border-white/10" />
-
-              <button
-                onClick={() => {
-                  setDropdownOpen(false);
-                  handleLogout();
-                }}
-                className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-red-400 hover:bg-red-500/10 transition cursor-pointer text-left"
-              >
-                <FaSignOutAlt className="text-sm" />
-                Logout Account
-              </button>
-            </div>
-          )}
-        </div>
-
+        <ProfileMenu />
       </div>
 
     </header>
