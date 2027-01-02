@@ -19,22 +19,22 @@ export default defineConfig({
 },
 
       manifest: {
-        name: "StockScorcher",
-        short_name: "StockScorcher",
-        description: "Learn Trading, Investing & AI Analysis",
+        name: "Stock Scorcher",
+        short_name: "Stock Scorcher",
+        description: "Stock market education in Hindi by Aman Lohar. Education only, no tips or return promises.",
         theme_color: "#000000",
-        background_color: "#ffffff",
+        background_color: "#000000",
         display: "standalone",
         start_url: "/",
         scope: "/",
         icons: [
   {
-    src: "/logo.png",
+    src: "/icon-192.png",
     sizes: "192x192",
     type: "image/png",
   },
   {
-    src: "/logo.png",
+    src: "/icon-512.png",
     sizes: "512x512",
     type: "image/png",
   },
