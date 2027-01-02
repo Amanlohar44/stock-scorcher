@@ -34,7 +34,7 @@ export default function DashboardSidebar({
     { id: "live", label: "Live Classes", icon: <FaPodcast /> },
     { id: "notes", label: "My Saved Notes", icon: <FaStickyNote /> },
     { id: "certificates", label: "Certificates", icon: <FaAward /> },
-    { id: "profile", label: "Profile", icon: <FaUser /> },
+    { id: "profile", label: "Profile & Settings", icon: <FaUser /> },
   ];
 
   const mobileItems = [
@@ -66,7 +66,7 @@ export default function DashboardSidebar({
       id: "profile",
       label: "Profile",
       icon: <FaUser />,
-      action: () => setActive("profile"),
+      action: () => navigate("/profile"),
     },
   ];
 
@@ -166,8 +166,9 @@ export default function DashboardSidebar({
                 <button
                   key={item.id}
                   onClick={() => {
-                    setActive(item.id);
                     setSidebarOpen(false);
+                    if (item.id === "profile") navigate("/profile");
+                    else setActive(item.id);
                   }}
                   className={`
                     w-full
