@@ -211,12 +211,12 @@ service cloud.firestore {
     }
 
     // ---------- coupons ----------
-    // Checkout (logged-in) queries coupons by code for display; the backend
-    // validates the coupon, computes the price, and increments usedCount
-    // after verified payment. Codes are shareable, not secret.
+    // Coupon preview/validation backend endpoint se hota hai (exact code
+    // match, rate-limited), taaki koi signed-in user saare codes list na
+    // kar sake. Backend price compute karta hai aur verified payment ke
+    // baad usedCount badhata hai.
     match /coupons/{couponId} {
-      allow read: if signedIn() || isAdmin();
-      allow write: if isAdmin();
+      allow read, write: if isAdmin();
     }
 
     // ---------- public content ----------
