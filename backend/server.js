@@ -508,11 +508,11 @@ app.post("/verify-payment", paymentLimiter, verifyToken, async (req, res) => {
 });
 
 // ---------- Digital Store (₹99 ebook + journal bundle) ----------
-// Download sirf entitled buyer (ya admin) ko backend se milta hai;
+// Download sirf paid buyer ko backend se milta hai — admin ko bhi free nahi
+// (Aman complaint 2027-01-02: 99 wala free khul/download ho raha tha).
 // PDF public folder me nahi hai, isliye direct link se free nahi milega.
 const DIGITAL_BUNDLE_ID = "ebook-journal-bundle";
-async function hasDigitalBundle(uid, email) {
-  if (email === "stockscorcher@gmail.com") return true;
+async function hasDigitalBundle(uid) {
   const doc = await firestore.collection("digitalPurchases").doc(uid).get();
   const product = doc.exists ? doc.data().products?.[DIGITAL_BUNDLE_ID] : null;
   return product?.paymentStatus === "paid";
@@ -520,7 +520,7 @@ async function hasDigitalBundle(uid, email) {
 
 app.get("/api/digital/my-products", strictLimiter, verifyToken, async (req, res) => {
   try {
-    const owned = await hasDigitalBundle(req.user.uid, req.user.email || "");
+    const owned = await hasDigitalBundle(req.user.uid);
     return res.json({ products: owned ? [DIGITAL_BUNDLE_ID] : [] });
   } catch (error) {
     console.error("digital my-products failed:", error.message);
@@ -530,7 +530,7 @@ app.get("/api/digital/my-products", strictLimiter, verifyToken, async (req, res)
 
 app.get("/api/digital/download/:item", strictLimiter, verifyToken, async (req, res) => {
   try {
-    const owned = await hasDigitalBundle(req.user.uid, req.user.email || "");
+    const owned = await hasDigitalBundle(req.user.uid);
     if (!owned) {
       return res.status(403).json({ error: "Pehle ₹99 bundle kharidein, phir download milega." });
     }
