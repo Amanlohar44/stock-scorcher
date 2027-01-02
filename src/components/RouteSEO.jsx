@@ -113,9 +113,9 @@ const ROUTE_META = {
     keywords: "Stock Scorcher Certificate Verification, Verify Trading Certificate",
   },
   "/partner/apply": {
-    title: "Partner Program (Free Joining, Up to 30% Commission) | Stock Scorcher",
+    title: "Partner Program (Free Joining, 30% Commission) | Stock Scorcher",
     description:
-      "Join the Stock Scorcher Growth Partner Program for free. Share trading education and earn transparent tier commissions: Gold (10%), Silver (20%), and Platinum (30%).",
+      "Join the Stock Scorcher Growth Partner Program for free. Share trading education and earn a flat 30% commission on paid course and membership enrollments.",
     keywords:
       "Stock Scorcher Partner Program, Finance Affiliate Program India, Trading Education Referral",
   },
