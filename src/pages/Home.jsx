@@ -17,6 +17,7 @@ import {
   Calculator,
   BookOpen,
   Info,
+  ShoppingBag,
 } from "lucide-react";
 
 import Hero from "../components/hero/Hero";
@@ -138,6 +139,48 @@ export default function Home() {
           <FounderBadge />
 
           <div className="h-px w-full bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+
+          {/* ==========================================
+              DIGITAL STORE BANNER (LINKS TO /store)
+          ========================================== */}
+          <section className="pt-14 sm:pt-16 px-4 sm:px-6 max-w-6xl mx-auto">
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true }}
+              variants={fadeUp}
+              className="rounded-[2rem] border border-yellow-400/30 bg-gradient-to-r from-[#171200] via-[#0a0a0a] to-[#050505] p-6 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-[0_0_60px_rgba(250,204,21,0.10)]"
+            >
+              <div className="space-y-3 max-w-2xl">
+                <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-yellow-400 text-black text-[11px] font-black uppercase tracking-widest">
+                  <ShoppingBag size={14} />
+                  Digital Store • ₹99 Bundle
+                </span>
+
+                <h2 className="text-2xl sm:text-3xl font-black tracking-tight">
+                  Ebook + Trading Journal sirf ₹99, saath me{" "}
+                  <span className="bg-gradient-to-b from-yellow-300 to-yellow-600 bg-clip-text text-transparent">
+                    Glossary
+                  </span>
+                </h2>
+
+                <p className="text-zinc-400 text-sm sm:text-base font-medium leading-relaxed">
+                  Beginner Notes PDF aur ready Trading Journal template ek hi ₹99 bundle me, aur 30-word stock market glossary bilkul free — sab Digital Store page par.
+                </p>
+              </div>
+
+              <Link
+                to="/store"
+                className="group inline-flex items-center justify-center gap-2.5 rounded-2xl bg-yellow-400 hover:bg-yellow-300 px-7 py-4 text-xs sm:text-sm font-black text-black uppercase tracking-widest transition-all shadow-[0_0_25px_rgba(250,204,21,0.25)] active:scale-95 shrink-0"
+              >
+                Open Digital Store
+                <ArrowRight
+                  size={16}
+                  className="group-hover:translate-x-1 transition-transform"
+                />
+              </Link>
+            </motion.div>
+          </section>
 
           {/* ==========================================
               2. FREE TOOLS HUB BANNER (LINKS TO /free-tools)
