@@ -1,6 +1,25 @@
 <!doctype html>
 <html lang="en-IN">
-  <head>
+    <head>
+    <script>
+      // Theme: default DARK. User ki saved choice (light/dark) paint se
+      // pehle lag jati hai taaki white/black flash na aaye.
+      (function () {
+        try {
+          var t = localStorage.getItem("stock-scorcher-theme");
+          if (t !== "light" && t !== "dark") t = "dark";
+          var r = document.documentElement;
+          r.classList.add(t);
+          r.style.colorScheme = t;
+        } catch (e) {
+          document.documentElement.classList.add("dark");
+        }
+      })();
+    </script>
+    <style>
+      html { background: #030303; }
+      html.light { background: #fafafa; }
+    </style>
 
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5184775727876198"
      crossorigin="anonymous"></script>
