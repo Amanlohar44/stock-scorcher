@@ -104,6 +104,15 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Digital Store bundle (₹99 ebook+journal) entitlement.
+    // Backend verify-payment hi likhta hai; client sirf apna padh sakta hai.
+    // Ye purchases se alag hai taaki ₹99 buyer course-entitled na ho jaye.
+    match /digitalPurchases/{uid} {
+      allow get: if isOwner(uid) || isAdmin();
+      allow list: if isAdmin();
+      allow write: if isAdmin();
+    }
+
     match /memberships/{uid} {
       allow get: if isOwner(uid) || isAdmin();
       allow list: if isAdmin();
