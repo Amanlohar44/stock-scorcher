@@ -38,8 +38,8 @@ export default function PremiumFeatures() {
       label: "Course Modules",
     },
     {
-      value: "12+",
-      label: "Free Risk Tools",
+      value: "Free",
+      label: "Risk Tools",
     },
     {
       value: "Hindi",

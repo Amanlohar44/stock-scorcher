@@ -53,7 +53,7 @@ export default function MembershipHero() {
 
               <Link to="/free-tools" className="w-full sm:w-auto">
                 <button className="w-full sm:w-auto border border-yellow-500/50 text-yellow-400 hover:bg-yellow-500 hover:text-black px-8.5 py-4 rounded-2xl font-bold transition-all duration-300 backdrop-blur-md cursor-pointer">
-                  Try 12 Free Tools
+                  Try Free Tools
                 </button>
               </Link>
             </div>
