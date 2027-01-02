@@ -11,7 +11,7 @@ const ROUTE_META = {
   "/": {
     title: "Stock Market Course in Hindi — Free Classes & Tools | Stock Scorcher",
     description:
-      "Share market seekhein asaan Hindi me: Stock Scorcher by Aman Lohar — 21-day structured course, Day 1-3 free classes, price action, risk management aur 12 free calculators. No tips, no return promises.",
+      "Share market seekhein asaan Hindi me: Stock Scorcher by Aman Lohar — 21-day structured course, Day 1-3 free classes, price action, risk management aur free calculators. No tips, no return promises.",
     keywords:
       "stock market course Hindi, share market seekhein, free stock market classes, trading course India, price action course, risk management, Stock Scorcher, Aman Lohar",
   },
@@ -143,6 +143,8 @@ const NOINDEX_PREFIXES = [
   "/admin",
   "/dashboard",
   "/member-dashboard",
+  "/profile",
+  "/settings",
   "/member-profile",
   "/partner/dashboard",
   "/paper-trading",

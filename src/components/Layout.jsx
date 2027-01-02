@@ -9,6 +9,8 @@ export default function Layout({ children }) {
   const appRoutes = [
     "/dashboard",
     "/member-dashboard",
+    "/profile",
+    "/settings",
     "/member-profile",
     "/stock-analysis",
     "/paper-trading",
