@@ -14,6 +14,21 @@ const ROUTE_META = {
     keywords:
       "stock market course Hindi, share market seekhein, free stock market classes, trading course India, price action course, risk management, Stock Scorcher, Aman Lohar",
   },
+  "/store": {
+    title: "Digital Store — Free Ebook, Journal & Glossary | Stock Scorcher",
+    description: "Stock Scorcher digital store: free beginner ebook PDF, trading journal template, 30-word stock market glossary aur help centre. Education only, no tips.",
+    keywords: "free stock market ebook, trading journal template, stock market glossary Hindi, Stock Scorcher store",
+  },
+  "/help": {
+    title: "Help Centre | Stock Scorcher",
+    description: "Free classes, ebook, journal, course, payment aur login help ke jawab. Stock Scorcher support.",
+    keywords: "Stock Scorcher help, stock market course support",
+  },
+  "/glossary": {
+    title: "Stock Market Glossary in Hinglish | Stock Scorcher",
+    description: "30 stock market words asaan Hinglish me: Demat, trend, support, resistance, stop loss, SIP, ETF aur options basics.",
+    keywords: "stock market glossary Hindi, trading terms Hinglish, share market words",
+  },
   "/free-tools": {
     title: "12 Free Trading Tools & Calculators (NSE, F&O, Crypto) | Stock Scorcher",
     description:

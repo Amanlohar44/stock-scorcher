@@ -85,7 +85,7 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link to="/free-classes" onClick={scrollToTop} className="text-zinc-400 hover:text-yellow-400 transition-colors">
+                <Link to="/store" onClick={scrollToTop} className="text-zinc-400 hover:text-yellow-400 transition-colors">Digital Store & Free Ebook</Link></li><li><Link to="/free-classes" onClick={scrollToTop} className="text-zinc-400 hover:text-yellow-400 transition-colors">
                   Free Classes (Day 1–3)
                 </Link>
               </li>
@@ -114,7 +114,7 @@ export default function Footer() {
             </h3>
             <ul className="space-y-2.5 text-sm font-light">
               <li>
-                <Link to="/faq" onClick={scrollToTop} className="text-zinc-400 hover:text-yellow-400 transition-colors">
+                <Link to="/help" onClick={scrollToTop} className="text-zinc-400 hover:text-yellow-400 transition-colors">Help Centre</Link></li><li><Link to="/glossary" onClick={scrollToTop} className="text-zinc-400 hover:text-yellow-400 transition-colors">Stock Market Glossary</Link></li><li><Link to="/faq" onClick={scrollToTop} className="text-zinc-400 hover:text-yellow-400 transition-colors">
                   FAQ / Help Center
                 </Link>
               </li>
