@@ -5,6 +5,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import Logo from "./Logo";
 import DesktopMenu from "./DesktopMenu";
 import MobileMenu from "./MobileMenu";
+import ErrorBoundary from "../ErrorBoundary";
 
 export default function Navbar() {
   const navigate = useNavigate();
@@ -85,7 +86,7 @@ export default function Navbar() {
       </motion.header>
 
       {/* Mobile Drawer Menu */}
-      <MobileMenu open={open} setOpen={setOpen} />
+      <ErrorBoundary fallback={null}><MobileMenu open={open} setOpen={setOpen} /></ErrorBoundary>
 
       {/* ================= WORKSPACE CHOICE MODAL ================= */}
       <AnimatePresence>

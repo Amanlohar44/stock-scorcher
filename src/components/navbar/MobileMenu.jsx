@@ -18,7 +18,6 @@ import {
   GraduationCap,
   ArrowRight
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
 
 export default function MobileMenu({ open, setOpen }) {
   const location = useLocation();
@@ -66,31 +65,26 @@ export default function MobileMenu({ open, setOpen }) {
 
   return (
     <>
-      <AnimatePresence>
-        {open && (
+      {open && (
           <>
-            {/* Backdrop Blur */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
+            {/* Backdrop */}
+            <div
               onClick={closeMenu}
-              className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm lg:hidden"
+              className="fixed inset-0 z-[90] bg-black/80 lg:hidden"
             />
 
-            {/* Drawer Content */}
-            <motion.div
-              initial={{ x: "100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "100%" }}
-              transition={{ type: "spring", damping: 25, stiffness: 200 }}
-              className="fixed top-0 right-0 bottom-0 z-50 w-full max-w-xs bg-zinc-950 border-l border-yellow-500/20 p-6 flex flex-col justify-between lg:hidden shadow-2xl overflow-y-auto"
+            {/* Drawer Content — plain render, always visible when open */}
+            <div
+              className="fixed top-0 right-0 bottom-0 z-[91] w-full max-w-xs bg-zinc-950 text-white border-l border-yellow-500/20 p-6 flex flex-col justify-between lg:hidden shadow-2xl overflow-y-auto"
             >
               <div>
                 {/* Header */}
                 <div className="flex items-center justify-between border-b border-white/10 pb-4">
-                  <span className="text-sm font-black tracking-widest bg-gradient-to-r from-yellow-300 to-amber-500 bg-clip-text text-transparent uppercase">
-                    STOCK SCORCHER
+                  <span className="flex items-center gap-2">
+                    <img src="/logo.png" alt="Stock Scorcher Logo" width="36" height="36" className="h-9 w-9 rounded-full bg-black object-cover ring-1 ring-yellow-500/40" />
+                    <span className="text-sm font-black tracking-widest bg-gradient-to-r from-yellow-300 to-amber-500 bg-clip-text text-transparent uppercase">
+                      STOCK SCORCHER
+                    </span>
                   </span>
                   <button
                     onClick={closeMenu}
@@ -164,20 +158,14 @@ export default function MobileMenu({ open, setOpen }) {
                   </Link>
                 )}
               </div>
-            </motion.div>
+            </div>
           </>
         )}
-      </AnimatePresence>
 
       {/* ================= DASHBOARD CHOICE MODAL (Mobile Triggered) ================= */}
-      <AnimatePresence>
-        {showDashboardChoice && (
+      {showDashboardChoice && (
           <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 backdrop-blur-2xl px-4 py-6 font-sans">
-            <motion.div 
-              initial={{ opacity: 0, scale: 0.9, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+            <div
               className="relative w-full max-w-2xl overflow-hidden rounded-[3.5rem] border border-yellow-500/30 bg-gradient-to-b from-[#0e0e0e] to-[#030303] shadow-[0_0_120px_rgba(250,204,21,0.2)]"
             >
               <button
@@ -198,9 +186,7 @@ export default function MobileMenu({ open, setOpen }) {
               </div>
 
               <div className="grid grid-cols-1 gap-5 p-6 md:grid-cols-2 md:p-8">
-                <motion.button
-                  whileHover={{ y: -4, scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
+                <button
                   onClick={() => {
                     setShowDashboardChoice(false);
                     navigate("/dashboard", { replace: true });
@@ -222,11 +208,9 @@ export default function MobileMenu({ open, setOpen }) {
                   <div className="mt-6 inline-flex items-center gap-2 text-xs font-bold text-yellow-400 uppercase tracking-wider">
                     Open Course Area <ArrowRight size={14} />
                   </div>
-                </motion.button>
+                </button>
 
-                <motion.button
-                  whileHover={{ y: -4, scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
+                <button
                   onClick={() => {
                     setShowDashboardChoice(false);
                     navigate("/member-dashboard", { replace: true });
@@ -248,12 +232,11 @@ export default function MobileMenu({ open, setOpen }) {
                   <div className="mt-6 inline-flex items-center gap-2 text-xs font-bold text-green-400 uppercase tracking-wider">
                     Open Member Area <ArrowRight size={14} />
                   </div>
-                </motion.button>
+                </button>
               </div>
-            </motion.div>
+            </div>
           </div>
         )}
-      </AnimatePresence>
     </>
   );
 }
