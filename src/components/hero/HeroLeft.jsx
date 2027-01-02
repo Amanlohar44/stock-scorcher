@@ -49,7 +49,7 @@ export default function HeroLeft() {
         >
           <span>Free Trading Tools</span>
           <span className="rounded-full bg-yellow-400 px-2 py-0.5 text-[10px] font-black uppercase text-black">
-            12 FREE
+            FREE
           </span>
           <ArrowRight size={16} />
         </Link>
