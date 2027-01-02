@@ -26,15 +26,53 @@ const { Resend } = require("resend");
 const app = express();
 const resend = new Resend(process.env.RESEND_API_KEY);
 
-app.use(cors({
-  origin: ["https://stock-scorcher-eight.vercel.app", "https://stockscorcher.com", "https://www.stockscorcher.com", "http://localhost:5173", "http://localhost:5174"],
+const corsOptions = {
+  origin: ["https://stock-scorcher-eight.vercel.app", "https://stockscorcher.com", "https://www.stockscorcher.com"],
   methods: ["GET", "POST", "PUT", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"],
   credentials: true,
-}));
+};
+app.use(cors(corsOptions));
+app.options("*", cors(corsOptions));
+app.disable("x-powered-by");
+app.set("trust proxy", 1); // Render proxy ke peeche asli client IP ke liye
+app.use(express.json({ limit: "100kb" }));
+app.use((req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "DENY");
+  res.setHeader("Referrer-Policy", "no-referrer");
+  res.setHeader("Cache-Control", "no-store");
+  next();
+});
 
-app.options("*", cors());
-app.use(express.json());
+// Halka in-memory rate limit (bina nayi dependency ke). Ek hi instance
+// par chalta hai; zyada scale par Redis/Upstash wala limiter lagega.
+const rateBuckets = new Map();
+function rateLimit({ windowMs, max }) {
+  return (req, res, next) => {
+    const key = `${req.path}:${req.ip || "unknown"}`;
+    const now = Date.now();
+    const bucket = rateBuckets.get(key);
+    if (!bucket || now > bucket.resetAt) {
+      rateBuckets.set(key, { count: 1, resetAt: now + windowMs });
+      return next();
+    }
+    bucket.count += 1;
+    if (bucket.count > max) {
+      return res.status(429).json({ success: false, error: "Bahut zyada request ho gayi. Thodi der baad try karein." });
+    }
+    return next();
+  };
+}
+setInterval(() => {
+  const now = Date.now();
+  for (const [key, bucket] of rateBuckets) {
+    if (now > bucket.resetAt) rateBuckets.delete(key);
+  }
+}, 10 * 60 * 1000).unref();
+const paymentLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 60 });
+const strictLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 30 });
+const publicLimiter = rateLimit({ windowMs: 60 * 1000, max: 120 });
 
 app.get("/test", (req, res) => { res.send("Backend Working"); });
 
@@ -166,9 +204,46 @@ async function priceWithCoupon(plan, couponCode) {
   return { finalAmount, couponRef: couponDoc.ref, couponCode: code };
 }
 
-app.post("/create-order", verifyToken, async (req, res) => {
+// Coupon preview: sirf exact code ka discount batata hai, saare codes
+// list nahi hote. Final price /create-order hi tay karta hai.
+app.post("/api/coupons/validate", strictLimiter, async (req, res) => {
   try {
-    const { purchaseType, planId, couponCode, partnerId } = req.body;
+    const code = String(req.body.code || "").trim().toUpperCase();
+    if (!code || code.length > 40) return res.status(400).json({ error: "Invalid coupon code" });
+    let snapshot = await firestore.collection("coupons").where("code", "==", code).limit(1).get();
+    let couponDoc = snapshot.empty ? null : snapshot.docs[0];
+    if (!couponDoc) {
+      const byId = await firestore.collection("coupons").doc(code).get();
+      if (byId.exists) couponDoc = byId;
+    }
+    if (!couponDoc) return res.status(404).json({ error: "Invalid coupon code" });
+    const coupon = couponDoc.data();
+    if (coupon.active === false) return res.status(400).json({ error: "This coupon is no longer active" });
+    const expiry = couponExpiryDate(coupon);
+    if (expiry && expiry < new Date()) return res.status(400).json({ error: "This coupon has expired" });
+    const maxUses = Number(coupon.maxUses || 0);
+    if (maxUses > 0 && Number(coupon.usedCount || 0) >= maxUses) {
+      return res.status(400).json({ error: "This coupon has reached its usage limit" });
+    }
+    return res.json({ coupon: {
+      code,
+      type: coupon.type || null,
+      discount: Number(coupon.discount || 0),
+      discountPercent: Number(coupon.discountPercent || coupon.percentage || 0),
+      discountAmount: Number(coupon.discountAmount || coupon.amount || 0),
+      minAmount: Number(coupon.minAmount || 0),
+      active: true,
+    }});
+  } catch (error) {
+    console.error("coupon validate failed:", error.message);
+    return res.status(500).json({ error: "Error verifying coupon" });
+  }
+});
+
+app.post("/create-order", paymentLimiter, verifyToken, async (req, res) => {
+  try {
+    const { purchaseType, planId, couponCode } = req.body;
+    const partnerId = String(req.body.partnerId || "").slice(0, 64);
     const plan = resolvePlan(purchaseType, planId);
     if (!plan) {
       return res.status(400).json({ success: false, message: "Invalid plan. Page refresh karke dobara try karein." });
@@ -190,10 +265,18 @@ app.post("/create-order", verifyToken, async (req, res) => {
       },
     });
     res.json({ ...order, finalAmount, originalPrice: plan.price });
-  } catch (error) { res.status(400).json({ success: false, message: error.message }); }
+  } catch (error) {
+    const userMessages = ["Invalid coupon code", "This coupon is no longer active",
+      "This coupon has expired", "This coupon has reached its usage limit"];
+    if (userMessages.includes(error.message) || error.message.startsWith("This coupon needs")) {
+      return res.status(400).json({ success: false, message: error.message });
+    }
+    console.error("create-order failed:", error.message);
+    return res.status(500).json({ success: false, message: "Order nahi ban paya. Thodi der me dobara try karein." });
+  }
 });
 
-app.post("/verify-payment", verifyToken, async (req, res) => {
+app.post("/verify-payment", paymentLimiter, verifyToken, async (req, res) => {
   try {
     const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
     if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
@@ -340,8 +423,9 @@ app.post("/verify-payment", verifyToken, async (req, res) => {
         });
       }
 
-      if (partnerDoc?.exists && partnerDoc.data().status === "approved" && !saleDoc.exists) {
-        const commissionPercentage = partnerDoc.data().commissionPercentage || 20;
+      if (partnerDoc?.exists && partnerDoc.data().status === "approved" && !saleDoc.exists
+          && partnerRef.id !== uid) { // khud ki kharid par commission nahi
+        const commissionPercentage = Math.min(100, Math.max(0, Number(partnerDoc.data().commissionPercentage) || 20));
         const commissionAmount = (paidAmount * commissionPercentage) / 100;
         transaction.set(saleRef, {
           orderId: razorpay_order_id,
@@ -376,7 +460,13 @@ app.post("/verify-payment", verifyToken, async (req, res) => {
       planId: plan.planId,
       message: "Verified",
     });
-  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+  } catch (err) {
+    console.error("verify-payment failed:", err.message);
+    if (err.message === "Payment belongs to another account") {
+      return res.status(403).json({ success: false, message: err.message });
+    }
+    return res.status(500).json({ success: false, message: "Payment verify nahi ho paya. Payment ID ke saath support se sampark karein." });
+  }
 });
 
 const MIN_WITHDRAWAL_AMOUNT = 500;
@@ -399,10 +489,20 @@ function sortWithdrawals(list) {
 }
 
 // Partner APIS
-app.post("/api/partners/apply", verifyToken, async (req, res) => {
+app.post("/api/partners/apply", strictLimiter, verifyToken, async (req, res) => {
   try {
-    const { uid, email, fullName, phone, promotionMethod, payoutDetails } = req.body;
+    const { uid } = req.body;
     if (req.user.uid !== uid) return res.status(403).json({ error: "Forbidden" });
+    const email = req.user.email || "";
+    const fullName = String(req.body.fullName || "").trim().slice(0, 100);
+    const phone = String(req.body.phone || "").trim().slice(0, 20);
+    const promotionMethod = String(req.body.promotionMethod || "").trim().slice(0, 500);
+    const upiId = String(req.body.payoutDetails?.upiId || "").trim();
+    if (!fullName) return res.status(400).json({ error: "Naam zaroori hai." });
+    if (upiId && !/^[\w.\-]{2,}@[a-zA-Z][a-zA-Z0-9.\-]{1,}$/.test(upiId)) {
+      return res.status(400).json({ error: "Sahi UPI ID daalein (jaise naam@okhdfcbank)." });
+    }
+    const payoutDetails = upiId ? { upiId } : {};
     const partnerRef = firestore.collection("partners").doc(uid);
     const existing = await partnerRef.get();
     if (existing.exists) {
@@ -454,11 +554,14 @@ app.get("/api/partners/analytics/:partnerId", verifyToken, async (req, res) => {
 // Legacy MemberDashboard affiliate withdrawal. Client Firestore writes to
 // withdrawals/affiliates are denied by rules, so this runs server-side in
 // one transaction (decrement pendingPayout + create pending request).
-app.post("/api/affiliates/withdraw", verifyToken, async (req, res) => {
+app.post("/api/affiliates/withdraw", strictLimiter, verifyToken, async (req, res) => {
   try {
     const amount = Number(req.body.amount);
     const upiId = String(req.body.upiId || "").trim();
-    if (!amount || amount <= 0) return res.status(400).json({ error: "Invalid amount" });
+    if (!Number.isFinite(amount) || amount <= 0
+        || Math.round(amount * 100) !== amount * 100) {
+      return res.status(400).json({ error: "Invalid amount" });
+    }
     if (amount < MIN_WITHDRAWAL_AMOUNT) {
       return res.status(400).json({ error: `Minimum withdrawal amount is ₹${MIN_WITHDRAWAL_AMOUNT}` });
     }
@@ -511,8 +614,12 @@ function publicPartner(doc) {
   };
 }
 
-app.get("/api/partners/leaderboard", async (req, res) => {
+let leaderboardCache = { at: 0, data: null };
+app.get("/api/partners/leaderboard", publicLimiter, async (req, res) => {
   try {
+    if (leaderboardCache.data && Date.now() - leaderboardCache.at < 60 * 1000) {
+      return res.status(200).json(leaderboardCache.data);
+    }
     const snapshot = await firestore.collection("partners")
       .where("status", "==", "approved").get();
     const leaders = snapshot.docs
@@ -521,11 +628,12 @@ app.get("/api/partners/leaderboard", async (req, res) => {
       .sort((a, b) => b.totalSalesCount - a.totalSalesCount)
       .slice(0, 10)
       .map((p, index) => ({ ...p, rank: index + 1 }));
+    leaderboardCache = { at: Date.now(), data: leaders };
     res.status(200).json(leaders);
   } catch (error) { res.status(500).json({ error: "Failed to load leaderboard" }); }
 });
 
-app.get("/api/partners/public/:partnerId", async (req, res) => {
+app.get("/api/partners/public/:partnerId", publicLimiter, async (req, res) => {
   try {
     const snapshot = await firestore.collection("partners")
       .where("partnerId", "==", req.params.partnerId).limit(1).get();
@@ -536,11 +644,14 @@ app.get("/api/partners/public/:partnerId", async (req, res) => {
   } catch (error) { res.status(500).json({ error: "Failed to load partner" }); }
 });
 
-app.post("/api/partners/withdraw", verifyToken, async (req, res) => {
+app.post("/api/partners/withdraw", strictLimiter, verifyToken, async (req, res) => {
   try {
     const partnerId = req.user.uid;
     const amount = Number(req.body.amount);
-    if (!amount || amount <= 0) return res.status(400).json({ error: "Invalid amount" });
+    if (!Number.isFinite(amount) || amount <= 0
+        || Math.round(amount * 100) !== amount * 100) {
+      return res.status(400).json({ error: "Invalid amount" });
+    }
     if (amount < MIN_WITHDRAWAL_AMOUNT) {
       return res.status(400).json({ error: `Minimum withdrawal amount is ₹${MIN_WITHDRAWAL_AMOUNT}` });
     }
@@ -597,10 +708,16 @@ app.get("/api/admin/partners", verifyToken, async (req, res) => {
 app.post("/api/admin/approve-partner", verifyToken, async (req, res) => {
   try {
     if (req.user.email !== "stockscorcher@gmail.com") return res.status(403).json({ error: "Admin only" });
-    const { partnerId, status, commissionPercentage } = req.body;
-    await firestore.collection("partners").doc(partnerId).update({
+    const { partnerId, status } = req.body;
+    const commissionPercentage = Number(req.body.commissionPercentage);
+    if (!partnerId || !["approved", "pending", "rejected"].includes(status)
+        || !Number.isFinite(commissionPercentage)
+        || commissionPercentage < 0 || commissionPercentage > 100) {
+      return res.status(400).json({ error: "Invalid partner update" });
+    }
+    await firestore.collection("partners").doc(String(partnerId)).update({
       status: status,
-      commissionPercentage: Number(commissionPercentage) || 20,
+      commissionPercentage: commissionPercentage || 20,
       updatedAt: FieldValue.serverTimestamp()
     });
     res.status(200).json({ message: "Updated" });
@@ -723,7 +840,7 @@ async function latestFreeClassRequest(uid) {
     .sort((a, b) => freeClassRequestTime(b.data()) - freeClassRequestTime(a.data()))[0];
 }
 
-app.post("/api/free-classes/request", verifyToken, async (req, res) => {
+app.post("/api/free-classes/request", strictLimiter, verifyToken, async (req, res) => {
   try {
     const email = String(req.body.email || "").trim().toLowerCase();
     const name = String(req.body.name || "").trim().slice(0, 100);
