@@ -128,6 +128,16 @@ const COURSE_PLANS = {
     membershipMonths: 12,
   },
 };
+const DIGITAL_PRODUCTS = {
+  // Ebook + journal ek hi bundle me minimum charge par.
+  // NOTE: ye purchases/{uid} me NAHI likha jata — warna ₹99 wala
+  // buyer course modules ke liye entitled ho jata. Alag collection
+  // digitalPurchases/{uid} use hoti hai.
+  "ebook-journal-bundle": {
+    planName: "Beginner Notes Ebook + Trading Journal",
+    price: 99,
+  },
+};
 const MEMBERSHIP_PLANS = {
   "monthly": { planName: "Monthly", price: 999, membershipMonths: 1 },
   "yearly": { planName: "Yearly", price: 9999, membershipMonths: 12 },
@@ -139,6 +149,9 @@ const MEMBERSHIP_PLANS = {
 function resolvePlan(purchaseType, planId) {
   if (purchaseType === "course" && COURSE_PLANS[planId]) {
     return { purchaseType, planId, ...COURSE_PLANS[planId] };
+  }
+  if (purchaseType === "digital" && DIGITAL_PRODUCTS[planId]) {
+    return { purchaseType, planId, ...DIGITAL_PRODUCTS[planId] };
   }
   if (purchaseType === "membership" && MEMBERSHIP_PLANS[planId]) {
     const plan = MEMBERSHIP_PLANS[planId];
@@ -342,6 +355,7 @@ app.post("/verify-payment", paymentLimiter, verifyToken, async (req, res) => {
     const purchaseRef = firestore.collection("purchases").doc(uid);
     const membershipRef = firestore.collection("memberships").doc(uid);
     const saleRef = firestore.collection("sales").doc(razorpay_order_id);
+    const digitalRef = firestore.collection("digitalPurchases").doc(uid);
 
     const result = await firestore.runTransaction(async (transaction) => {
       const paymentDoc = await transaction.get(paymentRef);
@@ -353,6 +367,7 @@ app.post("/verify-payment", paymentLimiter, verifyToken, async (req, res) => {
       const partnerDoc = partnerRef ? await transaction.get(partnerRef) : null;
       const saleDoc = partnerRef ? await transaction.get(saleRef) : null;
       const couponDoc = couponRef ? await transaction.get(couponRef) : null;
+      const digitalDoc = plan.purchaseType === "digital" ? await transaction.get(digitalRef) : null;
 
       transaction.set(paymentRef, {
         uid, email,
@@ -383,6 +398,29 @@ app.post("/verify-payment", paymentLimiter, verifyToken, async (req, res) => {
           purchased: true,
           paymentStatus: "paid",
           purchasedAt: nowIso,
+        }, { merge: true });
+      }
+
+      if (plan.purchaseType === "digital") {
+        const existingProducts = digitalDoc?.exists ? (digitalDoc.data().products || {}) : {};
+        transaction.set(digitalRef, {
+          uid,
+          email,
+          products: {
+            ...existingProducts,
+            [plan.planId]: {
+              planName: plan.planName,
+              originalPrice: plan.price,
+              paidAmount,
+              appliedCoupon: couponCode || null,
+              referredBy: partnerId || null,
+              paymentId: razorpay_payment_id,
+              orderId: razorpay_order_id,
+              paymentStatus: "paid",
+              purchasedAt: nowIso,
+            },
+          },
+          updatedAt: nowIso,
         }, { merge: true });
       }
 
@@ -466,6 +504,57 @@ app.post("/verify-payment", paymentLimiter, verifyToken, async (req, res) => {
       return res.status(403).json({ success: false, message: err.message });
     }
     return res.status(500).json({ success: false, message: "Payment verify nahi ho paya. Payment ID ke saath support se sampark karein." });
+  }
+});
+
+// ---------- Digital Store (₹99 ebook + journal bundle) ----------
+// Download sirf entitled buyer (ya admin) ko backend se milta hai;
+// PDF public folder me nahi hai, isliye direct link se free nahi milega.
+const DIGITAL_BUNDLE_ID = "ebook-journal-bundle";
+async function hasDigitalBundle(uid, email) {
+  if (email === "stockscorcher@gmail.com") return true;
+  const doc = await firestore.collection("digitalPurchases").doc(uid).get();
+  const product = doc.exists ? doc.data().products?.[DIGITAL_BUNDLE_ID] : null;
+  return product?.paymentStatus === "paid";
+}
+
+app.get("/api/digital/my-products", strictLimiter, verifyToken, async (req, res) => {
+  try {
+    const owned = await hasDigitalBundle(req.user.uid, req.user.email || "");
+    return res.json({ products: owned ? [DIGITAL_BUNDLE_ID] : [] });
+  } catch (error) {
+    console.error("digital my-products failed:", error.message);
+    return res.status(500).json({ error: "Products load nahi ho paye." });
+  }
+});
+
+app.get("/api/digital/download/:item", strictLimiter, verifyToken, async (req, res) => {
+  try {
+    const owned = await hasDigitalBundle(req.user.uid, req.user.email || "");
+    if (!owned) {
+      return res.status(403).json({ error: "Pehle ₹99 bundle kharidein, phir download milega." });
+    }
+    if (req.params.item === "ebook") {
+      const path = require("path");
+      return res.download(
+        path.join(__dirname, "files", "stock-scorcher-beginner-notes.pdf"),
+        "stock-scorcher-beginner-notes.pdf"
+      );
+    }
+    if (req.params.item === "journal") {
+      const rows = [
+        ["Date","Symbol","Setup","Entry Reason","Entry Price","Stop Loss","Target Plan","Quantity","Risk Amount","Emotion","Result","Lesson"],
+        ["2027-01-02","EXAMPLE","Practice only","Trend + support samajhne ke liye","","","","","","Calm","","Galti se kya seekha"],
+      ];
+      const csv = rows.map(r => r.map(v => `"${String(v).replaceAll('"','""')}"`).join(",")).join("\n");
+      res.setHeader("Content-Type", "text/csv;charset=utf-8");
+      res.setHeader("Content-Disposition", 'attachment; filename="stock-scorcher-trading-journal-template.csv"');
+      return res.send(csv);
+    }
+    return res.status(404).json({ error: "Item nahi mila." });
+  } catch (error) {
+    console.error("digital download failed:", error.message);
+    return res.status(500).json({ error: "Download nahi ho paya. Dobara try karein." });
   }
 });
 
