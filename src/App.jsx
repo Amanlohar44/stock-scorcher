@@ -38,6 +38,7 @@ import Layout from "./components/Layout";
 import ScrollToHash from "./components/ScrollToHash";
 import RouteSEO from "./components/RouteSEO";
 import ProtectedRoute from "./components/ProtectedRoute";
+import AdminRoute from "./components/AdminRoute";
 import PremiumRoute from "./components/Protected/PremiumRoute";
 const AiAssistant = lazy(() => import("./pages/AiAssistant"));
 const Faq = lazy(() => import("./components/Faq"));
@@ -82,18 +83,18 @@ function AdminRoutes() {
       <Route
         path="/admin"
         element={
-          <ProtectedRoute>
+          <AdminRoute>
             <Admin />
-          </ProtectedRoute>
+          </AdminRoute>
         }
       />
 
       <Route
         path="/admin/ai-marketing"
         element={
-          <ProtectedRoute>
+          <AdminRoute>
             <AiMarketingCenter />
-          </ProtectedRoute>
+          </AdminRoute>
         }
       />
     </Routes>
