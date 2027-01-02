@@ -16,6 +16,7 @@ import {
   Calculator,
   Crown,
   GraduationCap,
+  ShoppingBag,
   ArrowRight
 } from "lucide-react";
 
@@ -107,6 +108,7 @@ export default function MobileMenu({ open, setOpen }) {
                     <span className="flex items-center gap-3"><Calculator size={18} className="text-yellow-400" /> Free Trading Tools</span>
                     <span className="rounded-full bg-yellow-400 px-2 py-0.5 text-[9px] font-black text-black">FREE</span>
                   </Link>
+                  <Link to="/store" onClick={closeMenu} className="flex items-center gap-3 rounded-xl p-3 text-zinc-300 hover:bg-yellow-400/10 hover:text-yellow-400 transition-all"><ShoppingBag size={18} className="text-yellow-400" /> Digital Store</Link>
                   <Link to="/reviews" onClick={closeMenu} className="flex items-center gap-3 rounded-xl p-3 text-zinc-300 hover:bg-yellow-400/10 hover:text-yellow-400 transition-all">
                     <MessageSquareQuote size={18} className="text-yellow-400" /> Student Reviews ⭐
                   </Link>
