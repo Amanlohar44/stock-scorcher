@@ -37,7 +37,7 @@ export function applyTheme(theme) {
   return next;
 }
 
-export default function ThemeToggle({ variant = "navbar" }) {
+export default function ThemeToggle() {
   const [theme, setTheme] = useState(getTheme);
 
   useEffect(() => {
@@ -58,22 +58,6 @@ export default function ThemeToggle({ variant = "navbar" }) {
 
   const isDark = theme === "dark";
   const label = isDark ? "Light mode karo" : "Dark mode karo";
-
-  if (variant === "floating") {
-    return (
-      <button
-        type="button"
-        onClick={() => applyTheme(isDark ? "light" : "dark")}
-        aria-label={label}
-        aria-pressed={!isDark}
-        title={label}
-        className="fixed bottom-24 left-4 z-[90] flex items-center gap-2 rounded-full border border-yellow-500/40 bg-zinc-950 px-4 py-2.5 text-xs font-black uppercase tracking-wider text-white shadow-[0_10px_30px_rgba(0,0,0,0.45)] transition-all hover:border-yellow-400 hover:text-yellow-400 active:scale-95 cursor-pointer lg:bottom-6"
-      >
-        {isDark ? <Sun size={16} /> : <Moon size={16} />}
-        {isDark ? "Light" : "Dark"}
-      </button>
-    );
-  }
 
   return (
     <button
