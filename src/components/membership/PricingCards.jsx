@@ -2,9 +2,8 @@ import React, { useState } from "react";
 import { getStoredReferralCode, PARTNER_API_BASE_URL } from "../../utils/partner";
 import { Crown, Check, ArrowRight, Tag, ShieldCheck, Zap } from "lucide-react";
 import axios from "axios";
-import { auth, db } from "../../firebase";
-import { getDoc, doc, collection, query, where, getDocs } from "firebase/firestore";
-import { validateCoupon } from "../../utils/payments";
+import { auth } from "../../firebase";
+import { validateCoupon, fetchCouponByCode } from "../../utils/payments";
 import { useNavigate } from "react-router-dom";
 
 const plans = [
@@ -58,24 +57,8 @@ export default function PricingCards() {
     }
 
     try {
-      const couponsRef = collection(db, "coupons");
-      const q = query(couponsRef, where("code", "==", code));
-      const querySnapshot = await getDocs(q);
-
-      let couponData = null;
-      let couponId = null;
-
-      if (!querySnapshot.empty) {
-        couponData = querySnapshot.docs[0].data();
-        couponId = querySnapshot.docs[0].id;
-      } else {
-        const docRef = doc(db, "coupons", code);
-        const docSnap = await getDoc(docRef);
-        if (docSnap.exists()) {
-          couponData = docSnap.data();
-          couponId = docSnap.id;
-        }
-      }
+      const couponData = await fetchCouponByCode(code, PARTNER_API_BASE_URL);
+      const couponId = couponData?.code || null;
 
       if (!couponData) {
         setCouponMessages({
