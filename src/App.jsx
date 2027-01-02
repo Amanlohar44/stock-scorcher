@@ -33,6 +33,7 @@ const FreeTools = lazy(() => import("./pages/FreeTools"));
 const FreePreview = lazy(() => import("./pages/FreePreview"));
 const FreeClasses = lazy(() => import("./pages/FreeClasses"));
 const Calculators = lazy(() => import("./pages/Calculators"));
+const DigitalStore = lazy(() => import("./pages/DigitalStore"));
 const Contact = lazy(() => import("./components/Contact"));
 import Layout from "./components/Layout";
 import ScrollToHash from "./components/ScrollToHash";
@@ -127,6 +128,11 @@ function WebsiteRoutes() {
         <Route path="/free-preview" element={<FreePreview />} />
         <Route path="/free-classes" element={<FreeClasses />} />
         <Route path="/calculators" element={<Calculators />} />
+        <Route path="/store" element={<DigitalStore />} />
+        <Route path="/ebook" element={<DigitalStore />} />
+        <Route path="/journal-template" element={<DigitalStore />} />
+        <Route path="/glossary" element={<DigitalStore />} />
+        <Route path="/help" element={<DigitalStore />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/membership" element={<Membership />} />
         
