@@ -128,6 +128,7 @@ function WebsiteRoutes() {
         <Route path="/free-preview" element={<FreePreview />} />
         <Route path="/free-classes" element={<FreeClasses />} />
         <Route path="/calculators" element={<Calculators />} />
+        <Route path="/calculators/:slug" element={<Calculators />} />
         <Route path="/store" element={<DigitalStore />} />
         <Route path="/ebook" element={<DigitalStore />} />
         <Route path="/journal-template" element={<DigitalStore />} />
