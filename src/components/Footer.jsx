@@ -85,7 +85,12 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link to="/store" onClick={scrollToTop} className="text-zinc-400 hover:text-yellow-400 transition-colors">Digital Store & Free Ebook</Link></li><li><Link to="/free-classes" onClick={scrollToTop} className="text-zinc-400 hover:text-yellow-400 transition-colors">
+                <Link to="/store" onClick={scrollToTop} className="inline-flex items-center gap-2 text-yellow-400 font-semibold hover:text-yellow-300 transition-colors">
+                  Digital Store — Ebook + Journal <span className="rounded-full bg-yellow-400 px-1.5 py-0.5 text-[9px] font-black text-black leading-none">₹99</span>
+                </Link>
+              </li>
+              <li>
+                <Link to="/free-classes" onClick={scrollToTop} className="text-zinc-400 hover:text-yellow-400 transition-colors">
                   Free Classes (Day 1–3)
                 </Link>
               </li>
