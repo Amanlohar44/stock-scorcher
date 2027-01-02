@@ -169,7 +169,7 @@ export default function PartnerDashboard() {
     { label: "Total Sales", value: partner.totalSalesCount || 0 },
     { label: "Commission Earned", value: `₹${(partner.totalEarned || 0).toLocaleString()}` },
     { label: "Wallet Balance", value: `₹${(partner.walletBalance || 0).toLocaleString()}` },
-    { label: "Commission Rate", value: `${partner.commissionPercentage || 20}%` },
+    { label: "Commission Rate", value: `${partner.commissionPercentage || 30}%` },
   ];
 
   return (
@@ -235,7 +235,7 @@ export default function PartnerDashboard() {
           </div>
           <p className="text-xs text-zinc-500">
             Is link se jo student course/membership kharidega, us par aapko{" "}
-            {partner.commissionPercentage || 20}% commission milega (sirf approved
+            {partner.commissionPercentage || 30}% commission milega (sirf approved
             partners ke liye). Educational content share karein — koi return ya
             profit ka vaada na karein.
           </p>

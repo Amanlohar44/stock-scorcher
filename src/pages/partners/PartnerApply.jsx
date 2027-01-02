@@ -113,13 +113,13 @@ export default function PartnerApply() {
             Growth Partner Program
           </span>
           <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">Apply for Partnership</h1>
-          <p className="text-zinc-400 text-xs sm:text-sm">Share Stock Scorcher education and earn commission on verified enrollments through your link. No joining fee.</p>
+          <p className="text-zinc-400 text-xs sm:text-sm">Share Stock Scorcher education and earn 30% commission on verified paid course and membership enrollments through your link. No joining fee.</p>
         </div>
 
         {/* --- COMMISSION HIGHLIGHTS SECTION --- */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4 relative z-10">
           <div className="bg-white/[0.02] border border-white/[0.05] p-4 rounded-2xl flex flex-col items-center text-center hover:bg-white/[0.04] transition-colors">
-            <div className="text-2xl font-black text-amber-400 mb-1">Upto 30%</div>
+            <div className="text-2xl font-black text-amber-400 mb-1">30%</div>
             <div className="text-[10px] text-zinc-400 font-bold uppercase tracking-wider">Commission</div>
           </div>
           
@@ -136,19 +136,15 @@ export default function PartnerApply() {
           </div>
         </div>
 
-        {/* --- TIER BREAKDOWN BADGES --- */}
         <div className="flex flex-wrap justify-center gap-2 sm:gap-3 mb-8 relative z-10">
-          <div className="px-3 py-2 bg-yellow-500/10 border border-yellow-500/20 rounded-xl text-[11px] font-bold text-yellow-500 tracking-wider flex items-center gap-1.5 shadow-inner">
-            <span>🥇</span> GOLD : 10%
+          <div className="px-3 py-2 bg-amber-400/10 border border-amber-400/30 rounded-xl text-[11px] font-bold text-amber-400 tracking-wider">
+            Paid course / membership par flat 30% commission
           </div>
-          <div className="px-3 py-2 bg-zinc-400/10 border border-zinc-400/20 rounded-xl text-[11px] font-bold text-zinc-300 tracking-wider flex items-center gap-1.5 shadow-inner">
-            <span>🥈</span> SILVER : 20%
-          </div>
-          <div className="px-3 py-2 bg-cyan-500/10 border border-cyan-500/20 rounded-xl text-[11px] font-bold text-cyan-400 tracking-wider flex items-center gap-1.5 shadow-inner">
-            <span>💎</span> PLATINUM : 30%
+          <div className="px-3 py-2 bg-white/[0.03] border border-white/10 rounded-xl text-[11px] font-bold text-zinc-300 tracking-wider">
+            Free class par commission nahi
           </div>
         </div>
-        {/* --------------------------------------- */}
+
 
         {errorMsg && (
           <div className="mb-6 bg-red-500/10 border border-red-500/30 p-4 rounded-2xl text-red-400 text-xs font-bold flex items-center space-x-2 relative z-10">
